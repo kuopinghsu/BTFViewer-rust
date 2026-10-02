@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [],
+      "id": "metric_prerequisites",
+      "metric_limitations": [
+        "Trace Health (TICK)",
+        "Mutex / Semaphore",
+        "Mutex Blocking",
+        "Waiter \u00d7 Owner",
+        "Interval Analysis",
+        "Priority Inheritance"
+      ],
+      "severity": "info",
+      "summary": "Some metrics need event types this trace does not contain: no TICK events; no mutex/semaphore/queue STI events; no interval_start/stop events; no priority (create pri:/set_priority) events."
+    }
+  ],
+  "issue_count": 0,
+  "metric_limitations": [
+    "Trace Health (TICK)",
+    "Mutex / Semaphore",
+    "Mutex Blocking",
+    "Waiter \u00d7 Owner",
+    "Interval Analysis",
+    "Priority Inheritance"
+  ],
+  "scoped": false,
+  "status": "pass"
+}

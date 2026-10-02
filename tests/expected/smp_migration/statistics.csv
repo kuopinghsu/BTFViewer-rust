@@ -1,0 +1,733 @@
+﻿Summary
+Metric,Value
+Trace file,smp_migration.btf
+Scope,Full Trace
+Filters,None
+Span,14.593 ms
+Tasks,26
+Segments,204
+STI Events,140
+Context switches,196
+Core gap avg,18 us
+Core gap max,23 us
+
+Analysis Findings
+#,Severity,Finding,Detail,Evidence
+1,INFO,Core Utilization balance,"Load Balance Score 96% (σ=5.8%, G=0.036) — cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+2,INFO,Highest CPU consumers,"Largest share of active CPU time: CS[13] (61.4%), CS[20] (55.8%), CS[17] (53.6%), CS[16] (51.0%), CS[18] (50.0%). High CPU share is not the same as a long worst-case slice.",
+3,INFO,Largest execution-time maxima,"Longest observed slices: CS[28] (Max 2.390 ms), CS[18] (Max 2.218 ms), CS[13] (Max 1.933 ms), CS[16] (Max 1.863 ms), CS[12] (Max 1.847 ms). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+4,INFO,Off-CPU / scheduling-delay candidates,"Tasks with the most off-CPU gaps: CS[13] (n=19, Max 1.363 ms), CS[17] (n=15, Max 1.084 ms), CS[14] (n=14, Max 953.000 us), CS[21] (n=14, Max 2.598 ms), CS[15] (n=13, Max 3.933 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+5,WARNING,Excessive core migration,"High migration rate, short dwell, and/or ping-pong detected: CS[20] (Migr=12, Rate=1474.02/s · 1.091/tick, Dwell=582 us, Ping=0); CS[13] (Migr=11, Rate=1227.54/s · 1.000/tick, Dwell=448 us, Ping=0); CS[14] (Migr=11, Rate=2059.54/s · 2.200/tick, Dwell=356 us, Ping=1); CS[17] (Migr=10, Rate=1279.10/s · 1.250/tick, Dwell=489 us, Ping=0); CS[21] (Migr=10, Rate=1437.40/s · 1.429/tick, Dwell=464 us, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+6,WARNING,Mutex / semaphore core-boundary bounces,1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.,
+
+Core Utilization (excl. IDLE/TICK)
+Core,CPU %
+Core_0,84.7%
+Core_1,82.4%
+Core_2,86.0%
+Core_3,78.9%
+Core_4,85.1%
+Core_5,80.2%
+Core_6,79.4%
+Core_7,66.6%
+Load Balance Score,96%
+Core Utilization Std Dev (σ),5.8%
+Gini Coefficient (G),0.0359
+
+Trace Health (TICK)
+Status,GOOD
+Mode,TICKLESS
+Interval CV,21.26%
+Ticks,17
+Avg period,1.042 ms
+Max gap,1.727 ms
+Missed ticks (est.),0
+
+Large TICK gaps
+Start,End,Gap,Missed
+No large gaps,,,
+
+Core Time Breakdown
+Core,Active %,Idle %,Tick %,Gap %
+Core_0,84.7%,1.8%,0.0%,13.5%
+Core_1,82.4%,4.0%,0.0%,13.6%
+Core_2,86.0%,0.0%,0.0%,14.0%
+Core_3,78.9%,5.4%,0.0%,15.7%
+Core_4,85.1%,0.0%,0.0%,14.9%
+Core_5,80.2%,2.9%,0.0%,17.0%
+Core_6,79.4%,5.0%,0.0%,15.6%
+Core_7,66.6%,14.9%,0.0%,18.5%
+
+Concurrent Core Active Distribution
+Active Cores,Duration,% of Span
+0,1.564 ms,10.7%
+1,29 us,0.2%
+2,29 us,0.2%
+3,88 us,0.6%
+4,90 us,0.6%
+5,771 us,5.3%
+6,1.23 ms,8.4%
+7,4.414 ms,30.2%
+8,6.378 ms,43.7%
+
+Kernel Switch Overhead
+Core,Switches,Min,Avg,Max,Total Overhead,% of Core
+Core_0,22,13 us,18 us,22 us,407 us,2.79%
+Core_1,21,14 us,19 us,22 us,398 us,2.73%
+Core_2,22,14 us,19 us,22 us,428 us,2.93%
+Core_3,31,14 us,19 us,22 us,588 us,4.03%
+Core_4,24,13 us,18 us,21 us,431 us,2.95%
+Core_5,29,13 us,19 us,22 us,539 us,3.69%
+Core_6,19,13 us,16 us,21 us,309 us,2.12%
+Core_7,28,13 us,19 us,23 us,526 us,3.60%
+All cores,196,,,,3.626 ms,3.11%
+
+Switch Reason Breakdown
+Task,Preempted,Blocked,Suspended,Period,Other,Total,Preempt/s
+CS[13],13,1,0,0,5,19,890.84/s
+CS[21],12,0,0,0,2,14,822.31/s
+CS[15],12,0,0,0,1,13,822.31/s
+CS[20],12,0,0,0,1,13,822.31/s
+CS[17],11,0,0,1,3,15,753.79/s
+CS[14],11,0,0,0,3,14,753.79/s
+CS[16],9,0,0,0,2,11,616.73/s
+CS[12],9,0,0,0,0,9,616.73/s
+CS[18],8,0,0,0,4,12,548.21/s
+CS[23],8,0,0,0,0,8,548.21/s
+CS[19],7,0,0,0,1,8,479.68/s
+CS[25],6,0,0,1,1,8,411.16/s
+CS[24],6,0,0,0,1,7,411.16/s
+CS[27],5,0,0,0,4,9,342.63/s
+CS[22],2,1,0,0,5,8,137.05/s
+CS[11],2,0,0,0,0,2,137.05/s
+CS[26],2,0,0,0,0,2,137.05/s
+CS[28],1,0,0,0,0,1,68.53/s
+
+Scheduling Load Over Time
+Time,Ctx sw,Ctx sw/s,Busiest core,Util sigma,LB score
+1.017 s,14,17199,Core_0,24.1%,81
+1.018 s,11,13514,Core_1,1.2%,99
+1.019 s,16,19656,Core_0,3.2%,98
+1.019 s,12,14724,Core_0,2.2%,99
+1.02 s,11,13514,Core_6,11.9%,95
+1.021 s,13,15971,Core_5,2.4%,99
+1.022 s,12,14724,Core_0,2.3%,99
+1.023 s,10,12285,Core_2,4.3%,98
+1.023 s,13,15971,Core_6,3.2%,98
+1.024 s,9,11043,Core_1,33.1%,77
+1.025 s,16,19656,Core_3,13.7%,91
+1.026 s,11,13514,Core_1,9.7%,96
+1.027 s,18,22086,Core_2,28.8%,83
+1.028 s,10,12285,Core_0,9.0%,96
+1.028 s,12,14742,Core_4,32.0%,87
+1.029 s,16,19632,Core_6,4.6%,98
+
+Idle Analysis
+Core,Idle total,Longest,Frags,p95
+Core_7,2.177 ms,719 us,6,719 us
+Core_3,782 us,680 us,2,680 us
+Core_6,733 us,733 us,1,733 us
+Core_1,582 us,582 us,1,582 us
+Core_5,419 us,254 us,2,254 us
+Core_0,256 us,256 us,1,256 us
+
+Top Tasks by CPU (excl. IDLE/TICK)
+Task,CPU %
+CS[13],61.4%
+CS[20],55.8%
+CS[17],53.6%
+CS[16],51.0%
+CS[18],50.0%
+CS[21],47.7%
+CS[15],39.6%
+CS[14],36.6%
+CS[25],31.8%
+CS[12],31.2%
+
+Core Migrations
+Task,Migrations,Migr rate,Avg dwell,Core count,Primary core,Primary %,Ping-pong,STI near,Avg gap after,Avg gap other
+CS[20],12,1474.02/s · 1.091/tick,582 µs,7,Core_0,31.2,0,12,366 µs,339 µs
+CS[13],11,1227.54/s · 1.000/tick,448 µs,8,Core_2,37.8,0,11,327 µs,211 µs
+CS[14],11,2059.54/s · 2.200/tick,356 µs,7,Core_5,48.7,1,11,288 µs,230 µs
+CS[17],10,1279.10/s · 1.250/tick,489 µs,7,Core_2,35.8,0,10,346 µs,260 µs
+CS[21],10,1437.40/s · 1.429/tick,464 µs,7,Core_4,42.1,0,10,287 µs,397 µs
+CS[15],9,1556.02/s · 1.500/tick,413 µs,6,Core_3,30.7,0,9,668 µs,535 µs
+CS[18],8,1097.09/s · 0.800/tick,561 µs,7,Core_0,43.9,0,8,644 µs,435 µs
+CS[12],7,1538.46/s · 1.167/tick,455 µs,6,Core_7,57.0,0,7,1.150 ms,938 µs
+CS[16],7,939.72/s · 0.778/tick,621 µs,7,Core_4,31.7,0,7,670 µs,486 µs
+CS[23],7,1611.79/s · 1.750/tick,483 µs,6,Core_1,34.2,0,7,316 µs,768 µs
+CS[25],7,1510.25/s · 1.400/tick,515 µs,5,Core_6,41.1,1,7,844 µs,741 µs
+CS[19],6,1574.80/s · 1.500/tick,423 µs,4,Core_6,58.7,0,6,1.453 ms,1.102 ms
+CS[24],5,1352.45/s · 1.250/tick,462 µs,4,Core_1,70.6,0,5,1.079 ms,787 µs
+CS[27],5,1398.99/s · 1.667/tick,357 µs,5,Core_5,37.1,0,5,1.465 ms,944 µs
+CS[11],2,836.12/s · 0.667/tick,797 µs,3,Core_0,52.5,0,2,3.899 ms,3.899 ms
+CS[26],2,839.28/s · 1.000/tick,794 µs,3,Core_2,62.3,0,2,3.933 ms,3.933 ms
+CS[22],1,270.78/s · 0.200/tick,410 µs,2,Core_7,64.2,0,1,1.833 ms,1.091 ms
+CS[28],1,328.08/s · 0.250/tick,1.524 ms,2,Core_0,78.4,0,1,4.367 ms,4.367 ms
+
+Core-Pair Migration Summary
+From,To,Count,Bounces,Bounce %,Avg Gap
+Core_2,Core_4,6,0,0.0%,288 us
+Core_3,Core_1,5,0,0.0%,242 us
+Core_7,Core_3,5,0,0.0%,202 us
+Core_3,Core_5,4,0,0.0%,1.237 ms
+Core_4,Core_5,4,0,0.0%,873 us
+Core_5,Core_6,4,0,0.0%,258 us
+Core_6,Core_5,4,0,0.0%,1.823 ms
+Core_0,Core_3,4,0,0.0%,1.319 ms
+Core_5,Core_3,4,0,0.0%,1.722 ms
+Core_5,Core_7,4,0,0.0%,203 us
+Core_3,Core_0,4,0,0.0%,2.011 ms
+Core_3,Core_7,4,0,0.0%,77 us
+Core_1,Core_2,4,0,0.0%,108 us
+Core_4,Core_6,3,0,0.0%,230 us
+Core_6,Core_3,3,0,0.0%,2.097 ms
+Core_7,Core_2,3,0,0.0%,709 us
+Core_1,Core_3,3,0,0.0%,192 us
+Core_0,Core_1,3,0,0.0%,112 us
+Core_0,Core_2,3,0,0.0%,214 us
+Core_3,Core_6,3,0,0.0%,1.397 ms
+Core_2,Core_7,2,0,0.0%,418 us
+Core_6,Core_0,2,0,0.0%,2.534 ms
+Core_7,Core_5,2,0,0.0%,2.88 ms
+Core_2,Core_3,2,0,0.0%,2.112 ms
+Core_4,Core_1,2,0,0.0%,55 us
+Core_1,Core_6,2,0,0.0%,133 us
+Core_7,Core_0,2,0,0.0%,431 us
+Core_0,Core_4,2,0,0.0%,2.216 ms
+Core_2,Core_0,2,0,0.0%,110 us
+Core_1,Core_5,2,0,0.0%,2.114 ms
+Core_3,Core_2,2,0,0.0%,163 us
+Core_2,Core_1,2,0,0.0%,230 us
+Core_5,Core_0,2,0,0.0%,63 us
+Core_3,Core_4,2,0,0.0%,93 us
+Core_1,Core_4,1,0,0.0%,1.077 ms
+Core_1,Core_7,1,0,0.0%,869 us
+Core_7,Core_4,1,0,0.0%,174 us
+Core_6,Core_1,1,0,0.0%,89 us
+Core_6,Core_2,1,0,0.0%,58 us
+Core_5,Core_2,1,0,0.0%,52 us
+Core_2,Core_5,1,0,0.0%,138 us
+Core_4,Core_0,1,0,0.0%,95 us
+Core_4,Core_7,1,0,0.0%,90 us
+Core_1,Core_0,1,0,0.0%,92 us
+Core_2,Core_6,1,0,0.0%,286 us
+Core_4,Core_3,1,0,0.0%,3.426 ms
+Core_0,Core_7,1,0,0.0%,74 us
+Core_0,Core_5,1,0,0.0%,1.76 ms
+Core_5,Core_4,1,0,0.0%,63 us
+Core_6,Core_7,1,0,0.0%,53 us
+
+Core Affinity
+Task,Mask,Observed Cores,Violations
+No affinity_set events,,,
+
+Task × Core
+Task,Core_0,Core_1,Core_2,Core_3,Core_4,Core_5,Core_6,Core_7
+CS[13],5.0%,1.7%,23.2%,3.9%,10.5%,12.4%,4.3%,0.3%
+CS[20],17.4%,4.9%,9.0%,7.9%,,4.1%,1.6%,10.9%
+CS[17],6.0%,6.9%,19.2%,2.8%,15.3%,,2.4%,1.0%
+CS[16],1.8%,11.5%,4.2%,8.2%,16.2%,7.9%,,1.2%
+CS[18],21.9%,,2.3%,0.3%,2.3%,5.0%,16.2%,2.1%
+CS[21],,8.1%,1.4%,5.1%,20.1%,5.1%,0.7%,7.3%
+CS[15],,9.6%,,12.2%,2.1%,6.4%,8.5%,0.8%
+CS[14],0.3%,0.3%,5.0%,5.2%,7.1%,17.8%,,0.9%
+CS[25],3.2%,,,12.1%,,0.6%,13.1%,2.7%
+CS[12],,4.2%,,3.0%,0.5%,0.6%,5.1%,17.8%
+CS[23],1.9%,10.2%,1.5%,,6.6%,4.1%,,5.5%
+CS[19],,7.0%,,2.5%,,1.4%,15.3%,
+CS[24],,17.9%,0.9%,1.9%,,4.6%,,
+CS[22],,,9.1%,,,,,16.2%
+CS[27],2.1%,0.3%,,6.2%,,9.1%,6.7%,
+CS[28],16.4%,,,,4.5%,,,
+CS[11],8.6%,,,2.4%,,,5.4%,
+CS[26],,,10.2%,5.0%,,1.1%,,
+
+Core Utilization Over Time
+Time,Core_0,Core_1,Core_2,Core_3,Core_4,Core_5,Core_6,Core_7
+1.017 s,100.0%,91.3%,90.4%,79.5%,75.8%,51.7%,49.0%,25.5%
+1.018 s,98.4%,99.1%,97.3%,97.3%,95.9%,95.9%,98.2%,95.8%
+1.019 s,100.0%,96.6%,98.3%,93.1%,92.4%,97.4%,95.0%,89.8%
+1.019 s,100.0%,98.3%,92.6%,97.4%,95.1%,97.5%,95.9%,94.7%
+1.02 s,61.6%,97.4%,95.1%,95.8%,97.4%,97.4%,100.0%,98.3%
+1.021 s,94.7%,94.8%,94.8%,94.8%,94.8%,100.0%,100.0%,93.2%
+1.022 s,100.0%,94.7%,100.0%,93.7%,98.3%,95.0%,96.3%,95.0%
+1.023 s,92.1%,97.3%,100.0%,87.8%,100.0%,98.3%,100.0%,100.0%
+1.023 s,95.0%,98.3%,89.7%,92.2%,98.3%,98.0%,98.4%,98.4%
+1.024 s,95.1%,100.0%,100.0%,17.5%,98.3%,96.1%,33.8%,41.2%
+1.025 s,96.9%,90.5%,92.4%,97.5%,96.4%,69.2%,68.0%,63.7%
+1.026 s,93.4%,100.0%,100.0%,100.0%,100.0%,69.6%,98.3%,94.1%
+1.027 s,98.0%,24.1%,100.0%,91.4%,90.5%,92.6%,98.4%,34.4%
+1.028 s,100.0%,100.0%,96.1%,100.0%,97.9%,89.4%,98.3%,72.1%
+1.028 s,98.0%,97.5%,97.5%,92.6%,98.3%,97.5%,95.7%,0.0%
+1.029 s,95.3%,96.1%,96.1%,83.1%,95.9%,90.9%,97.4%,97.4%
+
+Task Lifecycle
+Task,Created,Deleted,Susp/Res,Alive span,Events,Runs
+CS[11],1.015 s,,0/0,,1,3
+CS[12],1.015 s,,0/0,,1,10
+CS[13],1.015 s,,0/0,,1,20
+CS[14],1.016 s,,0/0,,1,15
+CS[15],1.016 s,,0/0,,1,14
+CS[16],1.016 s,,0/0,,1,12
+CS[17],1.016 s,,0/0,,1,16
+CS[18],1.016 s,,0/0,,1,13
+CS[19],1.016 s,,0/0,,1,9
+CS[20],1.016 s,,0/0,,1,14
+CS[21],1.016 s,,0/0,,1,15
+CS[22],1.016 s,,0/0,,1,9
+CS[23],1.016 s,,0/0,,1,9
+CS[24],1.016 s,,0/0,,1,8
+CS[25],1.017 s,,0/0,,1,9
+CS[26],1.017 s,,0/0,,1,3
+CS[27],1.017 s,,0/0,,1,10
+CS[28],1.017 s,,0/0,,1,2
+
+Task Health
+Task,Score,Exec,Block,Period,Mig,Deadline,CPU
+CS[12],28,❌,❌,❌,❌,✓,✓
+CS[14],28,❌,❌,❌,❌,✓,✓
+CS[25],28,❌,❌,❌,❌,✓,✓
+CS[13],36,❌,❌,❌,⚠,✓,✓
+CS[19],36,❌,❌,❌,⚠,✓,✓
+CS[24],36,❌,❌,❌,⚠,✓,✓
+CS[20],38,⚠,❌,❌,❌,✓,✓
+CS[23],38,⚠,❌,❌,❌,✓,✓
+CS[15],46,⚠,❌,❌,⚠,✓,✓
+CS[16],46,⚠,❌,❌,⚠,✓,✓
+CS[17],46,❌,⚠,❌,⚠,✓,✓
+CS[18],46,⚠,❌,❌,⚠,✓,✓
+CS[21],46,⚠,❌,❌,⚠,✓,✓
+CS[27],46,⚠,❌,❌,⚠,✓,✓
+CS[22],54,⚠,❌,❌,✓,✓,✓
+CS[26],82,⚠,✓,✓,⚠,✓,✓
+CS[28],82,⚠,✓,✓,⚠,✓,✓
+CS[11],92,✓,✓,✓,⚠,✓,✓
+
+Timeline Anomalies
+Time,Kind,Task,Duration,Why
+1.017 s,blocking,CS[27],12.693 ms,173 preemptions within 1 ms
+1.017 s,inter-arrival,CS[22],12.671 ms,173 wakeups within 1 ms
+1.022 s,inter-arrival,CS[12],7.523 ms,inter-arrival ≥ p99 for CS[12]
+1.022 s,inter-arrival,CS[19],7.295 ms,inter-arrival ≥ p99 for CS[19]
+1.018 s,inter-arrival,CS[27],6.976 ms,inter-arrival ≥ p99 for CS[27]
+1.019 s,response,CS[27],6.256 ms,response > mean+3σ for CS[27]
+1.019 s,blocking,CS[27],6.065 ms,blocking ≥ p99 for CS[27]
+1.02 s,inter-arrival,CS[18],6.032 ms,inter-arrival > mean+3σ for CS[18]
+1.024 s,response,CS[19],5.791 ms,response > mean+3σ for CS[19]
+1.024 s,response,CS[12],5.767 ms,response > mean+3σ for CS[12]
+1.024 s,blocking,CS[12],5.676 ms,blocking ≥ p99 for CS[12]
+1.024 s,blocking,CS[19],5.523 ms,blocking ≥ p99 for CS[19]
+
+Worst Events
+Time,Kind,Task,Duration,Why
+1.022 s,inter-arrival,CS[12],7.523 ms,inter-arrival
+1.022 s,inter-arrival,CS[19],7.295 ms,inter-arrival
+1.018 s,inter-arrival,CS[27],6.976 ms,inter-arrival
+1.018 s,inter-arrival,CS[28],6.757 ms,inter-arrival
+1.019 s,response,CS[27],6.256 ms,response
+1.019 s,blocking,CS[27],6.065 ms,blocking
+1.02 s,inter-arrival,CS[18],6.032 ms,inter-arrival
+1.024 s,response,CS[19],5.791 ms,response
+1.024 s,response,CS[12],5.767 ms,response
+1.024 s,blocking,CS[12],5.676 ms,blocking
+1.018 s,inter-arrival,CS[26],5.659 ms,inter-arrival
+1.024 s,blocking,CS[19],5.523 ms,blocking
+
+Critical Path
+Note,"Preempt, Wait and Migration overlap (Wait includes preemption gaps); these columns do not sum to Duration."
+Task,Duration,Exec,Preempt,Wait,Mig,Other
+CS[27],6.256 ms,191 us,5.584 ms,6.065 ms,6.172 ms,0 ns
+CS[19],5.791 ms,268 us,4.52 ms,5.523 ms,5.523 ms,0 ns
+CS[12],5.767 ms,91 us,4.89 ms,5.676 ms,5.676 ms,0 ns
+CS[28],5.025 ms,658 us,4.262 ms,4.367 ms,4.367 ms,0 ns
+CS[26],4.91 ms,735 us,3.886 ms,4.175 ms,7.866 ms,0 ns
+CS[22],4.778 ms,97 us,3.797 ms,4.681 ms,0 ns,0 ns
+CS[11],4.765 ms,793 us,3.129 ms,3.972 ms,3.972 ms,0 ns
+CS[24],4.743 ms,135 us,4.369 ms,4.608 ms,4.608 ms,0 ns
+
+Recurring Patterns
+Task,Kind,Count,Worst,Why
+CS[27],blocking,2,12.693 ms,2× blocking for CS[27]
+
+Execution Time Per Slice
+Task,Runs,CPU%,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+CS[13],20,61.4%,36 us,448 us,388 us,1.933 ms,1.897 ms,535 us,246 us,1.81 ms
+CS[20],14,55.8%,57 us,582 us,582 us,1.565 ms,1.508 ms,443 us,502 us,1.565 ms
+CS[17],16,53.6%,41 us,489 us,489 us,1.815 ms,1.774 ms,507 us,267 us,1.815 ms
+CS[16],12,51.0%,45 us,621 us,621 us,1.863 ms,1.818 ms,518 us,496 us,1.863 ms
+CS[18],13,50.0%,41 us,561 us,561 us,2.218 ms,2.177 ms,561 us,332 us,2.218 ms
+CS[21],15,47.7%,62 us,464 us,464 us,1.176 ms,1.114 ms,340 us,335 us,1.176 ms
+CS[15],14,39.6%,43 us,413 us,413 us,1.098 ms,1.055 ms,322 us,307 us,1.098 ms
+CS[14],15,36.6%,18 us,356 us,356 us,1.253 ms,1.235 ms,404 us,225 us,1.253 ms
+CS[25],9,31.8%,42 us,515 us,515 us,1.603 ms,1.561 ms,517 us,337 us,1.603 ms
+CS[12],10,31.2%,70 us,455 us,455 us,1.847 ms,1.777 ms,501 us,190 us,1.847 ms
+CS[23],9,29.8%,21 us,483 us,483 us,942 us,921 us,327 us,448 us,942 us
+CS[19],9,26.1%,66 us,423 us,423 us,1.772 ms,1.706 ms,520 us,254 us,1.772 ms
+CS[24],8,25.3%,34 us,462 us,462 us,1.254 ms,1.22 ms,474 us,147 us,1.254 ms
+CS[22],9,25.3%,42 us,410 us,410 us,922 us,880 us,329 us,358 us,922 us
+CS[27],10,24.5%,46 us,357 us,357 us,911 us,865 us,244 us,314 us,911 us
+CS[28],2,20.9%,658 us,1.524 ms,1.524 ms,2.39 ms,1.732 ms,866 us,658 us,2.39 ms
+CS[11],3,16.4%,344 us,797 us,797 us,1.255 ms,911 us,372 us,793 us,1.255 ms
+CS[26],3,16.3%,164 us,794 us,794 us,1.484 ms,1.32 ms,541 us,735 us,1.484 ms
+
+Blocking Time (off-CPU gap)
+Task,Gaps,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+CS[13],19,16 us,211 us,211 us,1.363 ms,1.347 ms,366 us,83 us,1.363 ms
+CS[17],15,15 us,261 us,261 us,1.084 ms,1.069 ms,301 us,96 us,1.084 ms
+CS[14],14,16 us,230 us,230 us,953 us,937 us,295 us,112 us,953 us
+CS[21],14,16 us,398 us,398 us,2.598 ms,2.582 ms,777 us,61 us,2.598 ms
+CS[15],13,16 us,535 us,535 us,3.933 ms,3.917 ms,1.013 ms,183 us,3.933 ms
+CS[20],13,16 us,340 us,340 us,1.76 ms,1.744 ms,476 us,139 us,1.76 ms
+CS[18],12,16 us,435 us,435 us,3.814 ms,3.798 ms,1.043 ms,45 us,3.814 ms
+CS[16],11,16 us,486 us,486 us,3.426 ms,3.41 ms,959 us,84 us,3.426 ms
+CS[12],9,89 us,939 us,939 us,5.676 ms,5.587 ms,1.702 ms,307 us,5.676 ms
+CS[27],9,16 us,944 us,944 us,6.065 ms,6.049 ms,1.855 ms,107 us,6.065 ms
+CS[19],8,16 us,1.102 ms,1.102 ms,5.523 ms,5.507 ms,1.835 ms,117 us,5.523 ms
+CS[22],8,16 us,1.091 ms,1.091 ms,4.681 ms,4.665 ms,1.593 ms,16 us,4.681 ms
+CS[23],8,50 us,769 us,769 us,3.938 ms,3.888 ms,1.293 ms,92 us,3.938 ms
+CS[25],8,15 us,741 us,741 us,4.491 ms,4.476 ms,1.433 ms,74 us,4.491 ms
+CS[24],7,16 us,787 us,787 us,4.608 ms,4.592 ms,1.562 ms,132 us,4.608 ms
+CS[11],2,3.826 ms,3.899 ms,3.899 ms,3.972 ms,146 us,73 us,3.826 ms,3.972 ms
+CS[26],2,3.691 ms,3.933 ms,3.933 ms,4.175 ms,484 us,242 us,3.691 ms,4.175 ms
+CS[28],1,4.367 ms,4.367 ms,4.367 ms,4.367 ms,0 ns,0 ns,4.367 ms,4.367 ms
+
+Dispatch / Scheduling Latency
+Task,Activations,Min,Avg,Max,Jitter,StdDev (population),p50,p95,p99
+CS[11],1,1.727 ms,1.727 ms,1.727 ms,0 ns,0 ns,1.727 ms,1.727 ms,1.727 ms
+CS[12],1,1.665 ms,1.665 ms,1.665 ms,0 ns,0 ns,1.665 ms,1.665 ms,1.665 ms
+CS[13],1,1.577 ms,1.577 ms,1.577 ms,0 ns,0 ns,1.577 ms,1.577 ms,1.577 ms
+CS[14],1,1.575 ms,1.575 ms,1.575 ms,0 ns,0 ns,1.575 ms,1.575 ms,1.575 ms
+CS[15],1,1.514 ms,1.514 ms,1.514 ms,0 ns,0 ns,1.514 ms,1.514 ms,1.514 ms
+CS[16],1,1.481 ms,1.481 ms,1.481 ms,0 ns,0 ns,1.481 ms,1.481 ms,1.481 ms
+CS[17],1,1.42 ms,1.42 ms,1.42 ms,0 ns,0 ns,1.42 ms,1.42 ms,1.42 ms
+CS[18],1,1.436 ms,1.436 ms,1.436 ms,0 ns,0 ns,1.436 ms,1.436 ms,1.436 ms
+CS[19],1,1.376 ms,1.376 ms,1.376 ms,0 ns,0 ns,1.376 ms,1.376 ms,1.376 ms
+CS[20],1,1.356 ms,1.356 ms,1.356 ms,0 ns,0 ns,1.356 ms,1.356 ms,1.356 ms
+CS[21],1,1.296 ms,1.296 ms,1.296 ms,0 ns,0 ns,1.296 ms,1.296 ms,1.296 ms
+CS[22],1,1.308 ms,1.308 ms,1.308 ms,0 ns,0 ns,1.308 ms,1.308 ms,1.308 ms
+CS[23],1,1.289 ms,1.289 ms,1.289 ms,0 ns,0 ns,1.289 ms,1.289 ms,1.289 ms
+CS[24],1,1.213 ms,1.213 ms,1.213 ms,0 ns,0 ns,1.213 ms,1.213 ms,1.213 ms
+CS[25],1,1.212 ms,1.212 ms,1.212 ms,0 ns,0 ns,1.212 ms,1.212 ms,1.212 ms
+CS[26],1,1.198 ms,1.198 ms,1.198 ms,0 ns,0 ns,1.198 ms,1.198 ms,1.198 ms
+CS[27],1,1.17 ms,1.17 ms,1.17 ms,0 ns,0 ns,1.17 ms,1.17 ms,1.17 ms
+CS[28],1,1.392 ms,1.392 ms,1.392 ms,0 ns,0 ns,1.392 ms,1.392 ms,1.392 ms
+
+Inter-Arrival Time
+Task,Runs,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+CS[13],20,60 us,659 us,659 us,1.953 ms,1.893 ms,625 us,324 us,1.953 ms
+CS[17],16,93 us,692 us,692 us,2.137 ms,2.044 ms,623 us,399 us,2.137 ms
+CS[14],15,34 us,522 us,522 us,1.259 ms,1.225 ms,429 us,353 us,1.259 ms
+CS[21],15,78 us,838 us,838 us,3.372 ms,3.294 ms,962 us,402 us,3.372 ms
+CS[15],14,59 us,975 us,975 us,4.749 ms,4.69 ms,1.181 ms,752 us,4.749 ms
+CS[20],14,115 us,948 us,948 us,2.288 ms,2.173 ms,668 us,741 us,2.288 ms
+CS[18],13,107 us,991 us,991 us,6.032 ms,5.925 ms,1.558 ms,388 us,6.032 ms
+CS[16],12,90 us,1.11 ms,1.11 ms,5.289 ms,5.199 ms,1.384 ms,740 us,5.289 ms
+CS[12],10,432 us,1.434 ms,1.434 ms,7.523 ms,7.091 ms,2.166 ms,639 us,7.523 ms
+CS[27],10,159 us,1.328 ms,1.328 ms,6.976 ms,6.817 ms,2.063 ms,428 us,6.976 ms
+CS[19],9,82 us,1.545 ms,1.545 ms,7.295 ms,7.213 ms,2.336 ms,336 us,7.295 ms
+CS[22],9,58 us,1.508 ms,1.508 ms,5.293 ms,5.235 ms,1.786 ms,215 us,5.293 ms
+CS[23],9,71 us,1.212 ms,1.212 ms,4.88 ms,4.809 ms,1.563 ms,454 us,4.88 ms
+CS[25],9,92 us,1.174 ms,1.174 ms,5.223 ms,5.131 ms,1.604 ms,411 us,5.223 ms
+CS[24],8,186 us,1.146 ms,1.146 ms,5.275 ms,5.089 ms,1.729 ms,359 us,5.275 ms
+CS[11],3,4.316 ms,4.698 ms,4.698 ms,5.081 ms,765 us,382 us,4.316 ms,5.081 ms
+CS[26],3,4.426 ms,5.042 ms,5.042 ms,5.659 ms,1.233 ms,616 us,4.426 ms,5.659 ms
+CS[28],2,6.757 ms,6.757 ms,6.757 ms,6.757 ms,0 ns,0 ns,6.757 ms,6.757 ms
+
+Activation Latency
+Task,Activations,Min,Avg,Max,Jitter,StdDev (population),p50,p95,p99
+CS[16],11,0 ns,191 us,353 us,353 us,113 us,188 us,353 us,353 us
+CS[20],13,0 ns,218 us,341 us,341 us,93 us,245 us,341 us,341 us
+CS[15],13,0 ns,163 us,320 us,320 us,110 us,170 us,320 us,320 us
+CS[12],9,0 ns,174 us,275 us,275 us,97 us,219 us,275 us,275 us
+CS[27],9,0 ns,95 us,213 us,213 us,78 us,98 us,213 us,213 us
+CS[25],8,0 ns,122 us,202 us,202 us,54 us,117 us,202 us,202 us
+CS[17],15,0 ns,114 us,196 us,196 us,60 us,124 us,196 us,196 us
+CS[18],12,0 ns,81 us,191 us,191 us,56 us,65 us,191 us,191 us
+CS[21],14,0 ns,90 us,172 us,172 us,61 us,93 us,172 us,172 us
+CS[23],8,0 ns,73 us,161 us,161 us,48 us,68 us,161 us,161 us
+CS[14],14,0 ns,109 us,158 us,158 us,48 us,124 us,158 us,158 us
+CS[19],8,0 ns,79 us,154 us,154 us,51 us,70 us,154 us,154 us
+CS[13],19,0 ns,66 us,137 us,137 us,46 us,67 us,137 us,137 us
+CS[24],7,0 ns,87 us,127 us,127 us,44 us,110 us,127 us,127 us
+CS[22],8,0 ns,59 us,103 us,103 us,34 us,51 us,103 us,103 us
+
+Ready-Gap (Starvation)
+Task,Gaps,Longest,Total,Avg,p95,% preempt
+CS[27],9,6.065 ms,8.5 ms,944 us,6.065 ms,28%
+CS[12],9,5.676 ms,8.45 ms,939 us,5.676 ms,100%
+CS[19],8,5.523 ms,8.817 ms,1.102 ms,5.523 ms,100%
+CS[22],8,4.681 ms,8.729 ms,1.091 ms,4.681 ms,78%
+CS[24],7,4.608 ms,5.512 ms,787 us,4.608 ms,100%
+CS[25],7,4.491 ms,5.236 ms,748 us,4.491 ms,100%
+CS[28],1,4.367 ms,4.367 ms,4.367 ms,4.367 ms,100%
+CS[26],2,4.175 ms,7.866 ms,3.933 ms,4.175 ms,100%
+CS[11],2,3.972 ms,7.798 ms,3.899 ms,3.972 ms,100%
+CS[23],8,3.938 ms,6.151 ms,769 us,3.938 ms,100%
+CS[15],13,3.933 ms,6.957 ms,535 us,3.933 ms,100%
+CS[18],12,3.814 ms,5.222 ms,435 us,3.814 ms,99%
+CS[16],11,3.426 ms,5.346 ms,486 us,3.426 ms,99%
+CS[21],14,2.598 ms,5.568 ms,398 us,2.598 ms,99%
+CS[20],13,1.76 ms,4.415 ms,340 us,1.76 ms,100%
+CS[13],19,1.363 ms,4.01 ms,211 us,1.363 ms,98%
+CS[17],14,1.084 ms,3.335 ms,238 us,1.084 ms,99%
+CS[14],14,953 us,3.22 ms,230 us,953 us,99%
+
+Period / Jitter
+Task,N,Expected,Min,Avg,Max,p95,p99,RMS,CV,Missed,Extra,Burst,Spark
+CS[13],19,324 us,60 us,659 us,1.953 ms,1.953 ms,1.953 ms,709 us,94.8%,8,4,2,▅▂▁▃▁▄▁▁▇▄▁█▁▄▁▁
+CS[17],15,399 us,93 us,692 us,2.137 ms,2.137 ms,2.137 ms,689 us,90.1%,6,4,1,▅▁▁▃▄▂▂█▁▁▃▆▂▁▁
+CS[14],14,353 us,34 us,522 us,1.259 ms,1.259 ms,1.259 ms,462 us,82.3%,6,4,1,█▂▁▃▂▃▅▁▁▄▇▇▁▁
+CS[20],13,741 us,115 us,948 us,2.288 ms,2.288 ms,2.288 ms,699 us,70.5%,5,3,2,▄▃▁▆▆▁▂▅▂▁█▂▃
+CS[18],12,388 us,107 us,991 us,6.032 ms,6.032 ms,6.032 ms,1.67 ms,157.2%,4,2,0,▂▁▁▁▁▁█▁▁▁▂▁
+CS[16],11,740 us,90 us,1.11 ms,5.289 ms,5.289 ms,5.289 ms,1.432 ms,124.7%,4,4,1,▂▁▁▂▁▁▂█▂▁▁
+CS[22],8,215 us,58 us,1.508 ms,5.293 ms,5.293 ms,5.293 ms,2.205 ms,118.5%,4,2,0,▄█▁▁▁▄▂▁
+CS[21],14,402 us,78 us,838 us,3.372 ms,3.372 ms,3.372 ms,1.056 ms,114.8%,4,3,1,█▁▁▁▆▁▁▁▃▁▁▃▁▁
+CS[27],9,428 us,159 us,1.328 ms,6.976 ms,6.976 ms,6.976 ms,2.251 ms,155.4%,3,2,0,█▁▁▁▂▂▁▁▁
+CS[19],8,336 us,82 us,1.545 ms,7.295 ms,7.295 ms,7.295 ms,2.63 ms,151.2%,3,2,1,▃▁▁▁▁▁▁█
+CS[25],8,411 us,92 us,1.174 ms,5.223 ms,5.223 ms,5.223 ms,1.776 ms,136.7%,3,2,1,█▁▁▁▂▃▁▁
+CS[15],13,752 us,59 us,975 us,4.749 ms,4.749 ms,4.749 ms,1.202 ms,121.2%,3,5,3,▂▂▁▃▂▂▁█▁▁▁▂▁
+CS[12],9,639 us,432 us,1.434 ms,7.523 ms,7.523 ms,7.523 ms,2.307 ms,151.0%,2,0,0,▁▁▁▁▁▁▁▁█
+CS[24],7,359 us,186 us,1.146 ms,5.275 ms,5.275 ms,5.275 ms,1.899 ms,150.8%,2,0,0,█▁▁▁▂▁▁
+CS[23],8,454 us,71 us,1.212 ms,4.88 ms,4.88 ms,4.88 ms,1.737 ms,129.0%,2,2,1,█▁▁▁▄▁▁▁
+
+Response Time
+Task,N,Min,Avg,Max,p50,p90,p95,p99,p99.9,Jitter,CV
+CS[27],10,153 us,1.207 ms,6.256 ms,525 us,1.477 ms,6.256 ms,6.256 ms,6.256 ms,6.103 ms,144.6%
+CS[19],9,155 us,1.403 ms,5.791 ms,399 us,5.791 ms,5.791 ms,5.791 ms,5.791 ms,5.636 ms,123.2%
+CS[12],10,185 us,1.3 ms,5.767 ms,916 us,1.936 ms,5.767 ms,5.767 ms,5.767 ms,5.582 ms,120.8%
+CS[28],2,2.39 ms,3.708 ms,5.025 ms,2.39 ms,5.025 ms,5.025 ms,5.025 ms,5.025 ms,2.635 ms,35.5%
+CS[26],3,1.484 ms,3.416 ms,4.91 ms,3.855 ms,4.91 ms,4.91 ms,4.91 ms,4.91 ms,3.426 ms,41.9%
+CS[22],9,58 us,1.38 ms,4.778 ms,530 us,4.778 ms,4.778 ms,4.778 ms,4.778 ms,4.72 ms,113.6%
+CS[11],3,1.255 ms,3.397 ms,4.765 ms,4.17 ms,4.765 ms,4.765 ms,4.765 ms,4.765 ms,3.51 ms,45.1%
+CS[24],8,221 us,1.151 ms,4.743 ms,302 us,4.743 ms,4.743 ms,4.743 ms,4.743 ms,4.522 ms,124.9%
+CS[16],12,90 us,1.066 ms,4.629 ms,606 us,2.209 ms,4.629 ms,4.629 ms,4.629 ms,4.539 ms,111.9%
+CS[25],9,57 us,1.174 ms,4.627 ms,671 us,4.627 ms,4.627 ms,4.627 ms,4.627 ms,4.57 ms,117.5%
+CS[23],9,84 us,1.166 ms,4.482 ms,849 us,4.482 ms,4.482 ms,4.482 ms,4.482 ms,4.398 ms,111.6%
+CS[18],13,136 us,963 us,4.207 ms,533 us,2.262 ms,4.207 ms,4.207 ms,4.207 ms,4.071 ms,112.2%
+CS[15],14,145 us,910 us,4.014 ms,703 us,1.563 ms,4.014 ms,4.014 ms,4.014 ms,3.869 ms,104.8%
+CS[21],15,106 us,835 us,3.052 ms,404 us,2.276 ms,3.052 ms,3.052 ms,3.052 ms,2.946 ms,96.4%
+CS[20],14,143 us,897 us,2.383 ms,616 us,2.357 ms,2.383 ms,2.383 ms,2.383 ms,2.24 ms,80.9%
+CS[17],16,56 us,733 us,2.142 ms,405 us,1.454 ms,2.142 ms,2.142 ms,2.142 ms,2.086 ms,78.3%
+CS[14],15,34 us,571 us,2.132 ms,437 us,1.269 ms,2.132 ms,2.132 ms,2.132 ms,2.098 ms,94.8%
+CS[13],20,60 us,649 us,2.064 ms,292 us,1.948 ms,2.053 ms,2.064 ms,2.064 ms,2.004 ms,105.7%
+
+Unified Jitter
+Task,Exec,Exec CV,Block,Block CV,Inter,Inter CV,Response,Resp CV,Dispatch,Disp CV,Wake,Wake CV
+CS[27],865 us,68.2%,6.049 ms,196.4%,6.817 ms,155.4%,6.103 ms,144.6%,0 ns,0.0%,6.049 ms,196.4%
+CS[19],1.706 ms,122.9%,5.507 ms,166.5%,7.213 ms,151.2%,5.636 ms,123.2%,0 ns,0.0%,5.507 ms,166.5%
+CS[12],1.777 ms,110.0%,5.587 ms,181.3%,7.091 ms,151.0%,5.582 ms,120.8%,0 ns,0.0%,5.587 ms,181.3%
+CS[22],880 us,80.2%,4.665 ms,146.0%,5.235 ms,118.5%,4.72 ms,113.6%,0 ns,0.0%,4.665 ms,146.0%
+CS[25],1.561 ms,100.5%,4.476 ms,193.4%,5.131 ms,136.7%,4.57 ms,117.5%,0 ns,0.0%,4.476 ms,193.4%
+CS[16],1.818 ms,83.4%,3.41 ms,197.4%,5.199 ms,124.7%,4.539 ms,111.9%,0 ns,0.0%,3.41 ms,197.4%
+CS[24],1.22 ms,102.5%,4.592 ms,198.4%,5.089 ms,150.8%,4.522 ms,124.9%,0 ns,0.0%,4.592 ms,198.4%
+CS[23],921 us,67.7%,3.888 ms,168.2%,4.809 ms,129.0%,4.398 ms,111.6%,0 ns,0.0%,3.888 ms,168.2%
+CS[18],2.177 ms,99.9%,3.798 ms,239.8%,5.925 ms,157.2%,4.071 ms,112.2%,0 ns,0.0%,3.798 ms,239.8%
+CS[15],1.055 ms,77.8%,3.917 ms,189.2%,4.69 ms,121.2%,3.869 ms,104.8%,0 ns,0.0%,3.917 ms,189.2%
+CS[11],911 us,46.7%,146 us,1.9%,765 us,8.1%,3.51 ms,45.1%,0 ns,0.0%,146 us,1.9%
+CS[26],1.32 ms,68.0%,484 us,6.2%,1.233 ms,12.2%,3.426 ms,41.9%,0 ns,0.0%,484 us,6.2%
+CS[21],1.114 ms,73.3%,2.582 ms,195.2%,3.294 ms,114.8%,2.946 ms,96.4%,0 ns,0.0%,2.582 ms,195.2%
+CS[28],1.732 ms,56.8%,0 ns,0.0%,0 ns,0.0%,2.635 ms,35.5%,0 ns,0.0%,0 ns,0.0%
+CS[20],1.508 ms,76.2%,1.744 ms,140.1%,2.173 ms,70.5%,2.24 ms,80.9%,0 ns,0.0%,1.744 ms,140.1%
+CS[14],1.235 ms,113.4%,937 us,128.2%,1.225 ms,82.3%,2.098 ms,94.8%,0 ns,0.0%,937 us,128.2%
+CS[17],1.774 ms,103.9%,1.069 ms,115.5%,2.044 ms,90.1%,2.086 ms,78.3%,0 ns,0.0%,1.069 ms,115.5%
+CS[13],1.897 ms,119.4%,1.347 ms,173.3%,1.893 ms,94.8%,2.004 ms,105.7%,0 ns,0.0%,1.347 ms,173.3%
+
+Preemption Chain Analysis
+Victim,Preemptor,Count,Total,Avg,Max
+CS[26],CS[17],1,1.794 ms,1.794 ms,1.794 ms
+CS[22],CS[20],2,1.585 ms,792 us,1.083 ms
+CS[21],CS[14],2,1.274 ms,637 us,727 us
+CS[13],CS[26],2,1.159 ms,580 us,670 us
+CS[20],CS[18],1,1.106 ms,1.106 ms,1.106 ms
+CS[14],CS[16],3,1.065 ms,355 us,881 us
+CS[11],CS[25],1,1.041 ms,1.041 ms,1.041 ms
+CS[12],CS[21],2,968 us,484 us,702 us
+CS[23],CS[21],2,854 us,427 us,824 us
+CS[16],CS[23],1,847 us,847 us,847 us
+CS[19],CS[15],2,830 us,415 us,557 us
+CS[24],CS[21],2,796 us,398 us,685 us
+CS[20],CS[27],2,747 us,374 us,680 us
+CS[17],CS[26],1,700 us,700 us,700 us
+CS[23],CS[15],2,657 us,328 us,587 us
+CS[11],CS[20],1,629 us,629 us,629 us
+CS[12],CS[23],1,612 us,612 us,612 us
+CS[27],CS[20],1,597 us,597 us,597 us
+CS[15],CS[21],3,584 us,195 us,322 us
+CS[12],CS[18],1,583 us,583 us,583 us
+CS[25],CS[19],1,572 us,572 us,572 us
+CS[17],CS[20],2,570 us,285 us,305 us
+CS[26],CS[16],1,495 us,495 us,495 us
+CS[12],CS[13],3,463 us,154 us,346 us
+CS[14],CS[27],1,450 us,450 us,450 us
+CS[15],CS[12],1,443 us,443 us,443 us
+CS[13],CS[17],3,400 us,133 us,262 us
+CS[16],CS[14],2,381 us,190 us,311 us
+CS[17],CS[18],2,338 us,169 us,307 us
+CS[20],CS[25],3,335 us,112 us,122 us
+CS[16],CS[21],1,332 us,332 us,332 us
+CS[14],CS[15],1,315 us,315 us,315 us
+CS[15],CS[23],1,313 us,313 us,313 us
+CS[25],CS[26],1,313 us,313 us,313 us
+CS[18],CS[27],1,310 us,310 us,310 us
+CS[15],CS[16],1,261 us,261 us,261 us
+CS[14],CS[20],2,241 us,120 us,190 us
+CS[23],CS[20],2,235 us,118 us,151 us
+CS[21],CS[11],1,234 us,234 us,234 us
+CS[19],CS[13],1,231 us,231 us,231 us
+CS[25],CS[23],2,231 us,116 us,208 us
+CS[17],CS[23],1,225 us,225 us,225 us
+CS[21],CS[16],2,215 us,108 us,146 us
+CS[13],CS[27],1,191 us,191 us,191 us
+CS[18],CS[15],2,180 us,90 us,118 us
+CS[15],CS[26],1,164 us,164 us,164 us
+CS[16],CS[17],2,154 us,77 us,109 us
+CS[18],CS[12],1,153 us,153 us,153 us
+CS[13],CS[21],2,146 us,73 us,115 us
+CS[14],CS[13],1,141 us,141 us,141 us
+CS[27],CS[25],1,141 us,141 us,141 us
+CS[12],CS[17],1,140 us,140 us,140 us
+CS[15],CS[24],1,125 us,125 us,125 us
+CS[18],CS[14],3,123 us,41 us,62 us
+CS[13],CS[16],1,117 us,117 us,117 us
+CS[14],CS[17],1,111 us,111 us,111 us
+CS[13],CS[24],1,110 us,110 us,110 us
+CS[19],CS[12],1,97 us,97 us,97 us
+CS[21],CS[25],1,95 us,95 us,95 us
+CS[17],CS[16],2,94 us,47 us,62 us
+CS[28],CS[27],1,94 us,94 us,94 us
+CS[20],CS[24],1,93 us,93 us,93 us
+CS[27],CS[13],1,93 us,93 us,93 us
+CS[19],CS[18],1,92 us,92 us,92 us
+CS[21],CS[12],1,83 us,83 us,83 us
+CS[15],CS[20],2,78 us,39 us,54 us
+CS[12],CS[15],1,75 us,75 us,75 us
+CS[17],CS[19],1,75 us,75 us,75 us
+CS[14],CS[21],1,74 us,74 us,74 us
+CS[14],CS[19],1,69 us,69 us,69 us
+CS[17],CS[14],1,69 us,69 us,69 us
+CS[19],CS[21],1,69 us,69 us,69 us
+CS[16],CS[18],1,63 us,63 us,63 us
+CS[13],CS[12],2,62 us,31 us,38 us
+CS[15],CS[13],1,62 us,62 us,62 us
+CS[24],CS[17],1,61 us,61 us,61 us
+CS[27],CS[15],1,60 us,60 us,60 us
+CS[24],CS[20],1,57 us,57 us,57 us
+CS[20],CS[12],1,56 us,56 us,56 us
+CS[25],CS[13],1,54 us,54 us,54 us
+CS[16],CS[13],1,43 us,43 us,43 us
+CS[23],CS[25],1,43 us,43 us,43 us
+CS[17],CS[13],1,42 us,42 us,42 us
+CS[24],CS[26],1,42 us,42 us,42 us
+CS[19],CS[14],1,40 us,40 us,40 us
+CS[15],CS[14],1,39 us,39 us,39 us
+CS[20],CS[15],1,39 us,39 us,39 us
+CS[21],CS[17],1,38 us,38 us,38 us
+CS[16],CS[19],1,32 us,32 us,32 us
+CS[20],CS[19],1,32 us,32 us,32 us
+CS[20],CS[21],1,32 us,32 us,32 us
+CS[21],CS[15],1,32 us,32 us,32 us
+CS[23],CS[27],1,32 us,32 us,32 us
+CS[21],CS[20],1,31 us,31 us,31 us
+CS[24],CS[13],1,31 us,31 us,31 us
+CS[27],CS[17],1,31 us,31 us,31 us
+CS[13],CS[22],1,30 us,30 us,30 us
+CS[25],CS[17],1,30 us,30 us,30 us
+CS[18],CS[23],1,24 us,24 us,24 us
+CS[20],CS[22],1,24 us,24 us,24 us
+CS[21],CS[13],1,24 us,24 us,24 us
+CS[21],CS[23],1,21 us,21 us,21 us
+
+Preemption Matrix
+Victim,Count,Total,Max,Top preemptors
+CS[27],21,7.629 ms,1.792 ms,"CS[20] (3), CS[23] (3), CS[25] (3), CS[15] (3)"
+CS[19],19,7.612 ms,1.603 ms,"CS[17] (3), CS[16] (2), CS[25] (2), CS[15] (2)"
+CS[22],18,7.539 ms,1.847 ms,"CS[13] (4), CS[12] (3), CS[20] (2), CS[16] (2)"
+CS[12],29,7.424 ms,1.253 ms,"CS[15] (6), CS[14] (4), CS[27] (4), CS[21] (2)"
+CS[26],25,6.935 ms,1.253 ms,"CS[14] (5), CS[15] (4), CS[23] (2), CS[13] (2)"
+CS[11],15,6.781 ms,1.772 ms,"CS[19] (3), CS[27] (3), CS[15] (2), CS[17] (2)"
+CS[15],23,6.006 ms,1.253 ms,"CS[14] (5), CS[18] (3), CS[23] (3), CS[27] (2)"
+CS[23],15,5.328 ms,1.002 ms,"CS[17] (2), CS[19] (2), CS[14] (2), CS[25] (2)"
+CS[24],18,5.138 ms,1.098 ms,"CS[15] (4), CS[13] (3), CS[20] (3), CS[27] (1)"
+CS[25],12,5.069 ms,2.111 ms,"CS[20] (3), CS[28] (1), CS[21] (1), CS[16] (1)"
+CS[18],13,4.495 ms,1.253 ms,"CS[14] (4), CS[25] (1), CS[21] (1), CS[27] (1)"
+CS[21],21,4.277 ms,735 us,"CS[13] (4), CS[24] (3), CS[17] (2), CS[12] (2)"
+CS[28],6,4.262 ms,1.863 ms,"CS[16] (2), CS[14] (2), CS[23] (1), CS[21] (1)"
+CS[16],15,4.23 ms,1.603 ms,"CS[17] (3), CS[14] (3), CS[21] (3), CS[25] (2)"
+CS[20],22,3.588 ms,688 us,"CS[23] (5), CS[15] (4), CS[17] (3), CS[14] (3)"
+CS[17],17,3.5 ms,1.007 ms,"CS[13] (4), CS[16] (3), CS[25] (2), CS[22] (1)"
+
+Priority Inheritance
+Task,Base,Peak,Boosts,Boosted,Invert (worst),Invert (total),Pattern
+
+Mutex / Semaphore
+Object,Kind,Holds,Issues,Bounces,Bounce %,Avg hold,p95 hold,p99 hold,Waiters,MaxNest,Status
+sem 0x80021d10,sem,18,7,16,88.9%,4.426 ms,5.692 ms,5.692 ms,14,8,Warning
+mutex 0x80021dc0,mutex,22,1,0,0.0%,328 us,1.086 ms,1.143 ms,0,1,Warning
+
+Core Affinity Violations (lock bounce)
+Object,Bounces,Description
+sem 0x80021d10,16,16 hold(s) crossed core boundaries
+
+Pairing Issues
+Object,Time,Detail,Issue,Task,Core
+sem:0x80021d10,1.026 s,take without matching give before trace end,unmatched_take,CS[22],Core_7
+sem:0x80021d10,1.026 s,take without matching give before trace end,unmatched_take,CS[18],Core_5
+sem:0x80021d10,1.026 s,take without matching give before trace end,unmatched_take,CS[21],Core_4
+sem:0x80021d10,1.028 s,take without matching give before trace end,unmatched_take,CS[13],Core_2
+sem:0x80021d10,1.028 s,take without matching give before trace end,unmatched_take,CS[16],Core_3
+sem:0x80021d10,1.028 s,take without matching give before trace end,unmatched_take,CS[15],Core_5
+sem:0x80021d10,1.03 s,take without matching give before trace end,unmatched_take,CS[19],Core_3
+mutex:0x80021dc0,1.03 s,take without matching give before trace end,unmatched_take,CS[20],Core_6
+
+Waiter × Owner
+Waiter \ Owner,CS[14],CS[21],CS[13],CS[23],CS[18],CS[20],CS[25],CS[17],CS[12],CS[16],CS[15],CS[24],CS[22],CS[19],CS[27]
+CS[14],,,,,,1.143 ms,,,,,,,,,
+CS[21],,,,,918 us,,,,,,,104 us,,,
+CS[13],447 us,,,,94 us,,,,,,,,56 us,,
+CS[23],,,,,,,1.086 ms,,,,,,,,
+CS[18],48 us,,,,,,,217 us,,,,,,,
+CS[20],,,,,,,,,,,,,,101 us,
+CS[25],,130 us,,,,,,,,,,,,,
+CS[17],,,380 us,351 us,,,,,,,,,,,
+CS[12],,,,,,,,,,334 us,,,,,
+CS[16],,,,,,,,229 us,,,,,,,
+CS[15],,,,,,,,,275 us,,,,,,133 us
+CS[24],,,425 us,,,,,,,,,,,,
+CS[22],,288 us,,,,,,,,,,,,,
+CS[19],,,,,,,,,,,122 us,,,,
+CS[27],,,37 us,,,,,,,,,,,,
+
+Mutex Blocking
+Task,Object,Owner,Count,Total,Max
+CS[14],mutex:0x80021dc0,CS[20],1,1.143 ms,1.143 ms
+CS[23],mutex:0x80021dc0,CS[25],1,1.086 ms,1.086 ms
+CS[21],mutex:0x80021dc0,CS[18],2,1.022 ms,918 us
+CS[17],mutex:0x80021dc0,CS[13],2,731 us,380 us
+CS[13],mutex:0x80021dc0,CS[14],3,597 us,447 us
+CS[24],mutex:0x80021dc0,CS[13],1,425 us,425 us
+CS[15],mutex:0x80021dc0,CS[12],2,408 us,275 us
+CS[12],mutex:0x80021dc0,CS[16],1,334 us,334 us
+CS[22],mutex:0x80021dc0,CS[21],1,288 us,288 us
+CS[18],mutex:0x80021dc0,CS[17],2,265 us,217 us
+CS[16],mutex:0x80021dc0,CS[17],1,229 us,229 us
+CS[25],mutex:0x80021dc0,CS[21],1,130 us,130 us
+CS[19],mutex:0x80021dc0,CS[15],1,122 us,122 us
+CS[20],mutex:0x80021dc0,CS[19],1,101 us,101 us
+CS[27],mutex:0x80021dc0,CS[13],1,37 us,37 us
+
+Queue
+Object,Kind,Holds,Issues,Bounces,Bounce %,Avg hold,p95 hold,p99 hold,Waiters,MaxNest,Status
+No queue activity in scope,,,,,,,,,,,
+
+Queue Backlog / Semaphore Level
+Object,Kind,Peak,Time at peak,End level,Starved
+sem 0x80021d10,sem,2,455 us,1,8
+
+Interval Analysis
+ID,Label,Count,Min,Avg,Max,Jitter,Std Dev,p50,p95,p99
+1,Interval 1 · (mixed),17,2.696 ms,5.969 ms,10.145 ms,7.449 ms,2.167 ms,5.613 ms,10.145 ms,10.145 ms
+
+Tag Analysis
+Channel,Label,Count,Min,Avg,Max,Jitter,Std Dev,p50,p95,p99
+tag0_event,Tag 0,14,"12,192",36188.6,"38,592","26,400",6910.77,"38,592","38,592","38,592"

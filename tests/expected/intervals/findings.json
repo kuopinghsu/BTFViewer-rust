@@ -1,0 +1,44 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 98% (\u03c3=3.1%, G=0.020) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: NC[40] (37.0%), NW[46] (18.1%), NW[45] (17.6%), NW[42] (17.5%), NW[41] (17.1%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Runner[1] (Max 828.000 \u00b5s), NC[40] (Max 272.000 \u00b5s), NW[46] (Max 119.000 \u00b5s), NW[42] (Max 119.000 \u00b5s), NW[44] (Max 119.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: NW[46] (n=27, Max 1.157 ms), NW[42] (n=26, Max 999.000 \u00b5s), NW[45] (n=26, Max 807.000 \u00b5s), NW[41] (n=25, Max 781.000 \u00b5s), NW[43] (n=25, Max 762.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: NC[40] (Migr=23, Rate=4412.89/s \u00b7 3.286/tick, Dwell=208 \u00b5s, Ping=0); NW[46] (Migr=10, Rate=3923.11/s \u00b7 2.500/tick, Dwell=91 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  }
+]

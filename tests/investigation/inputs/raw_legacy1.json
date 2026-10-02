@@ -1,0 +1,1 @@
+{"title": "old", "bookmarks": [{"id": "a", "type": "supporting", "title": "A", "refs": [{"kind": "finding", "rule_id": "x"}]}, {"id": "b", "type": "supporting", "title": "B", "note": "n"}, {"id": "c", "type": "hypothesis", "title": "H"}], "conclusion": "done", "links": [{"from": "a", "to": "c", "relation": "supports"}]}

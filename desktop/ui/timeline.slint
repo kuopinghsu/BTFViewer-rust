@@ -1,0 +1,393 @@
+// Timeline view: frozen row labels + ruler around one image that Rust
+// renders (desktop/src/timeline.rs). No element is created per segment —
+// only per visible row label and per ruler tick.
+
+export struct RowLabel {
+    y: length,
+    height: length,
+    // Row index in the view (for label clicks); -1 for the load strip.
+    row: int,
+    text: string,
+    highlight: bool,
+    // Tag channels: collapsed (▶) or expanded (▼) waveform. An expanded
+    // row also shows its format / scale pills and axis bounds.
+    expandable: bool,
+    expanded: bool,
+    format: string,
+    scale: string,
+    detail: string,
+    // Interval rows: V1's color swatch before the label.
+    swatch: color,
+    has-swatch: bool,
+    // Core View task sub-rows: indented under their core.
+    indent: bool,
+    // Core View core headers: utilisation % at the right edge (V1 green).
+    util: string,
+}
+
+export struct TickLabel {
+    x: length,
+    text: string,
+}
+
+// A bookmark (gold triangle) or annotation (orange diamond) in the ruler,
+// with its label staggered over four lines at the top of the canvas (V1).
+export struct MarkFlag {
+    x: length,
+    annotation: bool,
+    text: string,
+    line: int,
+}
+
+export global TimelineTheme {
+    in-out property <bool> dark: true;
+    out property <color> background: dark ? #1e2127 : #fbfbfc;
+    out property <color> panel: dark ? #252930 : #f1f3f6;
+    out property <color> text: dark ? #d7dae0 : #1f2328;
+    out property <color> muted: dark ? #8b93a1 : #5c6370;
+    out property <color> line: dark ? #343944 : #d8dde4;
+    // Text colours keep WCAG AA contrast (4.5:1) on background and panel;
+    // `app::tests::theme_text_meets_wcag_aa_contrast` checks them.
+    out property <color> accent: dark ? #5c97f7 : #2a63c8;
+    out property <color> warning: dark ? #e8961f : #a15c07;
+    out property <color> error: dark ? #ec8088 : #b3261e;
+    out property <color> highlight: dark ? #3a4d6b : #d6e4f7;
+    // Settings: UI text size factor, timeline row-label font and label
+    // column width.
+    in-out property <float> text-scale: 1.0;
+    in-out property <length> label-font: 12px;
+    in-out property <length> label-width: 180px;
+}
+
+// A small clickable chip (tag format / scale).
+component Pill inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+    width: label.preferred-width + 12px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: TimelineTheme.line;
+    background: touch.has-hover ? TimelineTheme.highlight : TimelineTheme.background;
+    label := Text {
+        text: root.text;
+        font-size: 11px * TimelineTheme.text-scale;
+        color: TimelineTheme.text;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Timeline inherits Rectangle {
+    in property <image> image;
+    in property <[RowLabel]> rows;
+    in property <[TickLabel]> ticks;
+    in property <[MarkFlag]> marks;
+    in property <length> row-height: 20px;
+    in property <length> label-width: TimelineTheme.label-width;
+    in property <length> ruler-height: 24px;
+    // V1 vertical layout: time runs top → bottom, the ruler is a left
+    // column and the row labels a header of rotated names. The Rust side
+    // transposes the image and swaps x/y of canvas input.
+    in property <bool> vertical;
+    in property <length> ruler-width: 72px;
+    out property <length> canvas-x: canvas.x;
+    out property <length> canvas-y: canvas.y;
+    out property <length> canvas-width: canvas.width;
+    out property <length> canvas-height: canvas.height;
+
+    // Pointer / wheel input, in canvas coordinates. Raw events only: the
+    // gesture rules live in Rust (desktop/src/state.rs).
+    callback wheel(length, length, length, length, bool, bool); // x, y, dx, dy, ctrl, shift
+    callback press(length, length, int, bool);          // x, y, button (0 left, 1 middle, 2 other), ctrl
+    callback context-menu(length, length, bool);        // x, y, shift
+    callback pointer-move(length, length, bool);        // x, y, shift
+    callback release(length, length, int, bool);        // x, y, button, shift
+    callback double-click(length, length);
+    callback left(); // pointer left the canvas / press cancelled
+    callback ruler-click(length, bool);                 // time-axis position, shift
+    callback ruler-drag(length);                        // time-axis delta since last move
+    callback ruler-double-click();
+    callback label-clicked(int);  // row: expand/collapse a tag channel
+    callback format-clicked(int); // row: next tag format
+    callback scale-clicked(int);  // row: linear ↔ log₂
+    callback tag-settings-clicked(int); // row: the tag settings dialog
+
+    background: TimelineTheme.background;
+
+    // Ruler.
+    ruler := Rectangle {
+        x: root.vertical ? 0 : root.label-width;
+        y: root.vertical ? root.label-width : 0;
+        width: root.vertical ? root.ruler-width : root.width - root.label-width;
+        height: root.vertical ? root.height - root.label-width : root.ruler-height;
+        background: TimelineTheme.panel;
+        clip: true;
+        ruler-touch := TouchArea {
+            property <length> pos: root.vertical ? self.mouse-y : self.mouse-x;
+            property <length> last-x;
+            property <length> down-x;
+            property <bool> dragged;
+            mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    self.last-x = self.pos;
+                    self.down-x = self.pos;
+                    self.dragged = false;
+                } else if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+                    if (!self.dragged) {
+                        root.ruler-click(self.pos, event.modifiers.shift);
+                    }
+                }
+            }
+            moved => {
+                if (abs(self.pos - self.down-x) > 3px) {
+                    self.dragged = true;
+                }
+                if (self.dragged) {
+                    root.ruler-drag(self.pos - self.last-x);
+                }
+                self.last-x = self.pos;
+            }
+            double-clicked => { root.ruler-double-click(); }
+        }
+        for tick in root.ticks: Text {
+            x: root.vertical ? 4px : tick.x + 3px;
+            y: root.vertical ? tick.x + 2px : 4px;
+            text: tick.text;
+            font-size: 11px * TimelineTheme.text-scale;
+            color: TimelineTheme.muted;
+        }
+        for mark in root.marks: Path {
+            x: root.vertical ? parent.width - 8px : mark.x - 4px;
+            y: root.vertical ? mark.x - 4px : parent.height - 8px;
+            width: root.vertical ? 6px : 8px;
+            height: root.vertical ? 8px : 6px;
+            viewbox-width: root.vertical ? 6 : 8;
+            viewbox-height: root.vertical ? 8 : 6;
+            commands: root.vertical
+                ? (mark.annotation ? "M 3 0 L 6 4 L 3 8 L 0 4 Z" : "M 0 0 L 6 4 L 0 8 Z")
+                : (mark.annotation ? "M 4 0 L 8 3 L 4 6 L 0 3 Z" : "M 0 0 L 8 0 L 4 6 Z");
+            fill: mark.annotation ? #ffa500 : #ffd700;
+            stroke-width: 0px;
+        }
+        Rectangle {
+            x: root.vertical ? parent.width - 1px : 0;
+            y: root.vertical ? 0 : parent.height - 1px;
+            width: root.vertical ? 1px : parent.width;
+            height: root.vertical ? parent.height : 1px;
+            background: TimelineTheme.line;
+        }
+    }
+
+    // Vertical layout: frozen header of rotated row names (V1).
+    if root.vertical: Rectangle {
+        x: root.ruler-width;
+        y: 0;
+        width: root.width - root.ruler-width;
+        height: root.label-width;
+        background: TimelineTheme.panel;
+        clip: true;
+        for row in root.rows: Rectangle {
+            x: row.y;
+            width: row.height;
+            height: parent.height;
+            background: row.highlight ? TimelineTheme.highlight : transparent;
+            if row.expandable: TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.label-clicked(row.row); }
+            }
+            if row.has-swatch: Rectangle {
+                x: (parent.width - 10px) / 2;
+                y: parent.height - 14px;
+                width: 10px;
+                height: 10px;
+                background: row.swatch;
+                border-width: 1px;
+                border-color: row.swatch.darker(40%);
+            }
+            if row.util != "": Text {
+                y: 2px;
+                width: parent.width;
+                horizontal-alignment: center;
+                text: row.util;
+                font-size: 10px * TimelineTheme.text-scale;
+                color: TimelineTheme.dark ? #77BB77 : #3E8E3E;
+            }
+            Text {
+                property <length> pad-top: row.util != "" ? 16px : 4px;
+                property <length> pad-bottom: row.has-swatch ? 18px : 4px;
+                width: parent.height - self.pad-top - self.pad-bottom;
+                height: root.row-height;
+                x: (parent.width - self.width) / 2;
+                y: self.pad-top + (self.width - self.height) / 2;
+                transform-rotation: -90deg;
+                vertical-alignment: center;
+                text: row.text;
+                font-size: TimelineTheme.label-font;
+                overflow: elide;
+                color: TimelineTheme.text;
+            }
+        }
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: TimelineTheme.line;
+        }
+    }
+
+    // Frozen label column.
+    if !root.vertical: Rectangle {
+        x: 0;
+        y: root.ruler-height;
+        width: root.label-width;
+        height: root.height - root.ruler-height;
+        background: TimelineTheme.panel;
+        clip: true;
+        for row in root.rows: Rectangle {
+            y: row.y;
+            height: row.height;
+            background: row.highlight ? TimelineTheme.highlight : transparent;
+            if row.expandable: TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.label-clicked(row.row); }
+            }
+            if row.has-swatch: Rectangle {
+                x: row.indent ? 18px : 4px;
+                y: (root.row-height - 10px) / 2;
+                width: 10px;
+                height: 10px;
+                background: row.swatch;
+                border-width: 1px;
+                border-color: row.swatch.darker(40%);
+            }
+            Text {
+                x: (row.indent ? 14px : 0px) + (row.has-swatch ? 18px : 8px);
+                y: 0;
+                width: parent.width - (row.indent ? 14px : 0px) - (row.has-swatch ? 22px : 12px)
+                    - (row.util != "" ? 40px : 0px);
+                height: root.row-height;
+                vertical-alignment: center;
+                text: row.text;
+                font-size: TimelineTheme.label-font;
+                overflow: elide;
+                color: TimelineTheme.text;
+            }
+            if row.util != "": Text {
+                x: parent.width - 44px;
+                y: 0;
+                width: 40px;
+                height: root.row-height;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                text: row.util;
+                font-size: 11px * TimelineTheme.text-scale;
+                color: TimelineTheme.dark ? #77BB77 : #3E8E3E;
+            }
+            if row.expanded: Text {
+                x: 8px;
+                y: root.row-height;
+                width: parent.width - 12px;
+                height: root.row-height;
+                vertical-alignment: center;
+                text: row.detail;
+                font-size: 11px * TimelineTheme.text-scale;
+                overflow: elide;
+                color: TimelineTheme.muted;
+            }
+            if row.expanded: HorizontalLayout {
+                x: 8px;
+                y: 2 * root.row-height + 2px;
+                height: root.row-height - 4px;
+                spacing: 4px;
+                alignment: start;
+                Pill {
+                    text: row.format;
+                    clicked => { root.format-clicked(row.row); }
+                }
+                Pill {
+                    text: row.scale;
+                    clicked => { root.scale-clicked(row.row); }
+                }
+                Pill {
+                    text: "More…";
+                    accessible-role: button;
+                    accessible-label: "Tag settings";
+                    clicked => { root.tag-settings-clicked(row.row); }
+                }
+            }
+        }
+        Rectangle {
+            x: parent.width - 1px;
+            width: 1px;
+            background: TimelineTheme.line;
+        }
+    }
+
+    canvas := Rectangle {
+        x: root.vertical ? root.ruler-width : root.label-width;
+        y: root.vertical ? root.label-width : root.ruler-height;
+        width: root.width - self.x;
+        height: root.height - self.y;
+        clip: true;
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.image;
+            image-fit: fill;
+            image-rendering: pixelated;
+        }
+        for mark in root.marks: Rectangle {
+            visible: mark.text != "";
+            x: root.vertical ? 2px : min(mark.x + 3px, parent.width - self.width - 4px);
+            y: root.vertical ? min(mark.x + 3px, parent.height - 17px) : 2px + mark.line * 16px;
+            width: mark-text.preferred-width + 6px;
+            height: 15px;
+            background: mark.annotation ? #ff8c00 : #ffd700;
+            border-radius: 2px;
+            mark-text := Text {
+                text: mark.text;
+                font-size: 11px * TimelineTheme.text-scale;
+                color: #000000;
+                vertical-alignment: center;
+            }
+        }
+        touch := TouchArea {
+            mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.crosshair;
+            scroll-event(event) => {
+                root.wheel(self.mouse-x, self.mouse-y, event.delta-x, event.delta-y,
+                    event.modifiers.control || event.modifiers.meta, event.modifiers.shift);
+                accept
+            }
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down) {
+                    if (event.button == PointerEventButton.right) {
+                        root.context-menu(self.mouse-x, self.mouse-y, event.modifiers.shift);
+                    } else {
+                        root.press(self.mouse-x, self.mouse-y,
+                            event.button == PointerEventButton.left ? 0
+                                : event.button == PointerEventButton.middle ? 1 : 2,
+                            event.modifiers.control || event.modifiers.meta);
+                    }
+                } else if (event.kind == PointerEventKind.up) {
+                    root.release(self.mouse-x, self.mouse-y,
+                        event.button == PointerEventButton.left ? 0
+                            : event.button == PointerEventButton.middle ? 1 : 2,
+                        event.modifiers.shift);
+                } else if (event.kind == PointerEventKind.move) {
+                    root.pointer-move(self.mouse-x, self.mouse-y, event.modifiers.shift);
+                } else if (event.kind == PointerEventKind.cancel) {
+                    root.left();
+                }
+            }
+            double-clicked => { root.double-click(self.mouse-x, self.mouse-y); }
+            changed has-hover => {
+                if (!self.has-hover) {
+                    root.left();
+                }
+            }
+        }
+    }
+}

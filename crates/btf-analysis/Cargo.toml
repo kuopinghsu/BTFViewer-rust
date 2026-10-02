@@ -1,0 +1,13 @@
+[package]
+name = "btf-analysis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Statistics, findings, evidence, and Trace Compare analysis over btf-core::Trace. No UI dependency."
+
+[dependencies]
+btf-core = { path = "../btf-core" }
+
+[dev-dependencies]

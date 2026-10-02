@@ -1,0 +1,191 @@
+// Window chrome shared by the toolbar and the two icon rails — the V1
+// desktop layout (btf_viewer_pkg/mainwindow.py): icon toolbar, left
+// activity rail, right panel icon rail. Icons come from icons/ (generated
+// from the Python glyph table by icons/gen_icons.py).
+
+import { TimelineTheme } from "timeline.slint";
+
+// One hover tooltip for the whole window (Slint has no native tooltip).
+// Buttons write here on hover; MainWindow draws it last, above everything.
+export global Tip {
+    in-out property <string> text;
+    in-out property <length> x;
+    in-out property <length> y;
+    // Rail tooltips open beside the rail: to the left of the right rail.
+    in-out property <bool> left-of-anchor;
+}
+
+// Toolbar button: 16px glyph, optional text label, checked tint (V1
+// `QToolBar` actions with `_svg_icon` / `_svg_icon_checked`).
+export component IconBtn inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <string> tip;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback clicked();
+    height: 28px;
+    min-width: 28px;
+    border-radius: 6px;
+    background: root.checked ? TimelineTheme.accent.with-alpha(0.28)
+        : (root.enabled && touch.has-hover) ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+    accessible-role: button;
+    accessible-label: root.tip;
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: root.label == "" ? 6px : 8px;
+        spacing: 4px;
+        alignment: center;
+        Image {
+            source: root.icon;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - 16px) / 2;
+            colorize: !root.enabled ? TimelineTheme.muted.with-alpha(0.45)
+                : root.checked ? TimelineTheme.text : TimelineTheme.muted;
+        }
+        if root.label != "": Text {
+            text: root.label;
+            vertical-alignment: center;
+            font-size: 12px * TimelineTheme.text-scale;
+            color: root.enabled ? TimelineTheme.text : TimelineTheme.muted;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.text = root.tip;
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height + 4px;
+                Tip.left-of-anchor = false;
+            } else if (Tip.text == root.tip) {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+export component ToolSep inherits Rectangle {
+    width: 9px;
+    Rectangle {
+        width: 1px;
+        height: 18px;
+        background: TimelineTheme.line;
+    }
+}
+
+// Rail button: 44×40 hit area, 18px stroke glyph, accent edge when active
+// (V1 `_ActivityRail` / `_IconRail`).
+export component RailBtn inherits Rectangle {
+    in property <image> icon;
+    in property <string> tip;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    // Which edge carries the active marker (the rail's outer edge).
+    in property <bool> marker-right;
+    callback clicked();
+    width: 44px;
+    height: 40px;
+    background: root.checked ? TimelineTheme.highlight.with-alpha(0.7)
+        : (root.enabled && touch.has-hover) ? TimelineTheme.highlight.with-alpha(0.4) : transparent;
+    accessible-role: button;
+    accessible-label: root.tip;
+    if root.checked: Rectangle {
+        x: root.marker-right ? parent.width - 2px : 0;
+        width: 2px;
+        background: TimelineTheme.accent;
+    }
+    Image {
+        source: root.icon;
+        width: 18px;
+        height: 18px;
+        colorize: !root.enabled ? TimelineTheme.muted.with-alpha(0.45)
+            : root.checked ? TimelineTheme.accent : TimelineTheme.muted;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.text = root.tip;
+                Tip.left-of-anchor = !root.marker-right;
+                Tip.x = root.marker-right
+                    ? root.absolute-position.x + root.width + 4px
+                    : root.absolute-position.x - 4px;
+                Tip.y = root.absolute-position.y + (root.height - 22px) / 2;
+            } else if (Tip.text == root.tip) {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+// The tooltip bubble itself (placed by MainWindow).
+export component TipBubble inherits Rectangle {
+    in property <length> window-width;
+    property <length> w: label.preferred-width + 14px;
+    x: Tip.left-of-anchor ? max(2px, Tip.x - self.w)
+        : min(Tip.x, root.window-width - self.w - 2px);
+    y: Tip.y;
+    width: self.w;
+    height: 22px;
+    border-radius: 4px;
+    background: TimelineTheme.dark ? #11141a : #2b2f36;
+    label := Text {
+        text: Tip.text;
+        font-size: 11px * TimelineTheme.text-scale;
+        color: #f2f4f7;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+}
+
+// Dialog chrome: title bar with a close button (V1 Analysis Findings /
+// Investigation Notebook windows).
+export component DialogFrame inherits Rectangle {
+    in property <string> title;
+    callback close();
+    background: TimelineTheme.panel;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: TimelineTheme.line;
+    drop-shadow-blur: 24px;
+    drop-shadow-color: #00000080;
+    clip: true;
+    TouchArea { } // clicks inside don't reach the backdrop
+    VerticalLayout {
+        Rectangle {
+            height: 40px;
+            HorizontalLayout {
+                padding-left: 14px;
+                padding-right: 6px;
+                spacing: 8px;
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    text: root.title;
+                    font-size: 14px * TimelineTheme.text-scale;
+                    font-weight: 600;
+                    color: TimelineTheme.text;
+                }
+                close-btn := Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    y: 6px;
+                    border-radius: 6px;
+                    background: close-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+                    accessible-role: button;
+                    accessible-label: "Close";
+                    Text { text: "×"; font-size: 18px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                    close-touch := TouchArea { mouse-cursor: pointer; clicked => { root.close(); } }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: TimelineTheme.line; }
+        @children
+    }
+}

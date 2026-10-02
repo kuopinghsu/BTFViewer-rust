@@ -1,0 +1,63 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1"
+  ],
+  "file": "tests/traces/intervals.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": false,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:13:44Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1105220-1119439",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "14.081 ms",
+  "span_ns": 14081,
+  "summary": {
+    "context_switches": 201,
+    "core_gap_avg": "14.000 \u00b5s",
+    "core_gap_max": "16.000 \u00b5s",
+    "migrated_tasks": 8,
+    "migrations": 79,
+    "segments": 203,
+    "sti_events": 314,
+    "tasks": 12
+  },
+  "tick_health": {
+    "avg_period": 998,
+    "health": "good",
+    "is_tickless": false,
+    "large_gaps": [],
+    "max_gap": 1032,
+    "missed_estimate": 0,
+    "tick_count": 17,
+    "tick_cv": 0.016435474990153447,
+    "tick_deltas": [
+      1005,
+      1002,
+      999,
+      983,
+      1001,
+      1017,
+      982,
+      1017,
+      999,
+      981,
+      996,
+      994,
+      966,
+      1032
+    ]
+  },
+  "time_max": 1119439,
+  "time_min": 1105358,
+  "time_scale": "us"
+}

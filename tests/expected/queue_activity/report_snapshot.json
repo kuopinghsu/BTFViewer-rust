@@ -1,0 +1,537 @@
+{
+  "blocking_max": [
+    {
+      "gaps": 14,
+      "max": "2.617 ms",
+      "task": "QC[68]"
+    },
+    {
+      "gaps": 13,
+      "max": "1.654 ms",
+      "task": "QP[67]"
+    },
+    {
+      "gaps": 16,
+      "max": "1.637 ms",
+      "task": "QP[66]"
+    },
+    {
+      "gaps": 11,
+      "max": "1.619 ms",
+      "task": "QC[69]"
+    },
+    {
+      "gaps": 17,
+      "max": "1.575 ms",
+      "task": "QC[70]"
+    },
+    {
+      "gaps": 9,
+      "max": "1.560 ms",
+      "task": "Runner[1]"
+    },
+    {
+      "gaps": 11,
+      "max": "1.466 ms",
+      "task": "QP[65]"
+    }
+  ],
+  "core_utilisation": [
+    {
+      "core": "Core_0",
+      "pct": 91.3
+    },
+    {
+      "core": "Core_1",
+      "pct": 83.98
+    }
+  ],
+  "exec_slice_max": [
+    {
+      "max": "1.406 ms",
+      "runs": 17,
+      "task": "QP[66]"
+    },
+    {
+      "max": "1.212 ms",
+      "runs": 18,
+      "task": "QC[70]"
+    },
+    {
+      "max": "1.165 ms",
+      "runs": 12,
+      "task": "QP[65]"
+    },
+    {
+      "max": "1.127 ms",
+      "runs": 14,
+      "task": "QP[67]"
+    },
+    {
+      "max": "873.000 \u00b5s",
+      "runs": 10,
+      "task": "Runner[1]"
+    },
+    {
+      "max": "858.000 \u00b5s",
+      "runs": 12,
+      "task": "QC[69]"
+    },
+    {
+      "max": "343.000 \u00b5s",
+      "runs": 15,
+      "task": "QC[68]"
+    },
+    {
+      "max": "243.000 \u00b5s",
+      "runs": 1,
+      "task": "PS[78]"
+    },
+    {
+      "max": "66.000 \u00b5s",
+      "runs": 1,
+      "task": "EV[55]"
+    },
+    {
+      "max": "63.000 \u00b5s",
+      "runs": 1,
+      "task": "EV[53]"
+    }
+  ],
+  "findings": [
+    {
+      "id": "load_balance_ok",
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "text": "Load Balance Score 98% (\u03c3=3.7%, G=0.021) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "title": "Core Utilization balance"
+    },
+    {
+      "id": "top_cpu",
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "text": "Largest share of active CPU time: QP[66] (31.5%), QC[70] (31.0%), QP[67] (28.5%), QP[65] (28.1%), QC[68] (20.9%). High CPU share is not the same as a long worst-case slice.",
+      "title": "Highest CPU consumers"
+    },
+    {
+      "id": "exec_max",
+      "rule_id": "exec_max",
+      "severity": "info",
+      "text": "Longest observed slices: QP[66] (Max 1.406 ms), QC[70] (Max 1.212 ms), QP[65] (Max 1.165 ms), QP[67] (Max 1.127 ms), Runner[1] (Max 873.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "title": "Largest execution-time maxima"
+    },
+    {
+      "id": "blocking",
+      "rule_id": "blocking",
+      "severity": "info",
+      "text": "Tasks with the most off-CPU gaps: QC[70] (n=17, Max 1.575 ms), QP[66] (n=16, Max 1.637 ms), QC[68] (n=14, Max 2.617 ms), QP[67] (n=13, Max 1.654 ms), QC[69] (n=11, Max 1.619 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "title": "Off-CPU / scheduling-delay candidates"
+    },
+    {
+      "id": "priority_inversion",
+      "rule_id": "priority_inversion",
+      "severity": "warning",
+      "text": "Tasks with L/M/H pattern: PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+      "title": "Priority inversion (L/M/H) suspected"
+    },
+    {
+      "id": "thrashing",
+      "rule_id": "thrashing",
+      "severity": "warning",
+      "text": "High migration rate, short dwell, and/or ping-pong detected: QC[68] (Migr=12, Rate=3515.97/s \u00b7 1.200/tick, Dwell=228 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+      "title": "Excessive core migration"
+    },
+    {
+      "id": "sync_bounce",
+      "rule_id": "sync_bounce",
+      "severity": "warning",
+      "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+      "title": "Mutex / semaphore core-boundary bounces"
+    }
+  ],
+  "generated": "<normalized-for-golden-fixture>",
+  "generator": "BTFViewer 1.0.1",
+  "investigation_findings": [
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "L/M/H priority pattern around a held mutex",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "priority_inversion",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Tasks with L/M/H pattern: PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+      "rank_score": 0.4975,
+      "rule_id": "priority_inversion",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "sync",
+      "comparison_basis": "sync-object core bounces vs zero",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "sync_bounce",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+      "rank_score": 0.4975,
+      "rule_id": "sync_bounce",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "migration",
+      "comparison_basis": "migration rate / dwell / ping-pong vs heuristic thresholds",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "thrashing",
+      "limitations": [
+        "Confidence: Medium \u2014 heuristic threshold"
+      ],
+      "measured_values": [
+        {
+          "name": "Migr",
+          "unit": "",
+          "value": 12
+        },
+        {
+          "name": "Rate",
+          "unit": "",
+          "value": 3515.97
+        },
+        {
+          "name": "Dwell",
+          "unit": "\u00b5s",
+          "value": 228
+        },
+        {
+          "name": "Ping",
+          "unit": "",
+          "value": 0
+        }
+      ],
+      "observation": "High migration rate, short dwell, and/or ping-pong detected: QC[68] (Migr=12, Rate=3515.97/s \u00b7 1.200/tick, Dwell=228 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+      "rank_score": 0.4975,
+      "rule_id": "thrashing",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "off-CPU gap count and Max vs peers",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "blocking",
+      "limitations": [
+        "Confidence: Medium \u2014 measured gaps, mixed causes"
+      ],
+      "measured_values": [
+        {
+          "name": "n",
+          "unit": "",
+          "value": 17
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.575
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 16
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.637
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 14
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 2.617
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 13
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.654
+        }
+      ],
+      "observation": "Tasks with the most off-CPU gaps: QC[70] (n=17, Max 1.575 ms), QP[66] (n=16, Max 1.637 ms), QC[68] (n=14, Max 2.617 ms), QP[67] (n=13, Max 1.654 ms), QC[69] (n=11, Max 1.619 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "rank_score": 0.2575,
+      "rule_id": "blocking",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "observed slice maxima (not proven WCET)",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "exec_max",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.406
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.212
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.165
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.127
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 873
+        }
+      ],
+      "observation": "Longest observed slices: QP[66] (Max 1.406 ms), QC[70] (Max 1.212 ms), QP[65] (Max 1.165 ms), QP[67] (Max 1.127 ms), Runner[1] (Max 873.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "rank_score": 0.2575,
+      "rule_id": "exec_max",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "load",
+      "comparison_basis": "Gini of per-core utilization vs even distribution",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "load_balance_ok",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Score",
+          "unit": "%",
+          "value": 98
+        },
+        {
+          "name": "\u03c3",
+          "unit": "%",
+          "value": 3.7
+        },
+        {
+          "name": "G",
+          "unit": "",
+          "value": 0.021
+        }
+      ],
+      "observation": "Load Balance Score 98% (\u03c3=3.7%, G=0.021) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "rank_score": 0.2575,
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "share of active CPU time in scope",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "top_cpu",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Largest share of active CPU time: QP[66] (31.5%), QC[70] (31.0%), QP[67] (28.5%), QP[65] (28.1%), QC[68] (20.9%). High CPU share is not the same as a long worst-case slice.",
+      "rank_score": 0.2575,
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "status": "new"
+    }
+  ],
+  "migrations_top": [
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 12,
+      "task": "QC[68]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 9,
+      "task": "QC[69]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 8,
+      "task": "QP[65]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 8,
+      "task": "QP[67]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 3,
+      "task": "QC[70]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 3,
+      "task": "QP[66]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 3,
+      "task": "Runner[1]"
+    }
+  ],
+  "schema": "btf-viewer-stats/2",
+  "scope": {
+    "hi": null,
+    "lo": null,
+    "type": "full"
+  },
+  "summary": {
+    "context_switches": 107,
+    "gap_avg_ns": 12,
+    "gap_max_ns": 16,
+    "load_balance_score": 97.91120433490647,
+    "load_balance_sigma": 3.6613763098229057,
+    "migrated_tasks": 7,
+    "migrations": 46,
+    "missed_ticks": 0,
+    "segments": 109,
+    "span_ns": 16319,
+    "sti_events": 319,
+    "tasks": 14,
+    "tick_count": 24,
+    "tick_health": "good",
+    "tick_mode": "TICK",
+    "time_scale": "us"
+  },
+  "sync_objects": [
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 1,
+      "object": "sem 0x8001a600",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 59.7,
+      "bounces": 43,
+      "holds": 72,
+      "issues": 0,
+      "kind": "queue",
+      "max_nest": 0,
+      "object": "queue 0x8001cf60",
+      "p95_hold": "439.000 \u00b5s",
+      "p99_hold": "468.000 \u00b5s",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x8001a6b0",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 6,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x8001d020",
+      "p95_hold": "81.000 \u00b5s",
+      "p99_hold": "81.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    }
+  ],
+  "tick_health": {
+    "avg_period_ns": 980,
+    "cv": 0.029866836365002276,
+    "max_gap_ns": 1035,
+    "missed_estimate": 0,
+    "mode": "tick",
+    "status": "good",
+    "tick_count": 24
+  },
+  "time_scale": "us",
+  "top_tasks_cpu": [
+    {
+      "pct": 31.48,
+      "task": "QP[66]"
+    },
+    {
+      "pct": 30.98,
+      "task": "QC[70]"
+    },
+    {
+      "pct": 28.52,
+      "task": "QP[67]"
+    },
+    {
+      "pct": 28.14,
+      "task": "QP[65]"
+    },
+    {
+      "pct": 20.91,
+      "task": "QC[68]"
+    },
+    {
+      "pct": 19.78,
+      "task": "QC[69]"
+    },
+    {
+      "pct": 12.95,
+      "task": "Runner[1]"
+    },
+    {
+      "pct": 1.49,
+      "task": "PS[78]"
+    },
+    {
+      "pct": 0.4,
+      "task": "EV[55]"
+    },
+    {
+      "pct": 0.39,
+      "task": "EV[53]"
+    }
+  ],
+  "trace_file": "queue_activity.btf"
+}

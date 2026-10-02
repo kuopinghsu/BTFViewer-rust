@@ -1,0 +1,2 @@
+# Fixtures and V1 goldens are compared byte for byte; keep LF on Windows.
+tests/** text=auto eol=lf

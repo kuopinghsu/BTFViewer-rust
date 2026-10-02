@@ -1,0 +1,44 @@
+[
+  {
+    "id": "load_balance_moderate",
+    "rule_id": "load_balance_moderate",
+    "severity": "info",
+    "text": "Load Balance Score 81% (\u03c3=23.4%, G=0.188) \u2014 moderate spread; review Core Utilization if the workload is expected to be even.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Runner[1] (43.0%), PF[83] (11.8%), PF[80] (11.7%), PF[82] (10.9%), PF[79] (10.7%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Runner[1] (Max 1.402 ms), PS[78] (Max 243.000 \u00b5s), Med[93] (Max 118.000 \u00b5s), High[94] (Max 98.000 \u00b5s), PF[80] (Max 78.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "info",
+    "text": "Tasks with the most off-CPU gaps: PF[79] (n=12, Max 137.000 \u00b5s), PF[80] (n=12, Max 144.000 \u00b5s), PF[81] (n=12, Max 132.000 \u00b5s), PF[82] (n=12, Max 140.000 \u00b5s), PF[83] (n=12, Max 166.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "priority_inversion",
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "text": "Tasks with L/M/H pattern: PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "title": "Priority inversion (L/M/H) suspected"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  }
+]

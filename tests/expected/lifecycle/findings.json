@@ -1,0 +1,44 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 98% (\u03c3=2.5%, G=0.019) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Runner[1] (67.3%), SR0[97] (22.9%), SR1[98] (20.9%), AffM[105] (8.2%), Aff[103] (3.9%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Runner[1] (Max 712.000 \u00b5s), SR0[97] (Max 258.000 \u00b5s), SR1[98] (Max 250.000 \u00b5s), AffM[105] (Max 154.000 \u00b5s), Aff[103] (Max 107.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: Runner[1] (n=37, Max 355.000 \u00b5s), SR0[97] (n=17, Max 600.000 \u00b5s), SR1[98] (n=16, Max 990.000 \u00b5s), AffM[105] (n=13, Max 133.000 \u00b5s), Aff[103] (n=6, Max 184.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: Runner[1] (Migr=11, Rate=2001.46/s \u00b7 1.833/tick, Dwell=145 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "7 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  }
+]

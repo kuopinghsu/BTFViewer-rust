@@ -1,0 +1,128 @@
+{
+  "analysis_range": null,
+  "bookmarks": [
+    {
+      "evidence": {
+        "author": "ai",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "AI suggestion",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": 3.5
+      },
+      "id": "observation",
+      "note": "",
+      "refs": [],
+      "seq": 2,
+      "title": "Observation",
+      "type": "observation"
+    },
+    {
+      "id": "9",
+      "note": "",
+      "refs": [
+        {
+          "kind": "range",
+          "label": "",
+          "range": {
+            "end": 9,
+            "start": 5
+          },
+          "time": 7
+        }
+      ],
+      "seq": 3,
+      "title": "Hypothesis",
+      "type": "hypothesis"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": null,
+        "source": "Statistics",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "supporting-dup-title",
+      "note": "",
+      "refs": [
+        {
+          "kind": "metric",
+          "label": "Only Label",
+          "metric": "Only Label"
+        },
+        {
+          "entity": "Ent",
+          "kind": "entity",
+          "label": "Ent"
+        }
+      ],
+      "seq": 3,
+      "title": "Dup Title!!",
+      "type": "supporting"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "supporting-dup-title-2",
+      "note": "",
+      "refs": [],
+      "seq": 4,
+      "title": "Dup Title!!",
+      "type": "supporting"
+    }
+  ],
+  "conclusion": "",
+  "future": {
+    "a": [
+      1,
+      2,
+      {
+        "b": null
+      }
+    ]
+  },
+  "links": [
+    {
+      "from": "9",
+      "relation": "supports",
+      "to": "supporting-dup-title"
+    }
+  ],
+  "next_seq": 4,
+  "schema": "btf-viewer-investigation/2",
+  "status": "closed",
+  "title": "123",
+  "trace_identity": {},
+  "unresolved_questions": [
+    "a",
+    "5",
+    "None"
+  ],
+  "updated_at": ""
+}

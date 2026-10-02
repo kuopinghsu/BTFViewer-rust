@@ -1,0 +1,9 @@
+Verify: smp_basic.btf
+  PASS  load_balance_score = 85.993  (error)
+  FAIL  migrations = 610  (warning)  610 > max 500
+  PASS  gap_max_us = 0.017  (error)
+  PASS  trace_health = caution  (error)
+  PASS  tick_health = good  (error)
+  FAIL  Rate = 2051482.112  (error)  2051482.112 > max 1000
+  PASS  span_ns = 297346  (error)
+  5 passed, 2 failed, 0 data error(s) → exit 1

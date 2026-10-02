@@ -1,0 +1,58 @@
+[
+  {
+    "id": "load_imbalance",
+    "rule_id": "load_imbalance",
+    "severity": "warning",
+    "text": "Load Balance Score 57% (\u03c3=40.4%, G=0.425). Uneven core placement \u2014 check Core Affinity and Core Migrations.",
+    "title": "Load imbalance across cores"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Med[93] (51.0%), Low[92] (27.9%), Runner[1] (9.3%), SR0[97] (1.8%), SR1[98] (1.6%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Runner[1] (Max 1.141 ms), High[94] (Max 314.000 \u00b5s), SR0[97] (Max 258.000 \u00b5s), SR1[98] (Max 250.000 \u00b5s), Low[92] (Max 228.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: Med[93] (n=444, Max 9.135 ms), Low[92] (n=225, Max 16.200 ms), Runner[1] (n=54, Max 17.901 ms), TL[109] (n=24, Max 14.000 \u00b5s), SR0[97] (n=17, Max 600.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "priority_inversion",
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "text": "Tasks with L/M/H pattern: Low[92]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "title": "Priority inversion (L/M/H) suspected"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: Runner[1] (Migr=18, Rate=1872.07/s \u00b7 1.500/tick, Dwell=175 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "10 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  },
+  {
+    "id": "wcet_anomaly",
+    "rule_id": "wcet_anomaly",
+    "severity": "warning",
+    "text": "Execution Max is much larger than Avg \u2014 multimodal or bursty slices: Runner[1] (Max/Avg=6.5\u00d7, n=55). Open Execution Time and jump to Max.",
+    "title": "Anomaly: WCET spike vs typical execution"
+  }
+]

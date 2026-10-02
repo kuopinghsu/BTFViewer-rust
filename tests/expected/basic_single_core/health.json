@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [
+        "delete_while_held @ 1022161",
+        "delete_while_held @ 1024782",
+        "delete_while_held @ 1024795",
+        "delete_while_held @ 1071738"
+      ],
+      "id": "sync_pairing_issues",
+      "metric_limitations": [
+        "Mutex / Semaphore",
+        "Mutex Blocking",
+        "Waiter \u00d7 Owner",
+        "Priority Inheritance"
+      ],
+      "severity": "warning",
+      "summary": "6 mutex/semaphore pairing issue(s) (orphan give, unmatched take, or lock held across a migration)."
+    },
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [],
+      "id": "metric_prerequisites",
+      "metric_limitations": [
+        "Core Migrations",
+        "Core Affinity",
+        "Load Balance Score"
+      ],
+      "severity": "info",
+      "summary": "Some metrics need event types this trace does not contain: single core in scope."
+    }
+  ],
+  "issue_count": 1,
+  "metric_limitations": [
+    "Mutex / Semaphore",
+    "Mutex Blocking",
+    "Waiter \u00d7 Owner",
+    "Priority Inheritance",
+    "Core Migrations",
+    "Core Affinity",
+    "Load Balance Score"
+  ],
+  "scoped": false,
+  "status": "caution"
+}

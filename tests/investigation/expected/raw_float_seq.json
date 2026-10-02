@@ -1,0 +1,80 @@
+{
+  "analysis_range": null,
+  "bookmarks": [
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "c",
+      "note": "",
+      "refs": [],
+      "seq": -3,
+      "title": "Observation",
+      "type": "observation"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "a",
+      "note": "",
+      "refs": [],
+      "seq": 2,
+      "title": "Observation",
+      "type": "observation"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "b",
+      "note": "",
+      "refs": [],
+      "seq": 2,
+      "title": "Observation",
+      "type": "observation"
+    }
+  ],
+  "conclusion": "",
+  "links": [],
+  "next_seq": 3,
+  "schema": "btf-viewer-investigation/2",
+  "status": "open",
+  "title": "",
+  "trace_identity": {},
+  "unresolved_questions": [],
+  "updated_at": ""
+}

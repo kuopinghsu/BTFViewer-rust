@@ -1,0 +1,167 @@
+[
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "L/M/H priority pattern around a held mutex",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "priority_inversion",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Tasks with L/M/H pattern: PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "rank_score": 0.4975,
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "sync",
+    "comparison_basis": "sync-object core bounces vs zero",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "sync_bounce",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "rank_score": 0.4975,
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "off-CPU gap count and Max vs peers",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "blocking",
+    "limitations": [
+      "Confidence: Medium \u2014 measured gaps, mixed causes"
+    ],
+    "measured_values": [
+      {
+        "name": "n",
+        "unit": "",
+        "value": 12
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 137
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 144
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 132
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 140
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 166
+      }
+    ],
+    "observation": "Tasks with the most off-CPU gaps: PF[79] (n=12, Max 137.000 \u00b5s), PF[80] (n=12, Max 144.000 \u00b5s), PF[81] (n=12, Max 132.000 \u00b5s), PF[82] (n=12, Max 140.000 \u00b5s), PF[83] (n=12, Max 166.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "rank_score": 0.2575,
+    "rule_id": "blocking",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "observed slice maxima (not proven WCET)",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "exec_max",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 1.402
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 243
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 118
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 98
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 78
+      }
+    ],
+    "observation": "Longest observed slices: Runner[1] (Max 1.402 ms), PS[78] (Max 243.000 \u00b5s), Med[93] (Max 118.000 \u00b5s), High[94] (Max 98.000 \u00b5s), PF[80] (Max 78.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "rank_score": 0.2575,
+    "rule_id": "exec_max",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "load",
+    "comparison_basis": "Gini of per-core utilization vs even distribution",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "load_balance_moderate",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Score",
+        "unit": "%",
+        "value": 81
+      },
+      {
+        "name": "\u03c3",
+        "unit": "%",
+        "value": 23.4
+      },
+      {
+        "name": "G",
+        "unit": "",
+        "value": 0.188
+      }
+    ],
+    "observation": "Load Balance Score 81% (\u03c3=23.4%, G=0.188) \u2014 moderate spread; review Core Utilization if the workload is expected to be even.",
+    "rank_score": 0.2575,
+    "rule_id": "load_balance_moderate",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "share of active CPU time in scope",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "top_cpu",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Largest share of active CPU time: Runner[1] (43.0%), PF[83] (11.8%), PF[80] (11.7%), PF[82] (10.9%), PF[79] (10.7%). High CPU share is not the same as a long worst-case slice.",
+    "rank_score": 0.2575,
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "status": "new"
+  }
+]

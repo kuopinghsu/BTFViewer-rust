@@ -1,0 +1,437 @@
+{
+  "blocking_max": [
+    {
+      "gaps": 28,
+      "max": "1.143 ms",
+      "task": "MX[20]"
+    },
+    {
+      "gaps": 26,
+      "max": "777.000 \u00b5s",
+      "task": "MX[21]"
+    },
+    {
+      "gaps": 25,
+      "max": "757.000 \u00b5s",
+      "task": "MX[16]"
+    },
+    {
+      "gaps": 25,
+      "max": "659.000 \u00b5s",
+      "task": "MX[19]"
+    },
+    {
+      "gaps": 25,
+      "max": "573.000 \u00b5s",
+      "task": "MX[17]"
+    },
+    {
+      "gaps": 26,
+      "max": "551.000 \u00b5s",
+      "task": "MX[18]"
+    },
+    {
+      "gaps": 7,
+      "max": "270.000 \u00b5s",
+      "task": "Runner[1]"
+    }
+  ],
+  "core_utilisation": [
+    {
+      "core": "Core_0",
+      "pct": 81.14
+    },
+    {
+      "core": "Core_1",
+      "pct": 89.33
+    }
+  ],
+  "exec_slice_max": [
+    {
+      "max": "915.000 \u00b5s",
+      "runs": 8,
+      "task": "Runner[1]"
+    },
+    {
+      "max": "240.000 \u00b5s",
+      "runs": 29,
+      "task": "MX[20]"
+    },
+    {
+      "max": "240.000 \u00b5s",
+      "runs": 26,
+      "task": "MX[16]"
+    },
+    {
+      "max": "239.000 \u00b5s",
+      "runs": 27,
+      "task": "MX[18]"
+    },
+    {
+      "max": "220.000 \u00b5s",
+      "runs": 27,
+      "task": "MX[21]"
+    },
+    {
+      "max": "220.000 \u00b5s",
+      "runs": 26,
+      "task": "MX[17]"
+    },
+    {
+      "max": "219.000 \u00b5s",
+      "runs": 26,
+      "task": "MX[19]"
+    },
+    {
+      "max": "62.000 \u00b5s",
+      "runs": 1,
+      "task": "CS[10]"
+    },
+    {
+      "max": "36.000 \u00b5s",
+      "runs": 1,
+      "task": "SM[28]"
+    }
+  ],
+  "findings": [
+    {
+      "id": "load_balance_ok",
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "text": "Load Balance Score 98% (\u03c3=4.1%, G=0.024) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "title": "Core Utilization balance"
+    },
+    {
+      "id": "top_cpu",
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "text": "Largest share of active CPU time: MX[20] (27.1%), MX[21] (26.6%), MX[18] (26.4%), MX[17] (26.3%), MX[16] (26.0%). High CPU share is not the same as a long worst-case slice.",
+      "title": "Highest CPU consumers"
+    },
+    {
+      "id": "exec_max",
+      "rule_id": "exec_max",
+      "severity": "info",
+      "text": "Longest observed slices: Runner[1] (Max 915.000 \u00b5s), MX[20] (Max 240.000 \u00b5s), MX[16] (Max 240.000 \u00b5s), MX[18] (Max 239.000 \u00b5s), MX[21] (Max 220.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "title": "Largest execution-time maxima"
+    },
+    {
+      "id": "blocking",
+      "rule_id": "blocking",
+      "severity": "warning",
+      "text": "Tasks with the most off-CPU gaps: MX[20] (n=28, Max 1.143 ms), MX[18] (n=26, Max 551.000 \u00b5s), MX[21] (n=26, Max 777.000 \u00b5s), MX[16] (n=25, Max 757.000 \u00b5s), MX[17] (n=25, Max 573.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "title": "Off-CPU / scheduling-delay candidates"
+    }
+  ],
+  "generated": "<normalized-for-golden-fixture>",
+  "generator": "BTFViewer 1.0.1",
+  "investigation_findings": [
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "off-CPU gap count and Max vs peers",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "blocking",
+      "limitations": [
+        "Confidence: Medium \u2014 measured gaps, mixed causes"
+      ],
+      "measured_values": [
+        {
+          "name": "n",
+          "unit": "",
+          "value": 28
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.143
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 26
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 551
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 777
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 25
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 757
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 573
+        }
+      ],
+      "observation": "Tasks with the most off-CPU gaps: MX[20] (n=28, Max 1.143 ms), MX[18] (n=26, Max 551.000 \u00b5s), MX[21] (n=26, Max 777.000 \u00b5s), MX[16] (n=25, Max 757.000 \u00b5s), MX[17] (n=25, Max 573.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "rank_score": 0.4975,
+      "rule_id": "blocking",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "observed slice maxima (not proven WCET)",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "exec_max",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 915
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 240
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 239
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 220
+        }
+      ],
+      "observation": "Longest observed slices: Runner[1] (Max 915.000 \u00b5s), MX[20] (Max 240.000 \u00b5s), MX[16] (Max 240.000 \u00b5s), MX[18] (Max 239.000 \u00b5s), MX[21] (Max 220.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "rank_score": 0.2575,
+      "rule_id": "exec_max",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "load",
+      "comparison_basis": "Gini of per-core utilization vs even distribution",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "load_balance_ok",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Score",
+          "unit": "%",
+          "value": 98
+        },
+        {
+          "name": "\u03c3",
+          "unit": "%",
+          "value": 4.1
+        },
+        {
+          "name": "G",
+          "unit": "",
+          "value": 0.024
+        }
+      ],
+      "observation": "Load Balance Score 98% (\u03c3=4.1%, G=0.024) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "rank_score": 0.2575,
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "share of active CPU time in scope",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "top_cpu",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Largest share of active CPU time: MX[20] (27.1%), MX[21] (26.6%), MX[18] (26.4%), MX[17] (26.3%), MX[16] (26.0%). High CPU share is not the same as a long worst-case slice.",
+      "rank_score": 0.2575,
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "status": "new"
+    }
+  ],
+  "migrations_top": [
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 2,
+      "task": "MX[18]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 2,
+      "task": "MX[20]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 2,
+      "task": "Runner[1]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 1,
+      "task": "MX[17]"
+    },
+    {
+      "dwell": "Core_0, Core_1",
+      "migrations": 1,
+      "task": "MX[19]"
+    }
+  ],
+  "schema": "btf-viewer-stats/2",
+  "scope": {
+    "hi": null,
+    "lo": null,
+    "type": "full"
+  },
+  "summary": {
+    "context_switches": 175,
+    "gap_avg_ns": 15,
+    "gap_max_ns": 16,
+    "load_balance_score": 97.59797957453085,
+    "load_balance_sigma": 4.094908862350721,
+    "migrated_tasks": 5,
+    "migrations": 8,
+    "missed_ticks": 0,
+    "segments": 177,
+    "span_ns": 15910,
+    "sti_events": 604,
+    "tasks": 11,
+    "tick_count": 17,
+    "tick_health": "good",
+    "tick_mode": "TICK",
+    "time_scale": "us"
+  },
+  "sync_objects": [
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 144,
+      "issues": 0,
+      "kind": "mutex",
+      "max_nest": 1,
+      "object": "mutex 0x80019ed0",
+      "p95_hold": "56.000 \u00b5s",
+      "p99_hold": "61.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 0,
+      "kind": "mutex",
+      "max_nest": 0,
+      "object": "mutex 0x80019f80",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80019ed0",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 6,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80019f80",
+      "p95_hold": "81.000 \u00b5s",
+      "p99_hold": "81.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x8001a030",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "ok",
+      "waiters": 0
+    }
+  ],
+  "tick_health": {
+    "avg_period_ns": 999,
+    "cv": 0.015164104859101154,
+    "max_gap_ns": 1026,
+    "missed_estimate": 0,
+    "mode": "tick",
+    "status": "good",
+    "tick_count": 17
+  },
+  "time_scale": "us",
+  "top_tasks_cpu": [
+    {
+      "pct": 27.12,
+      "task": "MX[20]"
+    },
+    {
+      "pct": 26.6,
+      "task": "MX[21]"
+    },
+    {
+      "pct": 26.41,
+      "task": "MX[18]"
+    },
+    {
+      "pct": 26.34,
+      "task": "MX[17]"
+    },
+    {
+      "pct": 25.96,
+      "task": "MX[16]"
+    },
+    {
+      "pct": 25.76,
+      "task": "MX[19]"
+    },
+    {
+      "pct": 11.68,
+      "task": "Runner[1]"
+    },
+    {
+      "pct": 0.39,
+      "task": "CS[10]"
+    },
+    {
+      "pct": 0.23,
+      "task": "SM[28]"
+    }
+  ],
+  "trace_file": "mutex_contention.btf"
+}

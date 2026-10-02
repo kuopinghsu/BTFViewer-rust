@@ -1,0 +1,73 @@
+{
+  "blocking": 2,
+  "errored": 0,
+  "exit_code": 1,
+  "failed": 2,
+  "passed": 5,
+  "results": [
+    {
+      "entity": "",
+      "label": "load_balance_score",
+      "message": "",
+      "metric": "load_balance_score",
+      "severity": "error",
+      "status": "pass",
+      "value": 85.99318625874903
+    },
+    {
+      "entity": "",
+      "label": "migrations",
+      "message": "610 > max 500",
+      "metric": "migrations",
+      "severity": "warning",
+      "status": "fail",
+      "value": 610.0
+    },
+    {
+      "entity": "",
+      "label": "gap_max_us",
+      "message": "",
+      "metric": "gap_max_us",
+      "severity": "error",
+      "status": "pass",
+      "value": 0.017
+    },
+    {
+      "entity": "",
+      "label": "trace_health",
+      "message": "",
+      "metric": "trace_health",
+      "severity": "error",
+      "status": "pass",
+      "value": "caution"
+    },
+    {
+      "entity": "",
+      "label": "tick_health",
+      "message": "",
+      "metric": "tick_health",
+      "severity": "error",
+      "status": "pass",
+      "value": "good"
+    },
+    {
+      "entity": "",
+      "label": "Rate",
+      "message": "2051482.112 > max 1000",
+      "metric": "migration_rate_per_s",
+      "severity": "error",
+      "status": "fail",
+      "value": 2051482.1117486027
+    },
+    {
+      "entity": "",
+      "label": "span_ns",
+      "message": "",
+      "metric": "span_ns",
+      "severity": "error",
+      "status": "pass",
+      "value": 297346.0
+    }
+  ],
+  "strict": true
+}

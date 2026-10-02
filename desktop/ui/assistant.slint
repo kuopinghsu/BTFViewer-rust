@@ -1,0 +1,641 @@
+// The AI Assistant page of the right panel (V1 `AiAssistantPanel`):
+// provider / privacy chips and the ⋯ menu, the conversation (or, while
+// empty, the intent landing), the template chips with More…, the composer
+// and the status line. Presentation only; app.rs handles every callback.
+
+import { Button, ScrollView, TextEdit } from "std-widgets.slint";
+import { TimelineTheme } from "timeline.slint";
+import { Tip } from "chrome.slint";
+
+export struct ChatTurnRow {
+    question: string,
+    answer: string,
+    state: int, // 0 asking, 1 answered, 2 failed, 3 stopped
+    kept: bool,
+    links: [string],
+    steps: [string],
+    meta: string,
+}
+
+export struct TemplateChip {
+    id: string,
+    label: string,
+    enabled: bool,
+    tip: string,
+}
+
+export struct TemplateGroup {
+    title: string,
+    chips: [TemplateChip],
+}
+
+// A header chip (V1 auth / privacy chips): opens Settings.
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <string> tip;
+    in property <color> dot: transparent;
+    callback clicked();
+    height: 22px;
+    width: pill-row.preferred-width;
+    border-radius: 11px;
+    border-width: 1px;
+    border-color: pill-touch.has-hover ? TimelineTheme.accent : TimelineTheme.line;
+    accessible-role: button;
+    accessible-label: root.text;
+    pill-row := HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 5px;
+        if root.dot != transparent: Rectangle {
+            y: (parent.height - 7px) / 2;
+            width: 7px;
+            height: 7px;
+            border-radius: 3.5px;
+            background: root.dot;
+        }
+        Text {
+            vertical-alignment: center;
+            text: root.text;
+            font-size: 11px * TimelineTheme.text-scale;
+            color: pill-touch.has-hover ? TimelineTheme.text : TimelineTheme.muted;
+        }
+    }
+    pill-touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.text = root.tip;
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height + 4px;
+                Tip.left-of-anchor = false;
+            } else {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+// A template, evidence-link or follow-up chip.
+component Chip inherits Rectangle {
+    in property <string> text;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    in property <bool> link;
+    callback clicked();
+    height: 26px;
+    min-width: 40px;
+    preferred-width: chip-label.preferred-width + 20px;
+    horizontal-stretch: 1;
+    border-radius: 13px;
+    border-width: 1px;
+    border-color: !root.enabled ? TimelineTheme.line.with-alpha(0.5)
+        : chip-touch.has-hover ? TimelineTheme.accent : TimelineTheme.line;
+    background: root.enabled && chip-touch.has-hover ? TimelineTheme.accent.with-alpha(0.14) : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    chip-label := Text {
+        x: 10px;
+        width: parent.width - 20px;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        text: root.text;
+        overflow: elide;
+        font-size: 11px * TimelineTheme.text-scale;
+        color: !root.enabled ? TimelineTheme.muted.with-alpha(0.5)
+            : root.link ? TimelineTheme.accent : TimelineTheme.text;
+    }
+    chip-touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover && root.tip != "") {
+                Tip.text = root.tip;
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height + 4px;
+                Tip.left-of-anchor = false;
+            } else {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+// Two chips per row.
+component ChipGrid inherits VerticalLayout {
+    in property <[TemplateChip]> chips;
+    callback picked(string);
+    spacing: 4px;
+    for r in floor((root.chips.length + 1) / 2): HorizontalLayout {
+        spacing: 4px;
+        Chip {
+            text: root.chips[r * 2].label;
+            tip: root.chips[r * 2].tip;
+            enabled: root.chips[r * 2].enabled;
+            clicked => { root.picked(root.chips[r * 2].id); }
+        }
+        if r * 2 + 1 < root.chips.length: Chip {
+            text: root.chips[r * 2 + 1].label;
+            tip: root.chips[r * 2 + 1].tip;
+            enabled: root.chips[r * 2 + 1].enabled;
+            clicked => { root.picked(root.chips[r * 2 + 1].id); }
+        }
+        if r * 2 + 1 >= root.chips.length: Rectangle { horizontal-stretch: 1; }
+    }
+}
+
+component MenuItem inherits Rectangle {
+    in property <string> text;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    callback triggered();
+    height: 24px;
+    border-radius: 3px;
+    background: root.enabled && menu-touch.has-hover ? TimelineTheme.highlight : transparent;
+    Text {
+        x: 8px;
+        width: parent.width - 16px;
+        vertical-alignment: center;
+        text: root.text;
+        overflow: elide;
+        font-size: 12px * TimelineTheme.text-scale;
+        color: root.enabled ? TimelineTheme.text : TimelineTheme.muted.with-alpha(0.5);
+    }
+    menu-touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.triggered(); }
+        changed has-hover => {
+            if (self.has-hover && root.tip != "") {
+                Tip.text = root.tip;
+                Tip.x = root.absolute-position.x + root.width + 4px;
+                Tip.y = root.absolute-position.y;
+                Tip.left-of-anchor = false;
+            } else {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+component MenuHeading inherits Text {
+    height: 22px;
+    vertical-alignment: center;
+    font-size: 10px * TimelineTheme.text-scale;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: TimelineTheme.muted;
+}
+
+export component AssistantPanel inherits Rectangle {
+    in property <bool> enabled;
+    in property <bool> has-trace;
+    in property <bool> busy;
+    in property <[ChatTurnRow]> turns;
+    in property <string> provider;
+    in property <bool> local;
+    in property <string> privacy;
+    in property <string> privacy-note;
+    in property <[string]> context-lines;
+    in property <[TemplateGroup]> intents;
+    in property <[TemplateGroup]> menu;
+    in property <[TemplateChip]> quick;
+    in property <string> prereq;
+    in property <string> status;
+    in property <string> usage;
+    callback send(string);
+    callback stop();
+    callback template(string);
+    callback keep(int);
+    callback link(int, int);
+    callback clear();
+    callback save();
+    callback open-settings();
+    callback transcript() -> string;
+    callback copied();
+
+    property <bool> can-ask: root.enabled && root.has-trace && !root.busy;
+
+    function submit() {
+        if (root.can-ask && composer.text != "") {
+            root.send(composer.text);
+            composer.text = "";
+        }
+    }
+
+    // The clipboard goes through a hidden text field (no extra dependency).
+    clip := TextInput {
+        visible: false;
+        width: 0;
+        height: 0;
+    }
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+        // Header: provider · credential, privacy, and the ⋯ menu.
+        HorizontalLayout {
+            spacing: 6px;
+            Pill {
+                text: root.provider;
+                tip: "AI provider and API key — change in Settings → AI";
+                clicked => { root.open-settings(); }
+            }
+            Pill {
+                text: root.privacy;
+                tip: root.privacy-note;
+                dot: root.local ? #43A047 : #F9A825;
+                clicked => { root.open-settings(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            overflow-btn := Rectangle {
+                width: 28px;
+                height: 22px;
+                border-radius: 4px;
+                background: overflow-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+                accessible-role: button;
+                accessible-label: "Panel actions";
+                Text {
+                    text: "⋯";
+                    font-size: 16px;
+                    color: TimelineTheme.muted;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                overflow-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { overflow-menu.show(); }
+                }
+            }
+        }
+        Text {
+            text: "AI answers are unverified interpretations of the analysis results (never the raw trace). Check them against the timeline and Statistics.";
+            wrap: word-wrap;
+            color: TimelineTheme.warning;
+            font-size: 11px * TimelineTheme.text-scale;
+        }
+        if !root.enabled: VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 8px;
+            Text {
+                text: "The AI assistant is off. Turn it on and choose a provider in Settings → AI. The API key is read from an environment variable and never saved.";
+                wrap: word-wrap;
+                color: TimelineTheme.text;
+                font-size: 12px * TimelineTheme.text-scale;
+            }
+            HorizontalLayout {
+                alignment: start;
+                Button {
+                    text: "Open Settings…";
+                    clicked => { root.open-settings(); }
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+        }
+        if root.enabled: log := ScrollView {
+            vertical-stretch: 1;
+            content-width: self.visible-width;
+            content-height: log-box.preferred-height;
+            changed content-height => {
+                self.content-y = min(0px, self.visible-height - self.content-height);
+            }
+            log-box := VerticalLayout {
+                width: log.visible-width;
+                spacing: 12px;
+                padding-right: 6px;
+                // Empty conversation: V1's intent landing.
+                if root.turns.length == 0: VerticalLayout {
+                    spacing: 6px;
+                    for line in root.context-lines: Text {
+                        text: line;
+                        color: TimelineTheme.muted;
+                        font-size: 11px * TimelineTheme.text-scale;
+                        overflow: elide;
+                    }
+                    Text {
+                        text: root.has-trace ? "Ask about evidence already found in Statistics or the Timeline." : "Open a trace to ask about it.";
+                        wrap: word-wrap;
+                        color: TimelineTheme.text;
+                        font-size: 12px * TimelineTheme.text-scale;
+                        font-weight: 600;
+                    }
+                    for g in root.intents: VerticalLayout {
+                        spacing: 4px;
+                        MenuHeading { text: g.title.to-uppercase(); }
+                        ChipGrid {
+                            chips: g.chips;
+                            picked(id) => { root.template(id); }
+                        }
+                    }
+                    Text {
+                        text: "Replies use the current Analysis Findings. Set the endpoint in Settings → AI.";
+                        wrap: word-wrap;
+                        color: TimelineTheme.muted;
+                        font-size: 11px * TimelineTheme.text-scale;
+                    }
+                }
+                for t[i] in root.turns: VerticalLayout {
+                    spacing: 5px;
+                    Rectangle {
+                        border-radius: 6px;
+                        background: TimelineTheme.accent.with-alpha(0.12);
+                        height: q-text.preferred-height + 12px;
+                        q-text := Text {
+                            x: 8px;
+                            width: parent.width - 16px;
+                            text: t.question;
+                            wrap: word-wrap;
+                            color: TimelineTheme.text;
+                            font-size: 12px * TimelineTheme.text-scale;
+                            font-weight: 600;
+                        }
+                    }
+                    if t.state == 0: Text {
+                        text: "Thinking…";
+                        color: TimelineTheme.muted;
+                        font-size: 12px * TimelineTheme.text-scale;
+                        font-italic: true;
+                    }
+                    if t.state == 2: Text {
+                        text: "The request failed: " + t.answer;
+                        wrap: word-wrap;
+                        color: TimelineTheme.error;
+                        font-size: 12px * TimelineTheme.text-scale;
+                    }
+                    if t.state == 3: Text {
+                        text: "Stopped.";
+                        color: TimelineTheme.muted;
+                        font-size: 12px * TimelineTheme.text-scale;
+                        font-italic: true;
+                    }
+                    if t.state == 1: Text {
+                        text: t.answer;
+                        wrap: word-wrap;
+                        color: TimelineTheme.text;
+                        font-size: 12px * TimelineTheme.text-scale;
+                    }
+                    // Evidence links (jump: / range:), two per row.
+                    if t.state == 1 && t.links.length > 0: VerticalLayout {
+                        spacing: 4px;
+                        for r in floor((t.links.length + 1) / 2): HorizontalLayout {
+                            spacing: 4px;
+                            Chip {
+                                text: t.links[r * 2];
+                                tip: "Show this evidence on the timeline";
+                                link: true;
+                                clicked => { root.link(i, r * 2); }
+                            }
+                            if r * 2 + 1 < t.links.length: Chip {
+                                text: t.links[r * 2 + 1];
+                                tip: "Show this evidence on the timeline";
+                                link: true;
+                                clicked => { root.link(i, r * 2 + 1); }
+                            }
+                            if r * 2 + 1 >= t.links.length: Rectangle { horizontal-stretch: 1; }
+                        }
+                    }
+                    // Follow-up questions the model suggested.
+                    if t.state == 1: VerticalLayout {
+                        spacing: 4px;
+                        for q in t.steps: Chip {
+                            text: "→ " + q;
+                            tip: "Ask this follow-up question";
+                            enabled: root.can-ask;
+                            clicked => { root.send(q); }
+                        }
+                    }
+                    if t.state == 1: HorizontalLayout {
+                        spacing: 8px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: t.meta;
+                            vertical-alignment: center;
+                            color: TimelineTheme.warning;
+                            font-size: 10px * TimelineTheme.text-scale;
+                            overflow: elide;
+                        }
+                        if t.kept: Text {
+                            text: "Kept as a hypothesis";
+                            vertical-alignment: center;
+                            color: TimelineTheme.muted;
+                            font-size: 10px * TimelineTheme.text-scale;
+                        }
+                        if !t.kept: Button {
+                            text: "Keep as hypothesis";
+                            clicked => { root.keep(i); }
+                        }
+                    }
+                }
+            }
+        }
+        if root.enabled && root.prereq != "": Text {
+            text: root.prereq;
+            wrap: word-wrap;
+            color: TimelineTheme.warning;
+            font-size: 11px * TimelineTheme.text-scale;
+        }
+        // Template chips (recent first) and More….
+        if root.enabled: tpl-row := HorizontalLayout {
+            spacing: 4px;
+            for c in root.quick: Chip {
+                text: c.label;
+                tip: c.tip;
+                enabled: c.enabled && root.can-ask;
+                clicked => { root.template(c.id); }
+            }
+            Chip {
+                horizontal-stretch: 0;
+                text: "More…";
+                tip: "All question templates";
+                enabled: root.can-ask;
+                clicked => { more-menu.show(); }
+            }
+        }
+        // Composer: Enter sends, Shift+Enter starts a new line.
+        Rectangle {
+            visible: root.enabled;
+            height: root.enabled ? 72px : 0;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: composer.has-focus ? TimelineTheme.accent : TimelineTheme.line;
+            FocusScope {
+                capture-key-pressed(event) => {
+                    if (event.text == Key.Return && !event.modifiers.shift) {
+                        root.submit();
+                        return accept;
+                    }
+                    reject
+                }
+                composer := TextEdit {
+                    x: 0;
+                    y: 0;
+                    width: parent.width - 40px;
+                    height: parent.height;
+                    wrap: word-wrap;
+                    enabled: root.has-trace;
+                    placeholder-text: "Ask about this trace… (Enter to send, Shift+Enter for a new line)";
+                    font-size: 12px * TimelineTheme.text-scale;
+                }
+            }
+            send-btn := Rectangle {
+                x: parent.width - 34px;
+                y: parent.height - 34px;
+                width: 28px;
+                height: 28px;
+                border-radius: 14px;
+                property <bool> active: root.busy || (root.can-ask && composer.text != "");
+                background: !self.active ? #555555 : send-touch.has-hover ? #1a5a9a : #2a6fb2;
+                accessible-role: button;
+                accessible-label: root.busy ? "Stop" : "Send";
+                if !root.busy: Path {
+                    width: 14px;
+                    height: 14px;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    commands: "M12 19V5M5 12l7-7 7 7";
+                    stroke: white;
+                    stroke-width: 2.5px;
+                }
+                if root.busy: Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 2px;
+                    background: white;
+                }
+                send-touch := TouchArea {
+                    enabled: send-btn.active;
+                    mouse-cursor: pointer;
+                    clicked => {
+                        if (root.busy) {
+                            root.stop();
+                        } else {
+                            root.submit();
+                        }
+                    }
+                    changed has-hover => {
+                        if (self.has-hover) {
+                            Tip.text = root.busy ? "Stop the request" : "Send the question (Enter; Shift+Enter for a new line)";
+                            Tip.x = send-btn.absolute-position.x;
+                            Tip.y = send-btn.absolute-position.y - 26px;
+                            Tip.left-of-anchor = true;
+                        } else {
+                            Tip.text = "";
+                        }
+                    }
+                }
+            }
+        }
+        // Status (left) and token usage (right).
+        if root.enabled: HorizontalLayout {
+            spacing: 8px;
+            Text {
+                horizontal-stretch: 1;
+                text: root.status;
+                color: TimelineTheme.muted;
+                font-size: 11px * TimelineTheme.text-scale;
+                overflow: elide;
+            }
+            Text {
+                text: root.usage;
+                color: TimelineTheme.muted;
+                font-size: 11px * TimelineTheme.text-scale;
+            }
+        }
+    }
+
+    overflow-menu := PopupWindow {
+        x: root.width - 208px;
+        y: 34px;
+        width: 200px;
+        height: 4 * 24px + 9px;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: TimelineTheme.panel;
+            border-width: 1px;
+            border-color: TimelineTheme.line;
+            border-radius: 4px;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000060;
+            VerticalLayout {
+                padding: 4px;
+                MenuItem {
+                    text: "Copy conversation";
+                    enabled: root.turns.length > 0;
+                    triggered => {
+                        overflow-menu.close();
+                        clip.text = root.transcript();
+                        clip.select-all();
+                        clip.copy();
+                        clip.text = "";
+                        root.copied();
+                    }
+                }
+                MenuItem {
+                    text: "Save conversation…";
+                    enabled: root.turns.length > 0;
+                    triggered => { overflow-menu.close(); root.save(); }
+                }
+                MenuItem {
+                    text: "Clear conversation";
+                    enabled: root.turns.length > 0;
+                    triggered => { overflow-menu.close(); root.clear(); }
+                }
+                MenuItem {
+                    text: "AI Settings…";
+                    triggered => { overflow-menu.close(); root.open-settings(); }
+                }
+            }
+        }
+    }
+
+    // More…: every template in V1's groups, two columns.
+    more-menu := PopupWindow {
+        width: min(360px, root.width - 16px);
+        height: 11 * 24px + 3 * 22px + 12px;
+        x: root.width - self.width - 8px;
+        y: max(8px, root.height - self.height - 140px);
+        close-policy: close-on-click-outside;
+        Rectangle {
+            background: TimelineTheme.panel;
+            border-width: 1px;
+            border-color: TimelineTheme.line;
+            border-radius: 4px;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000060;
+            HorizontalLayout {
+                padding: 6px;
+                spacing: 8px;
+                // Investigate (the long group) on the right, the rest left.
+                VerticalLayout {
+                    alignment: start;
+                    for g in root.menu: VerticalLayout {
+                        if g.title != "Investigate": MenuHeading { text: g.title.to-uppercase(); }
+                        if g.title != "Investigate": VerticalLayout {
+                            for c in g.chips: MenuItem {
+                                text: c.label;
+                                tip: c.tip;
+                                enabled: c.enabled && root.can-ask;
+                                triggered => { more-menu.close(); root.template(c.id); }
+                            }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: start;
+                    for g in root.menu: VerticalLayout {
+                        if g.title == "Investigate": MenuHeading { text: g.title.to-uppercase(); }
+                        if g.title == "Investigate": VerticalLayout {
+                            for c in g.chips: MenuItem {
+                                text: c.label;
+                                tip: c.tip;
+                                enabled: c.enabled && root.can-ask;
+                                triggered => { more-menu.close(); root.template(c.id); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

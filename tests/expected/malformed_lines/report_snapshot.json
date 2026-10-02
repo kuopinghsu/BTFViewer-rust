@@ -1,0 +1,292 @@
+{
+  "blocking_max": [
+    {
+      "gaps": 27,
+      "max": "19.961 ms",
+      "task": "TL[109]"
+    }
+  ],
+  "core_utilisation": [
+    {
+      "core": "Core_0",
+      "pct": 0.29
+    },
+    {
+      "core": "Core_1",
+      "pct": 1.32
+    }
+  ],
+  "exec_slice_max": [
+    {
+      "max": "73.000 \u00b5s",
+      "runs": 1,
+      "task": "SF[100]"
+    },
+    {
+      "max": "67.000 \u00b5s",
+      "runs": 1,
+      "task": "Med[93]"
+    },
+    {
+      "max": "64.000 \u00b5s",
+      "runs": 1,
+      "task": "SF[99]"
+    },
+    {
+      "max": "52.000 \u00b5s",
+      "runs": 28,
+      "task": "TL[109]"
+    },
+    {
+      "max": "35.000 \u00b5s",
+      "runs": 1,
+      "task": "Low[92]"
+    }
+  ],
+  "findings": [
+    {
+      "id": "load_imbalance",
+      "rule_id": "load_imbalance",
+      "severity": "warning",
+      "text": "Load Balance Score 68% (\u03c3=0.5%, G=0.320). Uneven core placement \u2014 check Core Affinity and Core Migrations.",
+      "title": "Load imbalance across cores"
+    },
+    {
+      "id": "top_cpu",
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "text": "Largest share of active CPU time: TL[109] (1.2%), SF[100] (0.1%), Med[93] (0.1%), SF[99] (0.1%), Low[92] (0.1%). High CPU share is not the same as a long worst-case slice.",
+      "title": "Highest CPU consumers"
+    },
+    {
+      "id": "exec_max",
+      "rule_id": "exec_max",
+      "severity": "info",
+      "text": "Longest observed slices: SF[100] (Max 73.000 \u00b5s), Med[93] (Max 67.000 \u00b5s), SF[99] (Max 64.000 \u00b5s), TL[109] (Max 52.000 \u00b5s), Low[92] (Max 35.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "title": "Largest execution-time maxima"
+    },
+    {
+      "id": "blocking",
+      "rule_id": "blocking",
+      "severity": "warning",
+      "text": "Tasks with the most off-CPU gaps: TL[109] (n=27, Max 19.961 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "title": "Off-CPU / scheduling-delay candidates"
+    },
+    {
+      "id": "sync_issues",
+      "rule_id": "sync_issues",
+      "severity": "warning",
+      "text": "1 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+      "title": "Sync pairing issues"
+    }
+  ],
+  "generated": "<normalized-for-golden-fixture>",
+  "generator": "BTFViewer 1.0.1",
+  "investigation_findings": [
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "off-CPU gap count and Max vs peers",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "blocking",
+      "limitations": [
+        "Confidence: Medium \u2014 measured gaps, mixed causes"
+      ],
+      "measured_values": [
+        {
+          "name": "n",
+          "unit": "",
+          "value": 27
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 19.961
+        }
+      ],
+      "observation": "Tasks with the most off-CPU gaps: TL[109] (n=27, Max 19.961 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "rank_score": 0.4975,
+      "rule_id": "blocking",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "sync",
+      "comparison_basis": "unpaired take/give STI events vs zero",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "sync_issues",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "1 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+      "rank_score": 0.4975,
+      "rule_id": "sync_issues",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "load",
+      "comparison_basis": "Load Balance Score < 70% or \u03c3 > 30%",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "load_imbalance",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Load Balance Score",
+          "sample_count": 2,
+          "unit": "%",
+          "value": 68.0
+        },
+        {
+          "name": "\u03c3",
+          "threshold": 30.0,
+          "unit": "%",
+          "value": 0.5
+        },
+        {
+          "name": "G",
+          "unit": "",
+          "value": 0.32
+        }
+      ],
+      "observation": "Load Balance Score 68% (\u03c3=0.5%, G=0.320). Uneven core placement \u2014 check Core Affinity and Core Migrations.",
+      "rank_score": 0.42875,
+      "rule_id": "load_imbalance",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "observed slice maxima (not proven WCET)",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "exec_max",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 73
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 67
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 64
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 52
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 35
+        }
+      ],
+      "observation": "Longest observed slices: SF[100] (Max 73.000 \u00b5s), Med[93] (Max 67.000 \u00b5s), SF[99] (Max 64.000 \u00b5s), TL[109] (Max 52.000 \u00b5s), Low[92] (Max 35.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "rank_score": 0.2575,
+      "rule_id": "exec_max",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "share of active CPU time in scope",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "top_cpu",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Largest share of active CPU time: TL[109] (1.2%), SF[100] (0.1%), Med[93] (0.1%), SF[99] (0.1%), Low[92] (0.1%). High CPU share is not the same as a long worst-case slice.",
+      "rank_score": 0.2575,
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "status": "new"
+    }
+  ],
+  "migrations_top": [],
+  "schema": "btf-viewer-stats/2",
+  "scope": {
+    "hi": null,
+    "lo": null,
+    "type": "full"
+  },
+  "summary": {
+    "context_switches": 41,
+    "gap_avg_ns": 14,
+    "gap_max_ns": 17,
+    "load_balance_score": 67.98561151079137,
+    "load_balance_sigma": 0.5157370155135019,
+    "migrated_tasks": 0,
+    "migrations": 0,
+    "missed_ticks": 0,
+    "segments": 43,
+    "span_ns": 60399,
+    "sti_events": 5,
+    "tasks": 7,
+    "tick_count": 61,
+    "tick_health": "good",
+    "tick_mode": "TICK",
+    "time_scale": "us"
+  },
+  "sync_objects": [
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80019ed0",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "warning",
+      "waiters": 0
+    }
+  ],
+  "tick_health": {
+    "avg_period_ns": 1000,
+    "cv": 0.0002560467264865031,
+    "max_gap_ns": 1000,
+    "missed_estimate": 0,
+    "mode": "tick",
+    "status": "good",
+    "tick_count": 61
+  },
+  "time_scale": "us",
+  "top_tasks_cpu": [
+    {
+      "pct": 1.22,
+      "task": "TL[109]"
+    },
+    {
+      "pct": 0.12,
+      "task": "SF[100]"
+    },
+    {
+      "pct": 0.11,
+      "task": "Med[93]"
+    },
+    {
+      "pct": 0.11,
+      "task": "SF[99]"
+    },
+    {
+      "pct": 0.06,
+      "task": "Low[92]"
+    }
+  ],
+  "trace_file": "malformed_lines.btf"
+}

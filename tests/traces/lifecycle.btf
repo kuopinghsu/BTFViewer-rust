@@ -1,0 +1,386 @@
+#sliced 1241982-1250197
+#version 2.2.0
+#creator FreeRTOS trace logger
+#creationDate 2026-09-13T06:13:44Z
+#timeScale us
+1013196,Core_0,0,C,Core_0,0,set_frequency,20000000
+1013196,Core_1,0,C,Core_1,0,set_frequency,20000000
+1241982,Core_0,0,T,SR0[97],0,preempt,create pri:4
+1242034,Core_0,0,STI,sem,0,trigger,create 0x8001a260
+1242078,Core_0,0,STI,sem,0,trigger,create 0x8001a310
+1242121,Core_0,0,STI,sem,0,trigger,create 0x8001a3c0
+1242165,Core_0,0,STI,sem,0,trigger,create 0x8001a470
+1242283,Core_0,0,T,SR1[98],0,preempt,create pri:4
+1242301,Core_1,0,T,IDLE1[3],0,preempt,
+1242318,Core_1,0,T,SR1[98],0,resume,
+1242354,Core_0,0,STI,TICK,0,trigger,228
+1242360,Core_0,0,STI,tag0_event,0,trigger,18144
+1242371,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1242480,Core_0,0,T,SF[99],0,preempt,create pri:3
+1242493,Core_1,0,T,SR1[98],0,preempt,
+1242506,Core_1,0,T,IDLE0[2],0,resume,
+1242599,Core_0,0,T,SF[100],0,preempt,create pri:3
+1242614,Core_0,0,STI,interval_start,0,trigger,9 tid:1
+1242709,Core_0,0,T,Runner[1],0,preempt,
+1242720,Core_0,0,T,SR0[97],0,resume,
+1242746,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1242768,Core_1,0,T,IDLE0[2],0,preempt,
+1242782,Core_1,0,T,Runner[1],0,resume,
+1242801,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1242886,Core_1,0,STI,sem,0,trigger,take 0x8001a260
+1242897,Core_0,0,T,SR0[97],0,preempt,
+1242909,Core_0,0,T,IDLE1[3],0,resume,
+1242920,Core_1,0,STI,task,0,trigger,suspend SR0[97]
+1242937,Core_1,0,STI,task,0,trigger,suspend SR1[98]
+1242965,Core_1,0,STI,sem,0,trigger,give 0x80019f80
+1242990,Core_1,0,STI,sem,0,trigger,give 0x8001a310
+1243006,Core_1,0,T,Runner[1],0,preempt,
+1243020,Core_1,0,T,Runner[1],0,resume,
+1243036,Core_1,0,T,Runner[1],0,preempt,
+1243049,Core_1,0,T,Runner[1],0,resume,
+1243065,Core_1,0,STI,task,0,trigger,resume SR0[97]
+1243084,Core_0,0,T,IDLE1[3],0,preempt,
+1243100,Core_0,0,T,SR0[97],0,resume,
+1243112,Core_1,0,STI,task,0,trigger,resume SR1[98]
+1243131,Core_0,0,STI,sem,0,trigger,take 0x80019f80
+1243164,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1243234,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1243319,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1243339,Core_0,0,T,SR0[97],0,preempt,
+1243353,Core_0,0,T,SR0[97],0,resume,
+1243371,Core_0,0,STI,TICK,0,trigger,229
+1243377,Core_0,0,STI,tag0_event,0,trigger,18352
+1243396,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1243472,Core_1,0,T,Runner[1],0,preempt,
+1243483,Core_1,0,T,SR1[98],0,resume,
+1243495,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1243507,Core_1,0,STI,sem,0,trigger,take 0x8001a310
+1243518,Core_0,0,T,SR0[97],0,preempt,
+1243532,Core_0,0,T,SR0[97],0,resume,
+1243552,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1243572,Core_0,0,T,SR0[97],0,preempt,
+1243587,Core_0,0,T,Runner[1],0,resume,
+1243605,Core_0,0,STI,sem,0,trigger,take 0x8001a3c0
+1243690,Core_0,0,STI,sem,0,trigger,give 0x8001a470
+1243710,Core_1,0,T,SR1[98],0,preempt,
+1243724,Core_1,0,T,SR1[98],0,resume,
+1243743,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1243755,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1243780,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1243793,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1243804,Core_1,0,T,SR1[98],0,preempt,
+1243818,Core_1,0,T,SR1[98],0,resume,
+1243828,Core_0,0,T,Runner[1],0,preempt,
+1243844,Core_0,0,T,SR0[97],0,resume,
+1243854,Core_1,0,T,SR1[98],0,preempt,
+1243869,Core_1,0,T,Runner[1],0,resume,
+1243879,Core_0,0,T,SR0[97],0,preempt,
+1243893,Core_0,0,T,SR0[97],0,resume,
+1243904,Core_1,0,T,Runner[1],0,preempt,
+1243919,Core_1,0,T,SR1[98],0,resume,
+1243930,Core_0,0,T,SR0[97],0,preempt,
+1243945,Core_0,0,T,Runner[1],0,resume,
+1243955,Core_1,0,T,SR1[98],0,preempt,
+1243969,Core_1,0,T,SR1[98],0,resume,
+1243980,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1243994,Core_1,0,T,SR1[98],0,preempt,
+1244007,Core_1,0,T,SR1[98],0,resume,
+1244019,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1244034,Core_1,0,T,SR1[98],0,preempt,
+1244046,Core_1,0,T,IDLE0[2],0,resume,
+1244057,Core_0,0,T,Runner[1],0,preempt,
+1244070,Core_0,0,T,Runner[1],0,resume,
+1244080,Core_1,0,T,IDLE0[2],0,preempt,
+1244096,Core_1,0,T,IDLE1[3],0,resume,
+1244107,Core_0,0,T,Runner[1],0,preempt,
+1244120,Core_0,0,T,Runner[1],0,resume,
+1244136,Core_0,0,T,Runner[1],0,preempt,
+1244150,Core_0,0,T,Runner[1],0,resume,
+1244166,Core_0,0,T,Runner[1],0,preempt,
+1244179,Core_0,0,T,Runner[1],0,resume,
+1244199,Core_0,0,T,Runner[1],0,preempt,
+1244212,Core_0,0,T,Runner[1],0,resume,
+1244228,Core_0,0,T,Runner[1],0,preempt,
+1244241,Core_0,0,T,Runner[1],0,resume,
+1244259,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1244278,Core_1,0,T,IDLE1[3],0,preempt,
+1244294,Core_1,0,T,SR1[98],0,resume,
+1244306,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1244338,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1244365,Core_0,0,STI,TICK,0,trigger,230
+1244371,Core_0,0,STI,tag0_event,0,trigger,18352
+1244506,Core_0,0,T,Runner[1],0,preempt,
+1244517,Core_0,0,T,SR0[97],0,resume,
+1244527,Core_1,0,T,SR1[98],0,preempt,
+1244540,Core_1,0,T,IDLE0[2],0,resume,
+1244560,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1244582,Core_1,0,T,IDLE0[2],0,preempt,
+1244596,Core_1,0,T,Runner[1],0,resume,
+1244615,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1244700,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1244711,Core_0,0,T,SR0[97],0,preempt,
+1244723,Core_0,0,T,IDLE1[3],0,resume,
+1244744,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1244765,Core_0,0,T,IDLE1[3],0,preempt,
+1244781,Core_0,0,T,SR0[97],0,resume,
+1244799,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1244811,Core_1,0,STI,sem,0,trigger,give 0x8001a470
+1244846,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1244858,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1245016,Core_0,0,T,SR0[97],0,preempt,
+1245028,Core_0,0,T,IDLE0[2],0,resume,
+1245039,Core_1,0,T,Runner[1],0,preempt,
+1245050,Core_1,0,T,SR1[98],0,resume,
+1245065,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1245089,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1245111,Core_0,0,T,IDLE0[2],0,preempt,
+1245126,Core_0,0,T,Runner[1],0,resume,
+1245144,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1245163,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1245237,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1245253,Core_1,0,T,SR1[98],0,preempt,
+1245265,Core_1,0,T,IDLE1[3],0,resume,
+1245283,Core_1,0,T,IDLE1[3],0,preempt,
+1245298,Core_1,0,T,IDLE0[2],0,resume,
+1245310,Core_0,0,STI,sem,0,trigger,give 0x80019f80
+1245335,Core_0,0,STI,sem,0,trigger,give 0x8001a310
+1245352,Core_0,0,T,Runner[1],0,preempt,
+1245365,Core_0,0,T,Runner[1],0,resume,
+1245382,Core_0,0,STI,TICK,0,trigger,231
+1245388,Core_0,0,STI,tag0_event,0,trigger,18352
+1245404,Core_0,0,T,Runner[1],0,preempt,
+1245418,Core_0,0,T,Runner[1],0,resume,
+1245434,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1245455,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1245474,Core_1,0,T,IDLE0[2],0,preempt,
+1245490,Core_1,0,T,SR1[98],0,resume,
+1245509,Core_1,0,STI,sem,0,trigger,take 0x8001a310
+1245594,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1245605,Core_0,0,T,Runner[1],0,preempt,
+1245616,Core_0,0,T,SR0[97],0,resume,
+1245635,Core_0,0,STI,sem,0,trigger,take 0x80019f80
+1245720,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1245740,Core_1,0,T,SR1[98],0,preempt,
+1245751,Core_1,0,T,Runner[1],0,resume,
+1245769,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1245854,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1245874,Core_0,0,T,SR0[97],0,preempt,
+1245888,Core_0,0,T,SR0[97],0,resume,
+1245906,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1245918,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1245944,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1245956,Core_1,0,STI,sem,0,trigger,give 0x8001a470
+1245976,Core_0,0,T,SR0[97],0,preempt,
+1245990,Core_0,0,T,SR0[97],0,resume,
+1246011,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1246022,Core_0,0,T,SR0[97],0,preempt,
+1246036,Core_0,0,T,SR0[97],0,resume,
+1246063,Core_0,0,T,SR0[97],0,preempt,
+1246077,Core_0,0,T,SR0[97],0,resume,
+1246146,Core_0,0,T,SR0[97],0,preempt,
+1246160,Core_0,0,T,SR0[97],0,resume,
+1246170,Core_1,0,T,Runner[1],0,preempt,
+1246181,Core_1,0,T,SR1[98],0,resume,
+1246192,Core_0,0,T,SR0[97],0,preempt,
+1246205,Core_0,0,T,SR0[97],0,resume,
+1246217,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1246228,Core_0,0,T,SR0[97],0,preempt,
+1246242,Core_0,0,T,SR0[97],0,resume,
+1246262,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1246282,Core_0,0,T,SR0[97],0,preempt,
+1246297,Core_0,0,T,Runner[1],0,resume,
+1246307,Core_1,0,T,SR1[98],0,preempt,
+1246321,Core_1,0,T,SR1[98],0,resume,
+1246333,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1246344,Core_1,0,T,SR1[98],0,preempt,
+1246358,Core_1,0,T,SR1[98],0,resume,
+1246369,Core_0,0,T,Runner[1],0,preempt,
+1246384,Core_0,0,T,SR0[97],0,resume,
+1246394,Core_1,0,T,SR1[98],0,preempt,
+1246409,Core_1,0,T,Runner[1],0,resume,
+1246420,Core_0,0,STI,TICK,0,trigger,232
+1246426,Core_0,0,STI,tag0_event,0,trigger,18352
+1246436,Core_1,0,T,Runner[1],0,preempt,
+1246452,Core_1,0,T,SR1[98],0,resume,
+1246463,Core_0,0,T,SR0[97],0,preempt,
+1246477,Core_0,0,T,Runner[1],0,resume,
+1246488,Core_1,0,T,SR1[98],0,preempt,
+1246502,Core_1,0,T,SR1[98],0,resume,
+1246513,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1246527,Core_1,0,T,SR1[98],0,preempt,
+1246540,Core_1,0,T,SR1[98],0,resume,
+1246551,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1246567,Core_1,0,T,SR1[98],0,preempt,
+1246579,Core_1,0,T,IDLE1[3],0,resume,
+1246590,Core_0,0,T,Runner[1],0,preempt,
+1246603,Core_0,0,T,Runner[1],0,resume,
+1246613,Core_1,0,T,IDLE1[3],0,preempt,
+1246629,Core_1,0,T,IDLE0[2],0,resume,
+1246639,Core_0,0,T,Runner[1],0,preempt,
+1246653,Core_0,0,T,Runner[1],0,resume,
+1246669,Core_0,0,T,Runner[1],0,preempt,
+1246682,Core_0,0,T,Runner[1],0,resume,
+1246699,Core_0,0,T,Runner[1],0,preempt,
+1246712,Core_0,0,T,Runner[1],0,resume,
+1246731,Core_0,0,T,Runner[1],0,preempt,
+1246745,Core_0,0,T,Runner[1],0,resume,
+1246761,Core_0,0,T,Runner[1],0,preempt,
+1246774,Core_0,0,T,Runner[1],0,resume,
+1246792,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1246811,Core_1,0,T,IDLE0[2],0,preempt,
+1246827,Core_1,0,T,SR1[98],0,resume,
+1246839,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1246871,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1246894,Core_1,0,STI,task,0,trigger,delete SR1[98]
+1246965,Core_1,0,T,SR1[98],0,preempt,
+1246977,Core_1,0,T,IDLE1[3],0,resume,
+1246988,Core_0,0,T,Runner[1],0,preempt,
+1246999,Core_0,0,T,SR0[97],0,resume,
+1247024,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1247046,Core_1,0,T,IDLE1[3],0,preempt,
+1247061,Core_1,0,T,Runner[1],0,resume,
+1247075,Core_0,0,STI,task,0,trigger,delete SR0[97]
+1247088,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1247099,Core_0,0,T,SR0[97],0,preempt,
+1247111,Core_0,0,T,IDLE0[2],0,resume,
+1247137,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1247152,Core_1,0,STI,interval_stop,0,trigger,9 tid:1
+1247178,Core_1,0,T,Runner[1],0,preempt,
+1247191,Core_1,0,T,Runner[1],0,resume,
+1247218,Core_1,0,T,Runner[1],0,preempt,
+1247231,Core_1,0,T,Runner[1],0,resume,
+1247249,Core_1,0,T,Runner[1],0,preempt,
+1247262,Core_1,0,T,Runner[1],0,resume,
+1247289,Core_1,0,T,Runner[1],0,preempt,
+1247303,Core_1,0,T,Runner[1],0,resume,
+1247328,Core_1,0,STI,sem,0,trigger,delete 0x80019ed0
+1247360,Core_0,0,STI,TICK,0,trigger,233
+1247366,Core_0,0,STI,tag0_event,0,trigger,14656
+1247375,Core_1,0,STI,sem,0,trigger,delete 0x80019f80
+1247409,Core_1,0,STI,sem,0,trigger,delete 0x8001a030
+1247442,Core_1,0,STI,sem,0,trigger,delete 0x8001a0e0
+1247476,Core_1,0,STI,sem,0,trigger,delete 0x8001a260
+1247510,Core_1,0,STI,sem,0,trigger,delete 0x8001a310
+1247543,Core_1,0,STI,sem,0,trigger,delete 0x8001a3c0
+1247577,Core_1,0,STI,sem,0,trigger,delete 0x8001a470
+1247613,Core_1,0,STI,interval_stop,0,trigger,0 tid:1
+1247672,Core_1,0,T,Runner[1],0,preempt,
+1247685,Core_1,0,T,Runner[1],0,resume,
+1247702,Core_1,0,T,Runner[1],0,preempt,
+1247715,Core_1,0,T,Runner[1],0,resume,
+1247835,Core_1,0,STI,interval_start,0,trigger,0 tid:1
+1247879,Core_1,0,STI,sem,0,trigger,create 0x80019ed0
+1247891,Core_1,0,STI,interval_start,0,trigger,10 tid:1
+1247979,Core_1,0,T,Aff[103],0,preempt,create pri:4
+1247997,Core_0,0,T,IDLE0[2],0,preempt,
+1248013,Core_0,0,T,Aff[103],0,resume,
+1248041,Core_0,0,STI,task,0,trigger,affinity_set Aff[103] 0x1
+1248089,Core_0,0,T,Aff[103],0,preempt,
+1248103,Core_0,0,T,Aff[103],0,resume,
+1248117,Core_1,0,T,Aff[104],0,preempt,create pri:4
+1248134,Core_0,0,T,Aff[103],0,preempt,
+1248148,Core_0,0,T,Aff[103],0,resume,
+1248177,Core_0,0,T,Aff[103],0,preempt,
+1248191,Core_0,0,T,Aff[103],0,resume,
+1248218,Core_0,0,T,Aff[103],0,preempt,
+1248232,Core_0,0,T,Aff[103],0,resume,
+1248249,Core_0,0,T,Aff[103],0,preempt,
+1248263,Core_0,0,T,Aff[103],0,resume,
+1248278,Core_1,0,T,AffM[105],0,preempt,create pri:4
+1248295,Core_0,0,T,Aff[103],0,preempt,
+1248310,Core_0,0,T,AffM[105],0,resume,
+1248327,Core_0,0,STI,task,0,trigger,affinity_set AffM[105] 0x1
+1248411,Core_0,0,STI,TICK,0,trigger,234
+1248417,Core_0,0,STI,tag0_event,0,trigger,18880
+1248427,Core_1,0,T,Runner[1],0,preempt,
+1248438,Core_1,0,T,Aff[104],0,resume,
+1248455,Core_1,0,STI,task,0,trigger,affinity_set Aff[104] 0x2
+1248464,Core_0,0,T,AffM[105],0,preempt,
+1248479,Core_0,0,T,Aff[103],0,resume,
+1248513,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1248532,Core_1,0,T,Aff[104],0,preempt,
+1248548,Core_1,0,T,Runner[1],0,resume,
+1248562,Core_0,0,STI,task,0,trigger,delete Aff[103]
+1248575,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1248586,Core_0,0,T,Aff[103],0,preempt,
+1248597,Core_0,0,T,AffM[105],0,resume,
+1248615,Core_0,0,T,AffM[105],0,preempt,
+1248629,Core_0,0,T,AffM[105],0,resume,
+1248647,Core_0,0,T,AffM[105],0,preempt,
+1248661,Core_0,0,T,AffM[105],0,resume,
+1248730,Core_0,0,T,AffM[105],0,preempt,
+1248744,Core_0,0,T,AffM[105],0,resume,
+1248754,Core_1,0,T,Runner[1],0,preempt,
+1248765,Core_1,0,T,Aff[104],0,resume,
+1248775,Core_0,0,STI,task,0,trigger,affinity_set AffM[105] 0x2
+1248785,Core_1,0,T,Aff[104],0,preempt,
+1248798,Core_1,0,T,Aff[104],0,resume,
+1248817,Core_1,0,T,Aff[104],0,preempt,
+1248831,Core_1,0,T,Aff[104],0,resume,
+1248841,Core_0,0,T,AffM[105],0,preempt,
+1248858,Core_0,0,T,IDLE1[3],0,resume,
+1248869,Core_1,0,T,Aff[104],0,preempt,
+1248883,Core_1,0,T,AffM[105],0,resume,
+1248909,Core_1,0,T,AffM[105],0,preempt,
+1248924,Core_1,0,T,Aff[104],0,resume,
+1248940,Core_1,0,T,Aff[104],0,preempt,
+1248954,Core_1,0,T,AffM[105],0,resume,
+1248971,Core_1,0,T,AffM[105],0,preempt,
+1248985,Core_1,0,T,Aff[104],0,resume,
+1249001,Core_1,0,T,Aff[104],0,preempt,
+1249016,Core_1,0,T,AffM[105],0,resume,
+1249032,Core_1,0,T,AffM[105],0,preempt,
+1249046,Core_1,0,T,Aff[104],0,resume,
+1249072,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1249093,Core_0,0,T,IDLE1[3],0,preempt,
+1249109,Core_0,0,T,Runner[1],0,resume,
+1249123,Core_1,0,STI,task,0,trigger,delete Aff[104]
+1249136,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1249147,Core_1,0,T,Aff[104],0,preempt,
+1249158,Core_1,0,T,AffM[105],0,resume,
+1249175,Core_1,0,T,AffM[105],0,preempt,
+1249189,Core_1,0,T,AffM[105],0,resume,
+1249207,Core_1,0,T,AffM[105],0,preempt,
+1249221,Core_1,0,T,AffM[105],0,resume,
+1249290,Core_1,0,T,AffM[105],0,preempt,
+1249303,Core_1,0,T,AffM[105],0,resume,
+1249314,Core_0,0,T,Runner[1],0,preempt,
+1249326,Core_0,0,T,IDLE0[2],0,resume,
+1249337,Core_1,0,T,AffM[105],0,preempt,
+1249350,Core_1,0,T,AffM[105],0,resume,
+1249368,Core_1,0,T,AffM[105],0,preempt,
+1249382,Core_1,0,T,AffM[105],0,resume,
+1249393,Core_0,0,STI,TICK,0,trigger,235
+1249399,Core_0,0,STI,tag0_event,0,trigger,18880
+1249419,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1249447,Core_1,0,STI,task,0,trigger,delete AffM[105]
+1249459,Core_0,0,T,IDLE0[2],0,preempt,
+1249473,Core_0,0,T,Runner[1],0,resume,
+1249484,Core_1,0,T,AffM[105],0,preempt,
+1249496,Core_1,0,T,IDLE1[3],0,resume,
+1249508,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1249522,Core_0,0,STI,interval_stop,0,trigger,10 tid:1
+1249533,Core_0,0,STI,sem,0,trigger,delete 0x80019ed0
+1249568,Core_0,0,STI,interval_stop,0,trigger,0 tid:1
+1249627,Core_0,0,T,Runner[1],0,preempt,
+1249640,Core_0,0,T,Runner[1],0,resume,
+1249657,Core_0,0,T,Runner[1],0,preempt,
+1249670,Core_0,0,T,Runner[1],0,resume,
+1249790,Core_0,0,STI,interval_start,0,trigger,0 tid:1
+1249834,Core_0,0,STI,sem,0,trigger,create 0x80019ed0
+1249846,Core_0,0,STI,interval_start,0,trigger,11 tid:1
+1249934,Core_0,0,T,TL[109],0,preempt,create pri:3
+1250032,Core_0,0,T,Runner[1],0,preempt,
+1250046,Core_0,0,T,Med[93],0,resume,
+1250056,Core_1,0,T,IDLE1[3],0,preempt,
+1250071,Core_1,0,T,SF[99],0,resume,
+1250085,Core_0,0,STI,task,0,trigger,delete Med[93]
+1250101,Core_1,0,STI,task,0,trigger,delete SF[99]
+1250113,Core_0,0,T,Med[93],0,preempt,
+1250124,Core_0,0,T,SF[100],0,resume,
+1250135,Core_1,0,T,SF[99],0,preempt,
+1250146,Core_1,0,T,TL[109],0,resume,
+1250161,Core_0,0,STI,task,0,trigger,delete SF[100]
+1250173,Core_1,0,T,TL[109],0,preempt,
+1250186,Core_1,0,T,TL[109],0,resume,
+1250197,Core_0,0,T,SF[100],0,preempt,

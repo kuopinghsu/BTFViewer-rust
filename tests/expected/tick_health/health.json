@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [
+        "delete_while_held @ 1710690",
+        "delete_while_held @ 1710841",
+        "delete_while_held @ 1710976"
+      ],
+      "id": "sync_pairing_issues",
+      "metric_limitations": [
+        "Mutex / Semaphore",
+        "Mutex Blocking",
+        "Waiter \u00d7 Owner",
+        "Priority Inheritance"
+      ],
+      "severity": "warning",
+      "summary": "3 mutex/semaphore pairing issue(s) (orphan give, unmatched take, or lock held across a migration)."
+    }
+  ],
+  "issue_count": 1,
+  "metric_limitations": [
+    "Mutex / Semaphore",
+    "Mutex Blocking",
+    "Waiter \u00d7 Owner",
+    "Priority Inheritance"
+  ],
+  "scoped": false,
+  "status": "caution"
+}

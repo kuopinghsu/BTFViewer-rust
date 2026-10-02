@@ -1,0 +1,65 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1"
+  ],
+  "file": "tests/traces/queue_activity.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": true,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:13:44Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1127131-1143688",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "16.319 ms",
+  "span_ns": 16319,
+  "summary": {
+    "context_switches": 107,
+    "core_gap_avg": "12.000 \u00b5s",
+    "core_gap_max": "16.000 \u00b5s",
+    "migrated_tasks": 7,
+    "migrations": 46,
+    "segments": 109,
+    "sti_events": 319,
+    "tasks": 14
+  },
+  "tick_health": {
+    "avg_period": 980,
+    "health": "good",
+    "is_tickless": false,
+    "large_gaps": [],
+    "max_gap": 1035,
+    "missed_estimate": 0,
+    "tick_count": 24,
+    "tick_cv": 0.029866836365002276,
+    "tick_deltas": [
+      1000,
+      985,
+      1011,
+      979,
+      924,
+      932,
+      968,
+      962,
+      974,
+      979,
+      989,
+      958,
+      1035,
+      963,
+      1002,
+      1025
+    ]
+  },
+  "time_max": 1143688,
+  "time_min": 1127369,
+  "time_scale": "us"
+}

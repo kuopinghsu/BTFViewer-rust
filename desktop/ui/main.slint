@@ -1,0 +1,2798 @@
+// BTFViewer V2 main window. Presentation only: every state transition is
+// a callback handled in Rust (desktop/src/app.rs).
+//
+// Layout follows the V1 Python desktop (btf_viewer_pkg/mainwindow.py):
+// menu bar · icon toolbar · trace tab · [left activity rail | timeline |
+// right panel | right icon rail] · status bar. Analysis Findings and the
+// Investigation Notebook open as dialogs from the left rail; Statistics,
+// Marks and Find live in the right panel.
+
+import { Button, CheckBox, LineEdit, ListView, ComboBox, ScrollView, Palette, SpinBox, TabWidget, TextEdit } from "std-widgets.slint";
+import { Timeline, TimelineTheme, RowLabel, TickLabel, MarkFlag } from "timeline.slint";
+import { Tip, IconBtn, ToolSep, RailBtn, TipBubble, DialogFrame } from "chrome.slint";
+import { StatsCard, StatsChip, StatsRow, ChipBtn, MiniBtn, StatsCardView } from "stats.slint";
+import { CompareRow, CompareTable, CompareColors, CompareTableView, ComparePage } from "compare.slint";
+import { AssistantPanel, ChatTurnRow, TemplateChip, TemplateGroup } from "assistant.slint";
+
+export struct HeatmapRow {
+    label: string,
+    total: int,
+    levels: [int], // 0 empty, 1–5 by count
+    counts: [int],
+}
+
+export struct FindingRow {
+    severity: string, // "error" | "warning" | "info"
+    title: string,
+    text: string,
+}
+
+// One row of the Investigation tab: a section header or an item.
+export struct InvRow {
+    header: bool,
+    id: string,
+    title: string,
+    note: string,
+    badge: string,
+    stale: bool,
+    evidence: bool,
+    ai: bool,
+}
+
+export struct PaletteItem {
+    title: string,
+    shortcut: string,
+}
+
+component ContextItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    callback triggered();
+    height: 27px;
+    background: self.enabled && item-touch.has-hover ? TimelineTheme.highlight : transparent;
+    Text {
+        x: 9px;
+        width: parent.width - 18px;
+        vertical-alignment: center;
+        text: root.text;
+        color: root.enabled ? TimelineTheme.text : TimelineTheme.muted;
+        font-size: 12px * TimelineTheme.text-scale;
+    }
+    item-touch := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.triggered(); }
+    }
+}
+
+export { RowLabel, TickLabel, MarkFlag, TimelineTheme, StatsCard, StatsChip, StatsRow, ChatTurnRow, TemplateChip, TemplateGroup }
+
+export component MainWindow inherits Window {
+    title: root.trace-name == "" ? "BTFViewer" : root.trace-name + " — BTFViewer";
+    icon: @image-url("icon.png");
+    preferred-width: 1280px;
+    preferred-height: 800px;
+    min-width: 640px;
+    min-height: 360px;
+    background: TimelineTheme.background;
+    default-font-size: 13px * TimelineTheme.text-scale;
+
+    in property <image> timeline-image;
+    in property <[RowLabel]> row-labels;
+    in property <[TickLabel]> ticks;
+    in property <[MarkFlag]> marks;
+    in property <length> row-height: 20px;
+    in property <string> trace-name;
+    // Open trace tabs (titles) and the active one.
+    in property <[string]> trace-tabs;
+    in property <int> active-trace-tab;
+    callback tab-selected(int);
+    callback tab-closed(int);
+    in-out property <string> find-text;
+    in property <string> hover-text;
+    in property <string> status-text;
+    in property <string> range-text;
+    in property <string> find-status;
+    // std-widgets follow `Palette.color-scheme`, not `TimelineTheme`: keep
+    // the two in step so buttons and fields stay readable in light mode.
+    property <ColorScheme> scheme: TimelineTheme.dark ? ColorScheme.dark : ColorScheme.light;
+    init => { Palette.color-scheme = root.scheme; }
+    changed scheme => { Palette.color-scheme = root.scheme; }
+    in property <[string]> recent-files;
+    callback open-recent(int);
+    callback save-session();
+    callback load-session();
+    callback save-workspace();
+    callback open-workspace();
+    // The analysis view (§14): 0 Findings, 1 Statistics, 2 Investigation,
+    // 3 Marks, 4 Find, 5 AI Assistant. Findings/Investigation are dialogs;
+    // the others fill the right panel.
+    in-out property <bool> dock-visible: false;
+    in-out property <int> dock-tab: 0;
+    callback dock-toggled();
+    callback dock-tab-selected(int);
+    in property <[FindingRow]> findings-rows;
+    in property <string> findings-status;
+    callback finding-investigate(int);
+    callback finding-inspect(int);
+    callback findings-investigate-all();
+    in property <[InvRow]> inv-rows;
+    in property <[InvRow]> marks-rows;
+    in property <string> marks-text;
+    in property <int> marks-selected: -1;
+    callback marks-clicked(int);
+    callback marks-deleted(int);
+    callback marks-text-edited(string);
+    callback marks-export();
+    in property <string> inv-title;
+    in property <string> inv-conclusion;
+    in property <string> inv-status;
+    callback inv-title-edited(string);
+    callback inv-conclusion-edited(string);
+    callback inv-item-clicked(string);
+    callback inv-item-removed(string);
+    callback inv-add-window();
+    callback inv-save();
+    callback inv-open();
+    callback inv-new();
+    callback stats-add-evidence(int);
+    // Statistics panel (TODO §15; V1 layout): chips, summary, one card per
+    // section. Rows/evidence callbacks act on the selected section.
+    in-out property <bool> stats-visible: false;
+    in property <int> stats-selected;
+    in property <int> stats-selected-row: -1;
+    in property <[StatsCard]> stats-cards;
+    in property <[StatsChip]> stats-chips;
+    in property <[string]> stats-summary;
+    in property <[string]> stats-symptoms;
+    in property <bool> stats-has-pins;
+    in property <bool> stats-empty;
+    in property <bool> has-cursor-range;
+    callback stats-toggled();
+    callback stats-card-toggled(int);
+    callback stats-card-pinned(int);
+    callback stats-expand-all(bool);
+    callback stats-reset-order();
+    callback stats-chip-toggled(string);
+    callback stats-query(string);
+    callback stats-symptom(int);
+    callback stats-export-html();
+    // Navigator strip: the visible window and cursors as fractions of the trace.
+    in property <float> mini-lo;
+    in property <float> mini-hi: 1;
+    in property <[float]> mini-cursors;
+    callback minimap-jump(float);
+    // Restrict Statistics/Findings to the cursor window, or lift it.
+    callback analysis-scope(bool);
+    callback analysis-scope-ready();
+    in property <string> scope-label;
+    // The analysis context (V1 Analysis Context strip): scope, its span and
+    // an unused-cursors note; `-full` also names the trace.
+    in property <string> analysis-context;
+    in property <string> analysis-context-full;
+    // Statistics scope banner (V1 `_apply_scope_banner`).
+    in property <bool> scope-scoped;
+    in property <string> scope-badge: "Full trace";
+    in property <string> scope-detail;
+    // "Showing N of M sections" while the chips or Find section hide some.
+    in property <string> stats-filter-note;
+    callback stats-clear-filter();
+    // Statistics are being computed (worker thread).
+    in property <bool> stats-busy;
+    callback stats-ready();
+    callback stats-card-moved(int, bool); // section, up
+    callback stats-section-selected(int);
+    callback stats-sort(int, bool); // column, descending
+    callback stats-row-clicked(int);
+    callback stats-row-plot(int);
+    callback stats-cell-clicked(int, int); // row, column
+    // Metric plot under the timeline (V1 `_MetricsPlotDialog`).
+    in property <bool> plot-open;
+    in property <string> plot-title;
+    in property <string> plot-summary;
+    in property <string> plot-note;
+    in property <[string]> plot-metrics;
+    in property <int> plot-metric;
+    in property <image> plot-scatter;
+    // Histogram with the CDF overlaid.
+    in property <image> plot-hist;
+    in property <string> plot-v-max;
+    in property <string> plot-t-lo;
+    in property <string> plot-t-hi;
+    in property <string> plot-h-lo;
+    in property <string> plot-h-mid;
+    in property <string> plot-h-hi;
+    in property <string> plot-h-count;
+    // On-screen chart sizes, so the images are painted 1:1.
+    out property <length> plot-scatter-w: scatter-box.width;
+    out property <length> plot-scatter-h: scatter-box.height;
+    out property <length> plot-hist-w: hist-box.width;
+    out property <length> plot-hist-h: hist-box.height;
+    callback plot-metric-selected(int);
+    callback plot-close();
+    // Fractions (x, y from the top) of the scatter, and its size in px.
+    callback plot-clicked(float, float, float, float);
+    callback plot-resized();
+    callback plot-task();
+    callback plot-ticks();
+    in property <string> error-text;
+    // An I/O failure shown as a modal dialog until dismissed.
+    in-out property <string> error-dialog-text;
+    // A file is being dragged over the window.
+    in property <bool> drop-hover;
+    in property <bool> loading;
+    in property <string> loading-text;
+    in property <float> loading-progress; // 0..1
+    callback cancel-load();
+    in-out property <bool> core-view;
+    // V1 layout: time left → right (false) or top → bottom (true).
+    in property <bool> vertical;
+    callback orientation-changed(bool); // vertical
+    out property <length> canvas-width: timeline.canvas-width;
+    out property <length> canvas-height: timeline.canvas-height;
+
+    callback open-file();
+    callback loaded(string, string, int, int); // name, time scale, segments, ms
+    callback fit();
+    callback zoom-1to1();
+    in property <bool> incident-overlay;
+    callback toggle-incident-overlay();
+    callback zoom(float); // factor at canvas center
+    callback view-changed(bool);
+    callback theme-changed(bool);
+    callback canvas-changed();
+    callback wheel(length, length, length, length, bool, bool);
+    callback press(length, length, int, bool);
+    callback pointer-move(length, length, bool);
+    callback release(length, length, int, bool);
+    callback context-action(string, length, length);
+    callback double-click(length, length);
+    callback left();
+    callback ruler-click(length, bool);
+    callback ruler-drag(length);
+    callback ruler-double-click();
+    callback key(string, bool, bool); // text, shift, ctrl (or Cmd)
+    // Trace Compare: baseline A vs candidate B, two of the open tabs.
+    in-out property <bool> compare-open;
+    // Migrations dialog (timeline context menu on a task or core row).
+    in-out property <bool> migrations-open;
+    in property <string> migrations-title;
+    in property <string> migrations-summary;
+    in property <string> migrations-context;
+    in property <CompareTable> migrations-table;
+    callback target-at(length, length) -> string;
+    callback migration-go(int);
+    callback migrations-add-evidence();
+    in property <[string]> compare-tabs;
+    in-out property <int> compare-a;
+    in-out property <int> compare-b;
+    in property <bool> compare-busy;
+    in property <bool> compare-has-result;
+    in property <string> compare-scope-a;
+    in property <string> compare-scope-b;
+    in property <string> compare-convention;
+    in property <string> compare-verdict;
+    in property <int> compare-regressions;
+    in property <int> compare-improvements;
+    in property <[string]> compare-warnings;
+    // Rail entries and their tables (page 0: significant changes).
+    in property <[ComparePage]> compare-pages;
+    in property <[CompareTable]> compare-tables;
+    in-out property <int> compare-page;
+    callback open-compare();
+    callback compare-run();
+    callback compare-export();
+    callback compare-add-evidence(int);
+    callback compare-ask-ai(int);
+    // Core Migration Heatmap (V1 Migration & Corridor Inspector): core
+    // paths × time bins, or source × destination on many-core traces.
+    in-out property <bool> heatmap-open;
+    in property <string> heatmap-summary;
+    in property <string> heatmap-context;
+    in property <string> heatmap-detail;
+    in property <[HeatmapRow]> heatmap-rows;
+    in property <[string]> heatmap-columns;
+    in property <[string]> heatmap-axis;
+    in property <bool> heatmap-matrix;
+    in-out property <int> heatmap-view-index;
+    in-out property <int> heatmap-top-index;
+    in property <bool> heatmap-has-bounces;
+    in-out property <bool> heatmap-bounce;
+    in property <int> heatmap-sel-row: -1;
+    in property <int> heatmap-sel-col: -1;
+    in property <bool> heatmap-can-focus;
+    in property <string> heatmap-source;
+    callback open-heatmap();
+    callback heatmap-option(string, int);
+    callback heatmap-cell(int, int, bool); // row, column, focus
+    callback heatmap-focus();
+    callback heatmap-source-migrations();
+    callback heatmap-ask-ai();
+    // AI Assistant (right panel page 5, V1 `AiAssistantPanel`): one
+    // conversation about the open trace that every "Ask AI" posts into.
+    in property <[ChatTurnRow]> assistant-turns;
+    in property <bool> assistant-busy;
+    in property <bool> assistant-has-trace;
+    in property <string> assistant-provider;
+    in property <bool> assistant-local;
+    in property <string> assistant-privacy;
+    in property <string> assistant-privacy-note;
+    in property <[string]> assistant-context;
+    in property <[TemplateGroup]> assistant-intents;
+    in property <[TemplateGroup]> assistant-menu;
+    in property <[TemplateChip]> assistant-row;
+    in property <string> assistant-prereq;
+    in property <string> assistant-status;
+    in property <string> assistant-usage;
+    callback open-assistant();
+    callback assistant-send(string);
+    callback assistant-stop();
+    callback assistant-template(string);
+    callback assistant-keep(int);
+    callback assistant-link(int, int);
+    callback assistant-clear();
+    callback assistant-save();
+    callback assistant-transcript() -> string;
+    callback assistant-copied();
+    // Command palette (Ctrl+K).
+    in-out property <bool> palette-open: false;
+    in property <[PaletteItem]> palette-items;
+    in-out property <int> palette-selected: 0;
+    callback palette-query(string);
+    callback palette-run(int);
+    callback find-changed(string, string); // query, mode label
+    callback find-step(bool);              // forward
+    // Ctrl+F / toolbar Find: open the Find panel and focus its field.
+    public function focus-find() {
+        if (!(root.dock-visible && root.dock-tab == 4)) {
+            root.dock-tab-selected(4);
+        }
+        find-input.focus();
+    }
+    // F6 / Esc: keyboard focus to the right panel (opening the last one)
+    // and back to the timeline. Keys the panel ignores reach the timeline.
+    callback panel-key(string) -> bool;
+    public function focus-panel() {
+        if (root.trace-name == "") {
+            return;
+        }
+        if (!root.panel-open) {
+            root.dock-tab-selected(root.last-panel-tab);
+        }
+        if (root.dock-tab == 4) {
+            find-input.focus();
+        } else {
+            panel-keys.focus();
+        }
+    }
+    public function focus-timeline() {
+        keys.focus();
+    }
+    callback label-clicked(int);
+    callback format-clicked(int);
+    callback scale-clicked(int);
+    // Tag settings dialog (V1 `_tag_settings_menu`) for one tag channel.
+    // Every change applies at once through `tag-command(command, text)`:
+    // "format"/"scale" (text = index), "zero", "rename", "all", "reset".
+    callback tag-settings-clicked(int);
+    callback tag-command(string, string);
+    in-out property <bool> tag-open;
+    in property <string> tag-channel;
+    in-out property <string> tag-name;
+    in-out property <int> tag-format-index;
+    in-out property <int> tag-scale-index;
+    in-out property <bool> tag-zero;
+    in property <string> tag-preview;
+    in property <string> tag-log-label;
+    in property <string> tag-status;
+    in-out property <int> set-wave-style-index;
+
+    changed canvas-width => { root.canvas-changed(); }
+    changed canvas-height => { root.canvas-changed(); }
+
+    // Right panel (Statistics · Marks · Find) and dialogs (Findings ·
+    // Investigation) are two faces of the one analysis view.
+    property <bool> panel-open: root.dock-visible && (root.dock-tab == 1 || root.dock-tab >= 3);
+    property <bool> dialog-open: root.dock-visible && (root.dock-tab == 0 || root.dock-tab == 2);
+    property <int> last-panel-tab: 1;
+    changed dock-tab => {
+        if (root.dock-tab == 1 || root.dock-tab >= 3) {
+            root.last-panel-tab = root.dock-tab;
+        }
+    }
+    // Width of the right panel, and "Expand report" (V1: the panel takes
+    // 82% of the workspace, never squeezing the timeline below 240px nor
+    // shrinking the panel). Sized by layout stretch, not by `root.width`.
+    // Settings dialog (V1 Settings: Appearance / Display / Layout). Values
+    // are pushed from Rust; each edit reports `(key, value)`.
+    in-out property <bool> settings-open;
+    in-out property <int> set-theme-index;
+    in-out property <int> set-text-scale; // percent
+    in-out property <int> set-label-font;
+    in-out property <bool> set-stats;
+    in-out property <bool> set-sti;
+    in-out property <bool> set-incidents;
+    in-out property <int> set-orientation-index;
+    in-out property <int> set-row-height;
+    in-out property <int> set-label-width;
+    // Settings → AI. The key is never entered here: only the name of the
+    // environment variable that holds it.
+    in-out property <bool> set-ai-enabled;
+    in-out property <int> set-ai-preset-index;
+    in property <[string]> ai-presets;
+    in-out property <string> set-ai-base-url;
+    in-out property <string> set-ai-model;
+    in-out property <string> set-ai-key-env;
+    in property <string> ai-base-url-hint;
+    in property <string> ai-model-hint;
+    in property <string> ai-key-env-hint;
+    in property <string> ai-config-status;
+    callback ai-setting-edited(string, string);
+    callback open-settings();
+    // The Settings dialog's tab (3: AI, where every AI entry point lands).
+    in-out property <int> settings-tab;
+    public function open-ai-settings() {
+        root.settings-tab = 3;
+        root.open-settings();
+    }
+    callback setting-changed(string, int);
+    callback settings-reset();
+    // The optional AI assistant: contextual "Ask AI" actions (shown only
+    // when enabled) post into the AI Assistant conversation.
+    in property <bool> ai-enabled;
+    callback finding-ask-ai(int);
+    callback stats-ask-ai(int);
+    callback migrations-ask-ai();
+    callback inv-ask-ai();
+    callback ai-ready();
+    in-out property <length> panel-width: 420px;
+    // The dock seam was released at a new width (persisted).
+    callback panel-resized(length);
+    property <bool> panel-expanded: false;
+    property <bool> stats-guide-open: false;
+    property <length> rails-width: 2 * 44px + 2px;
+
+    // Right-rail click: open that panel, or collapse it when already active.
+    function toggle-panel(tab: int) {
+        if (root.dock-visible && root.dock-tab == tab) {
+            root.dock-toggled();
+        } else {
+            root.dock-tab-selected(tab);
+        }
+    }
+    function open-palette() { root.key("k", false, true); }
+
+    MenuBar {
+        Menu {
+            title: "File";
+            MenuItem { title: "Open…"; activated => { root.open-file(); } }
+            Menu {
+                title: "Open Recent";
+                for path[i] in root.recent-files: MenuItem {
+                    title: path;
+                    activated => { root.open-recent(i); }
+                }
+            }
+            MenuSeparator { }
+            MenuItem { title: "Save Session…"; activated => { root.save-session(); } }
+            MenuItem { title: "Load Session…"; activated => { root.load-session(); } }
+            MenuSeparator { }
+            MenuItem { title: "Save Workspace…"; activated => { root.save-workspace(); } }
+            MenuItem { title: "Open Workspace…"; activated => { root.open-workspace(); } }
+            MenuSeparator { }
+            MenuItem { title: "Export Marks…"; activated => { root.marks-export(); } }
+            MenuSeparator { }
+            MenuItem {
+                title: "Close Tab";
+                enabled: root.trace-tabs.length > 0;
+                activated => { root.tab-closed(root.active-trace-tab); }
+            }
+        }
+        Menu {
+            title: "View";
+            MenuItem { title: "Zoom In"; activated => { root.zoom(0.5); } }
+            MenuItem { title: "Zoom Out"; activated => { root.zoom(2.0); } }
+            MenuItem { title: "Fit Trace"; activated => { root.fit(); } }
+            MenuItem { title: "Zoom 1:1"; activated => { root.zoom-1to1(); } }
+            MenuItem {
+                title: root.incident-overlay ? "Hide Incident Markers" : "Show Incident Markers";
+                activated => { root.toggle-incident-overlay(); }
+            }
+            MenuSeparator { }
+            MenuItem { title: "Horizontal Layout"; activated => { root.orientation-changed(false); } }
+            MenuItem { title: "Vertical Layout"; activated => { root.orientation-changed(true); } }
+            MenuSeparator { }
+            MenuItem { title: "Task View"; activated => { if (root.core-view) { root.core-view = false; root.view-changed(false); } } }
+            MenuItem { title: "Core View"; activated => { if (!root.core-view) { root.core-view = true; root.view-changed(true); } } }
+            MenuSeparator { }
+            MenuItem { title: "Statistics"; activated => { root.dock-tab-selected(1); } }
+            MenuItem { title: "Marks"; activated => { root.dock-tab-selected(3); } }
+            MenuItem { title: "Find"; activated => { root.focus-find(); } }
+            MenuSeparator { }
+            MenuItem {
+                title: TimelineTheme.dark ? "Light Theme" : "Dark Theme";
+                activated => {
+                    TimelineTheme.dark = !TimelineTheme.dark;
+                    root.theme-changed(TimelineTheme.dark);
+                }
+            }
+        }
+        Menu {
+            title: "Cursors";
+            MenuItem { title: "Limit Analysis to C1–Cn"; activated => { root.analysis-scope(true); } }
+            MenuItem { title: "Analyse Whole Trace"; activated => { root.analysis-scope(false); } }
+            MenuSeparator { }
+            MenuItem { title: "Clear All Cursors"; activated => { root.context-action("clear-cursors", 0, 0); } }
+        }
+        Menu {
+            title: "Navigate";
+            MenuItem { title: "Find Next"; activated => { root.find-step(true); } }
+            MenuItem { title: "Find Previous"; activated => { root.find-step(false); } }
+            MenuSeparator { }
+            MenuItem { title: "Analysis Findings"; activated => { root.dock-tab-selected(0); } }
+            MenuItem { title: "Investigation Notebook"; activated => { root.dock-tab-selected(2); } }
+            MenuItem {
+                title: "Trace Compare…";
+                enabled: root.trace-tabs.length > 1;
+                activated => { root.open-compare(); }
+            }
+            MenuItem {
+                title: "Core Migration Heatmap…";
+                enabled: root.trace-tabs.length > 0;
+                activated => { root.open-heatmap(); }
+            }
+            MenuItem { title: "AI Assistant…"; activated => { root.open-assistant(); } }
+        }
+        Menu {
+            title: "Help";
+            MenuItem { title: "Command Palette…"; activated => { root.open-palette(); } }
+        }
+    }
+
+    forward-focus: keys;
+    property <length> context-x;
+    property <length> context-y;
+    property <length> context-popup-x;
+    property <length> context-popup-y;
+    // The task or core under the context menu ("" when none).
+    property <string> context-target;
+
+    context-popup := PopupWindow {
+        x: root.context-popup-x;
+        y: root.context-popup-y;
+        close-policy: close-on-click-outside;
+        width: 210px;
+        height: 247px;
+        Rectangle {
+            background: TimelineTheme.panel;
+            border-width: 1px;
+            border-color: TimelineTheme.line;
+            VerticalLayout {
+                padding: 1px;
+                ContextItem {
+                    text: "Clear all marks";
+                    triggered => { context-popup.close(); root.context-action("clear-all", root.context-x, root.context-y); keys.focus(); }
+                }
+                Rectangle { height: 1px; background: TimelineTheme.line; }
+                ContextItem {
+                    text: "Zoom to this slice";
+                    triggered => { context-popup.close(); root.context-action("zoom-slice", root.context-x, root.context-y); keys.focus(); }
+                }
+                ContextItem {
+                    text: root.context-target == "" ? "Migrations…" : "Migrations of " + root.context-target + "…";
+                    enabled: root.context-target != "";
+                    triggered => { context-popup.close(); root.context-action("migrations", root.context-x, root.context-y); }
+                }
+                ContextItem {
+                    text: "Place cursor here";
+                    triggered => { context-popup.close(); root.context-action("place-cursor", root.context-x, root.context-y); keys.focus(); }
+                }
+                ContextItem {
+                    text: "Remove nearest cursor";
+                    triggered => { context-popup.close(); root.context-action("remove-cursor", root.context-x, root.context-y); keys.focus(); }
+                }
+                ContextItem {
+                    text: "Clear all cursors";
+                    triggered => { context-popup.close(); root.context-action("clear-cursors", root.context-x, root.context-y); keys.focus(); }
+                }
+                Rectangle { height: 1px; background: TimelineTheme.line; }
+                ContextItem {
+                    text: "Add bookmark here";
+                    triggered => { context-popup.close(); root.context-action("bookmark", root.context-x, root.context-y); keys.focus(); }
+                }
+                ContextItem {
+                    text: "Add annotation here";
+                    triggered => { context-popup.close(); root.context-action("annotation", root.context-x, root.context-y); keys.focus(); }
+                }
+                ContextItem {
+                    text: "Fit entire trace";
+                    triggered => { context-popup.close(); root.context-action("fit", root.context-x, root.context-y); keys.focus(); }
+                }
+            }
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            root.key(event.text, event.modifiers.shift,
+                event.modifiers.control || event.modifiers.meta);
+            accept
+        }
+
+        VerticalLayout {
+            // ---- Toolbar (V1 icon toolbar).
+            Rectangle {
+                height: 36px;
+                background: TimelineTheme.panel;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    padding-top: 4px;
+                    padding-bottom: 4px;
+                    spacing: 2px;
+                    IconBtn {
+                        icon: @image-url("icons/open.svg");
+                        tip: "Open BTF trace file  (Ctrl+O)";
+                        clicked => { root.open-file(); keys.focus(); }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/save.svg");
+                        tip: "Save workspace (.btfw)…";
+                        enabled: root.trace-name != "";
+                        clicked => { root.save-workspace(); keys.focus(); }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: @image-url("icons/layout-horizontal.svg");
+                        tip: "Horizontal layout — time runs left → right  (H)";
+                        checked: !root.vertical;
+                        clicked => { root.orientation-changed(false); keys.focus(); }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/layout-vertical.svg");
+                        tip: "Vertical layout — time runs top → bottom  (V)";
+                        checked: root.vertical;
+                        clicked => { root.orientation-changed(true); keys.focus(); }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: @image-url("icons/zoom-in.svg");
+                        tip: "Zoom in  (Ctrl++)";
+                        enabled: root.trace-name != "";
+                        clicked => { root.zoom(0.5); keys.focus(); }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/zoom-out.svg");
+                        tip: "Zoom out  (Ctrl+-)";
+                        enabled: root.trace-name != "";
+                        clicked => { root.zoom(2.0); keys.focus(); }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/fit.svg");
+                        tip: "Fit Trace — zoom to show the entire trace  (Ctrl+0)";
+                        enabled: root.trace-name != "";
+                        clicked => { root.fit(); keys.focus(); }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/zoom-1to1.svg");
+                        tip: "Zoom to 1:1 scale (2 ns per pixel)";
+                        enabled: root.trace-name != "";
+                        clicked => { root.zoom-1to1(); keys.focus(); }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: @image-url("icons/task.svg");
+                        label: "Task";
+                        tip: "Task view — one row per task";
+                        checked: !root.core-view;
+                        clicked => {
+                            if (root.core-view) { root.core-view = false; root.view-changed(false); }
+                            keys.focus();
+                        }
+                    }
+                    IconBtn {
+                        icon: @image-url("icons/core.svg");
+                        label: "Core";
+                        tip: "Core view — one row per core";
+                        checked: root.core-view;
+                        clicked => {
+                            if (!root.core-view) { root.core-view = true; root.view-changed(true); }
+                            keys.focus();
+                        }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: @image-url("icons/find.svg");
+                        tip: "Find  (Ctrl+F)";
+                        checked: root.dock-visible && root.dock-tab == 4;
+                        clicked => { root.focus-find(); }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: TimelineTheme.dark ? @image-url("icons/theme-light.svg") : @image-url("icons/theme-dark.svg");
+                        tip: TimelineTheme.dark ? "Switch to light theme" : "Switch to dark theme";
+                        clicked => {
+                            TimelineTheme.dark = !TimelineTheme.dark;
+                            root.theme-changed(TimelineTheme.dark);
+                            keys.focus();
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }                }
+            }
+            Rectangle { height: 1px; background: TimelineTheme.line; }
+
+            // ---- Trace tab strip.
+            Rectangle {
+                height: 30px;
+                background: TimelineTheme.panel;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    padding-top: 3px;
+                    spacing: 2px;
+                    alignment: start;
+                    for name[i] in root.trace-tabs: Rectangle {
+                        property <bool> active: i == root.active-trace-tab;
+                        min-width: 60px;
+                        max-width: 240px;
+                        preferred-width: tab-label.preferred-width + 40px;
+                        background: self.active ? TimelineTheme.background : (tab-touch.has-hover ? TimelineTheme.highlight : transparent);
+                        border-radius: 4px;
+                        accessible-role: tab;
+                        accessible-label: name;
+                        accessible-item-selected: self.active;
+                        tab-touch := TouchArea {
+                            clicked => { root.tab-selected(i); }
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down && e.button == PointerEventButton.middle) {
+                                    root.tab-closed(i);
+                                }
+                            }
+                        }
+                        if i == root.active-trace-tab: Rectangle {
+                            y: parent.height - 2px;
+                            height: 2px;
+                            background: TimelineTheme.accent;
+                        }
+                        tab-label := Text {
+                            x: 12px;
+                            width: parent.width - 36px;
+                            vertical-alignment: center;
+                            text: name;
+                            font-size: 12px * TimelineTheme.text-scale;
+                            overflow: elide;
+                            color: parent.active ? TimelineTheme.text : TimelineTheme.muted;
+                        }
+                        close := Rectangle {
+                            x: parent.width - 22px;
+                            y: (parent.height - 16px) / 2;
+                            width: 16px;
+                            height: 16px;
+                            border-radius: 3px;
+                            background: close-touch.has-hover ? TimelineTheme.line : transparent;
+                            accessible-role: button;
+                            accessible-label: "Close " + name;
+                            accessible-action-default => { root.tab-closed(i); }
+                            Text {
+                                text: "×";
+                                font-size: 13px * TimelineTheme.text-scale;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                                color: TimelineTheme.muted;
+                            }
+                            close-touch := TouchArea {
+                                clicked => { root.tab-closed(i); }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle { height: 1px; background: TimelineTheme.line; }
+
+            HorizontalLayout {
+                vertical-stretch: 1;
+
+                // ---- Left activity rail (V1 `_ActivityRail`).
+                Rectangle {
+                    width: 44px;
+                    background: TimelineTheme.panel;
+                    accessible-role: list;
+                    accessible-label: "Analysis and application tools";
+                    VerticalLayout {
+                        padding-top: 4px;
+                        padding-bottom: 4px;
+                        RailBtn {
+                            icon: @image-url("icons/rail-analysis.svg");
+                            tip: "Analysis findings";
+                            marker-right: true;
+                            enabled: root.trace-name != "";
+                            checked: root.dialog-open && root.dock-tab == 0;
+                            clicked => { root.dock-tab-selected(0); }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-notebook.svg");
+                            tip: "Investigation notebook";
+                            marker-right: true;
+                            enabled: root.trace-name != "";
+                            checked: root.dialog-open && root.dock-tab == 2;
+                            clicked => { root.dock-tab-selected(2); }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-heatmap.svg");
+                            tip: "Core migration heatmap";
+                            marker-right: true;
+                            enabled: root.trace-name != "";
+                            checked: root.heatmap-open;
+                            clicked => {
+                                if (root.heatmap-open) {
+                                    root.heatmap-open = false;
+                                } else {
+                                    root.open-heatmap();
+                                }
+                            }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-compare.svg");
+                            tip: root.trace-tabs.length > 1 ? "Trace compare" : "Trace compare (open two traces first)";
+                            marker-right: true;
+                            enabled: root.trace-tabs.length > 1;
+                            checked: root.compare-open;
+                            clicked => { root.open-compare(); }
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                        RailBtn {
+                            icon: @image-url("icons/rail-settings.svg");
+                            tip: "Settings";
+                            marker-right: true;
+                            checked: root.settings-open;
+                            clicked => { root.open-settings(); }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-help.svg");
+                            tip: "Help & keyboard shortcuts";
+                            marker-right: true;
+                            clicked => { root.open-palette(); }
+                        }
+                    }
+                }
+                Rectangle { width: 1px; background: TimelineTheme.line; }
+
+                // ---- Center: timeline + navigator, or the welcome page.
+                Rectangle {
+                    horizontal-stretch: root.panel-open && root.panel-expanded ? 18 : 1;
+                    preferred-width: 100px;
+                    min-width: root.panel-open && root.panel-expanded ? 240px : 0px;
+                    VerticalLayout {
+                        width: parent.width;
+                        height: parent.height;
+                        timeline := Timeline {
+                            vertical-stretch: 1;
+                            image: root.timeline-image;
+                            rows: root.row-labels;
+                            ticks: root.ticks;
+                            marks: root.marks;
+                            row-height: root.row-height;
+                            vertical: root.vertical;
+                            wheel(x, y, dx, dy, ctrl, shift) => { root.wheel(x, y, dx, dy, ctrl, shift); }
+                            press(x, y, button, ctrl) => { root.press(x, y, button, ctrl); keys.focus(); }
+                            context-menu(x, y, shift) => {
+                                root.context-x = x;
+                                root.context-y = y;
+                                if (shift) {
+                                    root.context-action("clear-cursors", x, y);
+                                } else {
+                                    root.context-popup-x = min(root.width - 210px - 4px,
+                                        timeline.absolute-position.x + timeline.canvas-x + x);
+                                    root.context-target = root.target-at(x, y);
+                                    root.context-popup-y = min(root.height - 247px - 4px,
+                                        timeline.absolute-position.y + timeline.canvas-y + y);
+                                    context-popup.show();
+                                }
+                                keys.focus();
+                            }
+                            pointer-move(x, y, shift) => { root.pointer-move(x, y, shift); }
+                            release(x, y, button, shift) => { root.release(x, y, button, shift); }
+                            double-click(x, y) => { root.double-click(x, y); }
+                            left => { root.left(); }
+                            ruler-click(x, shift) => { root.ruler-click(x, shift); keys.focus(); }
+                            ruler-drag(dx) => { root.ruler-drag(dx); }
+                            ruler-double-click => { root.ruler-double-click(); }
+                            label-clicked(row) => { root.label-clicked(row); keys.focus(); }
+                            format-clicked(row) => { root.format-clicked(row); keys.focus(); }
+                            scale-clicked(row) => { root.scale-clicked(row); keys.focus(); }
+                            tag-settings-clicked(row) => { root.tag-settings-clicked(row); }
+                        }
+
+                        // Navigator: the whole trace as a strip; the box is the visible window.
+                        Rectangle {
+                            height: 14px;
+                            background: TimelineTheme.panel;
+                            Rectangle {
+                                x: root.mini-lo * parent.width;
+                                width: max(3px, (root.mini-hi - root.mini-lo) * parent.width);
+                                y: 2px;
+                                height: parent.height - 4px;
+                                background: TimelineTheme.accent.with-alpha(0.35);
+                                border-width: 1px;
+                                border-color: TimelineTheme.accent;
+                            }
+                            for c in root.mini-cursors: Rectangle {
+                                x: c * parent.width;
+                                width: 1px;
+                                background: TimelineTheme.muted;
+                            }
+                            TouchArea {
+                                pointer-event(e) => {
+                                    if (e.kind == PointerEventKind.down) {
+                                        root.minimap-jump(self.mouse-x / self.width);
+                                    }
+                                }
+                                moved => {
+                                    if (self.pressed) {
+                                        root.minimap-jump(self.mouse-x / self.width);
+                                    }
+                                }
+                            }
+                        }
+
+                        // Metric plot: scatter over time, histogram, CDF.
+                        Rectangle { height: root.plot-open ? 1px : 0px; background: TimelineTheme.line; }
+                        Rectangle {
+                            height: root.plot-open ? 360px : 0px;
+                            visible: root.plot-open;
+                            clip: true;
+                            background: TimelineTheme.panel;
+                            accessible-role: groupbox;
+                            accessible-label: root.plot-title;
+                            VerticalLayout {
+                                padding: 8px;
+                                spacing: 6px;
+                                HorizontalLayout {
+                                    spacing: 4px;
+                                    Text {
+                                        horizontal-stretch: 1;
+                                        text: root.plot-title;
+                                        font-size: 12px * TimelineTheme.text-scale;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                        color: TimelineTheme.text;
+                                    }
+                                    for m[i] in root.plot-metrics: Rectangle {
+                                        width: metric-label.preferred-width + 16px;
+                                        height: 22px;
+                                        border-radius: 4px;
+                                        background: i == root.plot-metric ? TimelineTheme.accent.with-alpha(0.3)
+                                            : metric-touch.has-hover ? TimelineTheme.highlight : transparent;
+                                        border-width: 1px;
+                                        border-color: i == root.plot-metric ? TimelineTheme.accent : TimelineTheme.line;
+                                        accessible-role: tab;
+                                        accessible-label: m;
+                                        accessible-item-selected: i == root.plot-metric;
+                                        metric-label := Text {
+                                            text: m;
+                                            font-size: 11px * TimelineTheme.text-scale;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                            color: TimelineTheme.text;
+                                        }
+                                        metric-touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.plot-metric-selected(i); }
+                                        }
+                                    }
+                                    Rectangle {
+                                        width: 22px;
+                                        height: 22px;
+                                        border-radius: 4px;
+                                        background: plot-close-touch.has-hover ? TimelineTheme.line : transparent;
+                                        accessible-role: button;
+                                        accessible-label: "Close plot";
+                                        accessible-action-default => { root.plot-close(); }
+                                        Text {
+                                            text: "×";
+                                            font-size: 14px * TimelineTheme.text-scale;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                            color: TimelineTheme.muted;
+                                        }
+                                        plot-close-touch := TouchArea { clicked => { root.plot-close(); } }
+                                    }
+                                }
+                                Text {
+                                    text: root.plot-summary;
+                                    font-size: 11px * TimelineTheme.text-scale;
+                                    color: TimelineTheme.text;
+                                    overflow: elide;
+                                }
+                                if root.plot-note != "": Text {
+                                    text: root.plot-note;
+                                    font-size: 10px * TimelineTheme.text-scale;
+                                    color: TimelineTheme.muted;
+                                    overflow: elide;
+                                }
+                                HorizontalLayout {
+                                    vertical-stretch: 1;
+                                    spacing: 12px;
+                                    VerticalLayout {
+                                        horizontal-stretch: 3;
+                                        spacing: 2px;
+                                        HorizontalLayout {
+                                            Text { text: "Samples over time · click a dot to annotate it on the timeline"; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; overflow: elide; }
+                                            Text { horizontal-stretch: 1; horizontal-alignment: right; text: "max " + root.plot-v-max; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                        }
+                                        scatter-box := Rectangle {
+                                            vertical-stretch: 1;
+                                            border-width: 1px;
+                                            border-color: TimelineTheme.line;
+                                            changed width => { root.plot-resized(); }
+                                            changed height => { root.plot-resized(); }
+                                            Image {
+                                                width: parent.width;
+                                                height: parent.height;
+                                                source: root.plot-scatter;
+                                                image-fit: fill;
+                                            }
+                                            TouchArea {
+                                                mouse-cursor: crosshair;
+                                                clicked => {
+                                                    root.plot-clicked(self.mouse-x / self.width, self.mouse-y / self.height, self.width / 1px, self.height / 1px);
+                                                }
+                                            }
+                                        }
+                                        HorizontalLayout {
+                                            Text { text: root.plot-t-lo; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                            Text { horizontal-stretch: 1; horizontal-alignment: center; text: "time"; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                            Text { horizontal-alignment: right; text: root.plot-t-hi; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        horizontal-stretch: 2;
+                                        spacing: 2px;
+                                        HorizontalLayout {
+                                            Text { text: "Distribution · bars: count (max " + root.plot-h-count + ") · line: CDF · dashes: p50 / p95 / p99"; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; overflow: elide; }
+                                        }
+                                        hist-box := Rectangle {
+                                            vertical-stretch: 1;
+                                            border-width: 1px;
+                                            border-color: TimelineTheme.line;
+                                            changed width => { root.plot-resized(); }
+                                            changed height => { root.plot-resized(); }
+                                            Image { width: parent.width; height: parent.height; source: root.plot-hist; image-fit: fill; }
+                                            Text { x: parent.width - self.width - 4px; y: 2px; text: "100%"; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                            Text { x: parent.width - self.width - 4px; y: parent.height / 2 - self.height / 2; text: "50%"; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                        }
+                                        HorizontalLayout {
+                                            Text { text: root.plot-h-lo; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                            Text { horizontal-stretch: 1; horizontal-alignment: center; text: root.plot-h-mid; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                            Text { horizontal-alignment: right; text: root.plot-h-hi; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Welcome page (no trace open).
+                    if root.trace-name == "" && !root.loading: Rectangle {
+                        width: parent.width;
+                        height: parent.height;
+                        background: TimelineTheme.background;
+                        TouchArea { }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 10px;
+                            Text {
+                                horizontal-alignment: center;
+                                text: "BTFViewer";
+                                font-size: 26px * TimelineTheme.text-scale;
+                                font-weight: 700;
+                                color: TimelineTheme.text;
+                            }
+                            Text {
+                                horizontal-alignment: center;
+                                text: "Open a .btf, .btf.gz, .btf.bz2 or .zip trace, or a .btfw workspace.";
+                                font-size: 13px * TimelineTheme.text-scale;
+                                color: TimelineTheme.muted;
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                Button {
+                                    text: "Open trace…";
+                                    primary: true;
+                                    clicked => { root.open-file(); keys.focus(); }
+                                }
+                                Button {
+                                    text: "Open workspace…";
+                                    clicked => { root.open-workspace(); keys.focus(); }
+                                }
+                            }
+                            if root.recent-files.length > 0: Text {
+                                horizontal-alignment: center;
+                                text: "Recent";
+                                font-size: 12px * TimelineTheme.text-scale;
+                                font-weight: 600;
+                                color: TimelineTheme.muted;
+                            }
+                            for path[i] in root.recent-files: HorizontalLayout {
+                                alignment: center;
+                                if i < 6: Rectangle {
+                                    width: min(560px, recent-label.preferred-width + 16px);
+                                    height: 24px;
+                                    border-radius: 4px;
+                                    background: recent-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+                                    recent-label := Text {
+                                        x: 8px;
+                                        width: parent.width - 16px;
+                                        vertical-alignment: center;
+                                        text: path;
+                                        font-size: 12px * TimelineTheme.text-scale;
+                                        overflow: elide;
+                                        color: TimelineTheme.accent;
+                                    }
+                                    recent-touch := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.open-recent(i); keys.focus(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---- Right panel (Statistics · Marks · Find).
+                Rectangle {
+                    width: root.panel-open ? 4px : 0px;
+                    visible: root.panel-open;
+                    background: seam-touch.has-hover || seam-touch.pressed ? TimelineTheme.accent.with-alpha(0.5) : TimelineTheme.line;
+                    seam-touch := TouchArea {
+                        mouse-cursor: ew-resize;
+                        moved => {
+                            if (self.pressed) {
+                                root.panel-expanded = false;
+                                root.panel-width = max(280px, min(root.width - root.rails-width - 240px,
+                                    root.panel-width - (self.mouse-x - self.pressed-x)));
+                            }
+                        }
+                        double-clicked => { root.dock-toggled(); }
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.up && e.button == PointerEventButton.left) {
+                                root.panel-resized(root.panel-width);
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    horizontal-stretch: root.panel-open && root.panel-expanded ? 82 : 0;
+                    preferred-width: root.panel-open && !root.panel-expanded ? root.panel-width : 0px;
+                    min-width: root.panel-open ? root.panel-width : 0px;
+                    max-width: !root.panel-open ? 0px : root.panel-expanded ? 100000px : root.panel-width;
+                    visible: root.panel-open;
+                    background: TimelineTheme.panel;
+                    clip: true;
+                    VerticalLayout {
+                        // Header: panel title + Expand report.
+                        Rectangle {
+                            height: 40px;
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 8px;
+                                spacing: 8px;
+                                Text {
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                    text: root.dock-tab == 3 ? "Marks" : root.dock-tab == 4 ? "Find" : root.dock-tab == 5 ? "AI Assistant" : "Statistics";
+                                    font-size: 14px * TimelineTheme.text-scale;
+                                    font-weight: 600;
+                                    color: TimelineTheme.text;
+                                    overflow: elide;
+                                }
+                                Button {
+                                    y: 6px;
+                                    height: 28px;
+                                    text: root.panel-expanded ? "Restore layout" : "Expand report";
+                                    clicked => { root.panel-expanded = !root.panel-expanded; }
+                                }
+                            }
+                        }
+                        Rectangle { height: 1px; background: TimelineTheme.line; }
+                        panel-keys := FocusScope {
+                            vertical-stretch: 1;
+                            key-pressed(event) => {
+                                if (root.panel-key(event.text)) {
+                                    return accept;
+                                }
+                                reject
+                            }
+
+                            // ---- Statistics.
+                            if root.dock-tab == 1: VerticalLayout {
+                                width: parent.width;
+                                height: parent.height;
+                                padding: 8px;
+                                spacing: 6px;
+                                // Scope · symptom guide · expand / collapse / reset order.
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    CheckBox {
+                                        text: "Limit to C1–Cn";
+                                        enabled: root.has-cursor-range || root.scope-label != "";
+                                        checked: root.scope-label != "";
+                                        toggled => { root.analysis-scope(self.checked); }
+                                    }
+                                    guide-btn := Rectangle {
+                                        y: (parent.height - 24px) / 2;
+                                        height: 24px;
+                                        width: guide-text.preferred-width + 16px;
+                                        border-radius: 4px;
+                                        background: root.stats-guide-open || guide-touch.has-hover
+                                            ? TimelineTheme.accent.with-alpha(0.18) : transparent;
+                                        accessible-role: button;
+                                        accessible-label: "Where should I start?";
+                                        guide-text := Text {
+                                            text: root.stats-guide-open ? "Where should I start?  ▴" : "Where should I start?  ▾";
+                                            font-size: 12px * TimelineTheme.text-scale;
+                                            color: TimelineTheme.accent;
+                                        }
+                                        guide-touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.stats-guide-open = !root.stats-guide-open; }
+                                        }
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                    MiniBtn {
+                                        y: (parent.height - 24px) / 2;
+                                        icon: @image-url("icons/sections-expand.svg");
+                                        tip: "Expand all statistics sections";
+                                        enabled: !root.stats-empty;
+                                        clicked => { root.stats-expand-all(true); }
+                                    }
+                                    MiniBtn {
+                                        y: (parent.height - 24px) / 2;
+                                        icon: @image-url("icons/sections-collapse.svg");
+                                        tip: "Collapse all statistics sections";
+                                        enabled: !root.stats-empty;
+                                        clicked => { root.stats-expand-all(false); }
+                                    }
+                                    MiniBtn {
+                                        y: (parent.height - 24px) / 2;
+                                        icon: @image-url("icons/sections-reset.svg");
+                                        tip: "Reset statistics section order and pins to default";
+                                        enabled: root.stats-has-pins;
+                                        clicked => { root.stats-reset-order(); }
+                                    }
+                                }
+                                // Symptom shortcuts (V1 symptom guide panel).
+                                if root.stats-guide-open: VerticalLayout {
+                                    spacing: 4px;
+                                    for s[k] in root.stats-symptoms: Rectangle {
+                                        height: 26px;
+                                        border-radius: 4px;
+                                        border-width: 1px;
+                                        border-color: TimelineTheme.line;
+                                        background: sym-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+                                        Text {
+                                            x: 10px;
+                                            width: parent.width - 20px;
+                                            vertical-alignment: center;
+                                            text: s;
+                                            font-size: 12px * TimelineTheme.text-scale;
+                                            color: TimelineTheme.text;
+                                            overflow: elide;
+                                        }
+                                        sym-touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => {
+                                                root.stats-guide-open = false;
+                                                root.stats-symptom(k);
+                                                stats-scroll.content-y = 0;
+                                            }
+                                        }
+                                    }
+                                }
+                                Rectangle {
+                                    height: 30px;
+                                    border-radius: 4px;
+                                    background: !root.scope-scoped ? TimelineTheme.muted.mix(TimelineTheme.panel, 0.10)
+                                        : TimelineTheme.dark ? #4E342E : #FFF3E0;
+                                    Rectangle {
+                                        x: 0;
+                                        width: 4px;
+                                        border-radius: 2px;
+                                        background: !root.scope-scoped ? TimelineTheme.muted
+                                            : TimelineTheme.dark ? #FF9800 : #F57C00;
+                                    }
+                                    HorizontalLayout {
+                                        padding-left: 12px;
+                                        padding-right: 8px;
+                                        spacing: 8px;
+                                        Rectangle {
+                                            y: (parent.height - 18px) / 2;
+                                            height: 18px;
+                                            width: scope-badge-text.preferred-width + 14px;
+                                            border-radius: 3px;
+                                            background: root.scope-scoped ? #FF9800 : TimelineTheme.line;
+                                            scope-badge-text := Text {
+                                                text: root.scope-badge.to-uppercase();
+                                                font-size: 10px * TimelineTheme.text-scale;
+                                                font-weight: 700;
+                                                letter-spacing: 0.5px;
+                                                color: root.scope-scoped ? #1A1200 : TimelineTheme.text;
+                                            }
+                                        }
+                                        Text {
+                                            horizontal-stretch: 1;
+                                            vertical-alignment: center;
+                                            text: root.scope-detail;
+                                            font-size: 11px * TimelineTheme.text-scale;
+                                            color: !root.scope-scoped ? TimelineTheme.muted
+                                                : TimelineTheme.dark ? #FFE0B2 : #5D4037;
+                                            overflow: elide;
+                                        }
+                                    }
+                                }
+                                // Category pills (toggle a group off to hide it) and section filter.
+                                if !root.stats-empty: HorizontalLayout {
+                                    spacing: 5px;
+                                    alignment: start;
+                                    for c in root.stats-chips: ChipBtn {
+                                        chip: c;
+                                        clicked => { root.stats-chip-toggled(c.group); }
+                                    }
+                                }
+                                stats-find := LineEdit {
+                                    visible: !root.stats-empty;
+                                    height: root.stats-empty ? 0 : 28px;
+                                    placeholder-text: "Find section…";
+                                    edited(t) => { root.stats-query(t); }
+                                }
+                                if root.stats-filter-note != "": HorizontalLayout {
+                                    spacing: 6px;
+                                    Text {
+                                        vertical-alignment: center;
+                                        text: root.stats-filter-note;
+                                        font-size: 11px * TimelineTheme.text-scale;
+                                        color: TimelineTheme.accent;
+                                    }
+                                    Rectangle {
+                                        width: clear-filter-text.preferred-width + 10px;
+                                        border-radius: 3px;
+                                        background: clear-filter-touch.has-hover ? TimelineTheme.accent.with-alpha(0.18) : transparent;
+                                        accessible-role: button;
+                                        accessible-label: "Show all sections";
+                                        clear-filter-text := Text {
+                                            text: "Show all";
+                                            font-size: 11px * TimelineTheme.text-scale;
+                                            font-weight: 600;
+                                            color: TimelineTheme.accent;
+                                        }
+                                        clear-filter-touch := TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => {
+                                                stats-find.text = "";
+                                                root.stats-clear-filter();
+                                            }
+                                        }
+                                    }
+                                    Rectangle { horizontal-stretch: 1; }
+                                }
+                                for line in root.stats-summary: Text {
+                                    text: line;
+                                    color: TimelineTheme.muted;
+                                    font-size: 11px * TimelineTheme.text-scale;
+                                    overflow: elide;
+                                }
+                                if root.stats-empty: Text {
+                                    vertical-stretch: 1;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                    text: root.trace-name == "" ? "Open a trace to see its statistics."
+                                        : root.stats-busy ? "Computing statistics…" : "No statistics for this trace.";
+                                    color: TimelineTheme.muted;
+                                    font-size: 12px * TimelineTheme.text-scale;
+                                    wrap: word-wrap;
+                                }
+                                stats-scroll := ScrollView {
+                                    vertical-stretch: root.stats-empty ? 0 : 1;
+                                    visible: !root.stats-empty;
+                                    content-width: self.visible-width;
+                                    content-height: stats-cards-box.preferred-height;
+                                    stats-cards-box := VerticalLayout {
+                                        width: stats-scroll.visible-width;
+                                        spacing: 6px;
+                                        padding-right: 4px;
+                                        for card in root.stats-cards: StatsCardView {
+                                            card: card;
+                                            selected-row: card.index == root.stats-selected ? root.stats-selected-row : -1;
+                                            focused: panel-keys.has-focus && card.index == root.stats-selected;
+                                            // Keep the keyboard card in view.
+                                            changed focused => {
+                                                if (self.focused) {
+                                                    self.reveal();
+                                                }
+                                            }
+                                            changed height => {
+                                                if (self.focused) {
+                                                    self.reveal();
+                                                }
+                                            }
+                                            function reveal() {
+                                                if (self.y < -stats-scroll.content-y) {
+                                                    stats-scroll.content-y = -self.y;
+                                                } else if (self.y + min(self.height, stats-scroll.visible-height) > stats-scroll.visible-height - stats-scroll.content-y) {
+                                                    stats-scroll.content-y = stats-scroll.visible-height - self.y - min(self.height, stats-scroll.visible-height);
+                                                }
+                                            }
+                                            toggled => {
+                                                panel-keys.focus();
+                                                root.stats-section-selected(card.index);
+                                                root.stats-card-toggled(card.index);
+                                            }
+                                            pinned => { root.stats-card-pinned(card.index); }
+                                            moved(up) => { root.stats-card-moved(card.index, up); }
+                                            sort(col, desc) => {
+                                                root.stats-section-selected(card.index);
+                                                root.stats-sort(col, desc);
+                                            }
+                                            row-clicked(row) => {
+                                                panel-keys.focus();
+                                                root.stats-section-selected(card.index);
+                                                root.stats-row-clicked(row);
+                                            }
+                                            row-double-clicked(row) => {
+                                                root.stats-section-selected(card.index);
+                                                root.stats-row-plot(row);
+                                            }
+                                            cell-clicked(row, col) => {
+                                                root.stats-section-selected(card.index);
+                                                root.stats-cell-clicked(row, col);
+                                            }
+                                            add-evidence(row) => {
+                                                root.stats-section-selected(card.index);
+                                                root.stats-add-evidence(row);
+                                            }
+                                            ai-enabled: root.ai-enabled;
+                                            ask-ai(row) => {
+                                                root.stats-section-selected(card.index);
+                                                root.stats-ask-ai(row);
+                                            }
+                                        }
+                                        if root.stats-cards.length == 0: Text {
+                                            text: "No sections match the current filter.";
+                                            color: TimelineTheme.muted;
+                                            font-size: 11px * TimelineTheme.text-scale;
+                                        }
+                                    }
+                                }
+                                Button {
+                                    text: "Export HTML";
+                                    enabled: !root.stats-empty;
+                                    clicked => { root.stats-export-html(); }
+                                }
+                            }
+
+                            // ---- Marks.
+                            if root.dock-tab == 3: VerticalLayout {
+                                width: parent.width;
+                                height: parent.height;
+                                HorizontalLayout {
+                                    padding: 6px;
+                                    spacing: 6px;
+                                    LineEdit {
+                                        horizontal-stretch: 1;
+                                        enabled: root.marks-selected >= 0;
+                                        placeholder-text: "Select a mark to edit its label or note";
+                                        text: root.marks-text;
+                                        edited(t) => { root.marks-text-edited(t); }
+                                    }
+                                    Button { text: "Export…"; clicked => { root.marks-export(); } }
+                                }
+                                if root.marks-rows.length == 0: Text {
+                                    horizontal-alignment: center;
+                                    text: "No marks yet. Right-click the timeline to add a bookmark or annotation.";
+                                    color: TimelineTheme.muted;
+                                    font-size: 12px * TimelineTheme.text-scale;
+                                    wrap: word-wrap;
+                                }
+                                Flickable {
+                                    vertical-stretch: 1;
+                                    content-height: root.marks-rows.length * 26px;
+                                    for r[i] in root.marks-rows: Rectangle {
+                                        y: i * 26px;
+                                        height: 26px;
+                                        background: i == root.marks-selected ? TimelineTheme.highlight : (mark-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.5) : transparent);
+                                        Text {
+                                            x: 8px;
+                                            width: parent.width - 130px;
+                                            vertical-alignment: center;
+                                            text: r.title + (r.note != "" ? "  —  " + r.note : "");
+                                            font-size: 12px * TimelineTheme.text-scale;
+                                            overflow: elide;
+                                            color: TimelineTheme.text;
+                                        }
+                                        Text {
+                                            x: parent.width - 110px;
+                                            width: 80px;
+                                            vertical-alignment: center;
+                                            text: r.badge;
+                                            font-size: 11px * TimelineTheme.text-scale;
+                                            color: TimelineTheme.accent;
+                                        }
+                                        mark-touch := TouchArea {
+                                            width: parent.width - 30px;
+                                            clicked => {
+                                                panel-keys.focus();
+                                                root.marks-clicked(i);
+                                            }
+                                        }
+                                        Rectangle {
+                                            x: parent.width - 24px;
+                                            width: 18px;
+                                            accessible-role: button;
+                                            accessible-label: "Delete mark";
+                                            Text { text: "×"; font-size: 11px * TimelineTheme.text-scale; color: TimelineTheme.muted; horizontal-alignment: center; vertical-alignment: center; }
+                                            TouchArea { clicked => { root.marks-deleted(i); } }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // ---- Find (always built so Ctrl+F can focus it).
+                            VerticalLayout {
+                                width: parent.width;
+                                height: parent.height;
+                                visible: root.dock-tab == 4;
+                                padding: 8px;
+                                spacing: 6px;
+                                find-input := LineEdit {
+                                    text <=> root.find-text;
+                                    placeholder-text: "Find (Ctrl+F)";
+                                    edited(text) => { root.find-changed(text, find-mode.current-value); }
+                                    accepted(text) => { root.find-step(true); }
+                                }
+                                HorizontalLayout {
+                                    spacing: 6px;
+                                    find-mode := ComboBox {
+                                        horizontal-stretch: 1;
+                                        model: ["Contains", "Exact", "Regex", "Migrations", "STI", "Intervals", "Lifecycle", "Pointers"];
+                                        selected(mode) => { root.find-changed(find-input.text, mode); }
+                                    }
+                                    Button {
+                                        text: "◀";
+                                        clicked => { root.find-step(false); }
+                                    }
+                                    Button {
+                                        text: "▶";
+                                        clicked => { root.find-step(true); }
+                                    }
+                                }
+                                Text {
+                                    text: root.find-status;
+                                    color: TimelineTheme.muted;
+                                    font-size: 12px * TimelineTheme.text-scale;
+                                    wrap: word-wrap;
+                                }
+                                Rectangle { vertical-stretch: 1; }
+                            }
+
+                            // ---- AI Assistant.
+                            if root.dock-tab == 5: AssistantPanel {
+                                width: parent.width;
+                                height: parent.height;
+                                enabled: root.ai-enabled;
+                                has-trace: root.assistant-has-trace;
+                                busy: root.assistant-busy;
+                                turns: root.assistant-turns;
+                                provider: root.assistant-provider;
+                                local: root.assistant-local;
+                                privacy: root.assistant-privacy;
+                                privacy-note: root.assistant-privacy-note;
+                                context-lines: root.assistant-context;
+                                intents: root.assistant-intents;
+                                menu: root.assistant-menu;
+                                quick: root.assistant-row;
+                                prereq: root.assistant-prereq;
+                                status: root.assistant-status;
+                                usage: root.assistant-usage;
+                                send(q) => { root.assistant-send(q); }
+                                stop => { root.assistant-stop(); }
+                                template(id) => { root.assistant-template(id); }
+                                keep(i) => { root.assistant-keep(i); }
+                                link(i, k) => { root.assistant-link(i, k); }
+                                clear => { root.assistant-clear(); }
+                                save => { root.assistant-save(); }
+                                open-settings => { root.open-ai-settings(); }
+                                transcript => { return root.assistant-transcript(); }
+                                copied => { root.assistant-copied(); }
+                            }
+                        }
+                    }
+                }
+                Rectangle { width: 1px; background: TimelineTheme.line; }
+
+                // ---- Right icon rail (V1 `_IconRail`).
+                Rectangle {
+                    width: 44px;
+                    background: TimelineTheme.panel;
+                    accessible-role: list;
+                    accessible-label: "Right panel navigation";
+                    VerticalLayout {
+                        padding-top: 4px;
+                        padding-bottom: 4px;
+                        RailBtn {
+                            icon: @image-url("icons/rail-stats.svg");
+                            tip: "Statistics";
+                            enabled: root.trace-name != "";
+                            checked: root.panel-open && root.dock-tab == 1;
+                            clicked => { root.toggle-panel(1); }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-marks.svg");
+                            tip: "Marks";
+                            enabled: root.trace-name != "";
+                            checked: root.panel-open && root.dock-tab == 3;
+                            clicked => { root.toggle-panel(3); }
+                        }
+                        RailBtn {
+                            icon: @image-url("icons/rail-find.svg");
+                            tip: "Find";
+                            enabled: root.trace-name != "";
+                            checked: root.panel-open && root.dock-tab == 4;
+                            clicked => {
+                                if (root.panel-open && root.dock-tab == 4) {
+                                    root.dock-toggled();
+                                } else {
+                                    root.focus-find();
+                                }
+                            }
+                        }
+                        if root.ai-enabled: RailBtn {
+                            icon: @image-url("icons/rail-ai.svg");
+                            tip: "AI";
+                            enabled: root.trace-name != "";
+                            checked: root.panel-open && root.dock-tab == 5;
+                            clicked => { root.toggle-panel(5); }
+                        }
+                        Rectangle { vertical-stretch: 1; }
+                        RailBtn {
+                            icon: @image-url("icons/rail-collapse.svg");
+                            tip: root.panel-open ? "Collapse panel" : "Expand panel";
+                            enabled: root.trace-name != "";
+                            clicked => {
+                                if (root.panel-open) {
+                                    root.dock-toggled();
+                                } else {
+                                    root.dock-tab-selected(root.last-panel-tab);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---- Status bar.
+            Rectangle { height: 1px; background: TimelineTheme.line; }
+            Rectangle {
+                height: 24px;
+                background: TimelineTheme.panel;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    spacing: 16px;
+                    Text {
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        text: root.error-text != "" ? "✖ " + root.error-text
+                            : root.hover-text != "" ? root.hover-text
+                            : "Left-click: cursor  |  Ctrl+Wheel: zoom  |  Scroll: pan";
+                        color: root.error-text != "" ? TimelineTheme.error : TimelineTheme.text;
+                        font-size: 12px * TimelineTheme.text-scale;
+                        overflow: elide;
+                    }
+                    if root.range-text != "": Text {
+                        vertical-alignment: center;
+                        text: root.range-text;
+                        color: TimelineTheme.accent;
+                        font-size: 11px * TimelineTheme.text-scale;
+                    }
+                    if root.trace-name != "": Text {
+                        vertical-alignment: center;
+                        text: root.analysis-context;
+                        color: TimelineTheme.muted;
+                        font-size: 11px * TimelineTheme.text-scale;
+                    }
+                    Text {
+                        vertical-alignment: center;
+                        text: root.status-text;
+                        color: TimelineTheme.muted;
+                        font-size: 11px * TimelineTheme.text-scale;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Dialogs: Analysis Findings / Investigation Notebook.
+    if root.dialog-open: Rectangle {
+        background: TimelineTheme.dark ? #00000066 : #00000033;
+        TouchArea { clicked => { root.dock-toggled(); keys.focus(); } }
+
+        if root.dock-tab == 0: DialogFrame {
+            title: "Analysis Findings";
+            width: min(960px, parent.width - 48px);
+            height: min(640px, parent.height - 64px);
+            close => { root.dock-toggled(); keys.focus(); }
+            HorizontalLayout {
+                height: 40px;
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                CheckBox {
+                    text: "Limit to C1–Cn";
+                    checked: root.scope-label != "";
+                    toggled => { root.analysis-scope(self.checked); }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    text: root.analysis-context-full + " · " + root.findings-status;
+                    color: TimelineTheme.muted;
+                    font-size: 12px * TimelineTheme.text-scale;
+                    overflow: elide;
+                }
+                Button {
+                    text: "Investigate all";
+                    clicked => { root.findings-investigate-all(); }
+                }
+            }
+            Text {
+                x: 12px;
+                height: 22px;
+                text: "Review findings, then start an investigation from the ones that matter.";
+                color: TimelineTheme.muted;
+                font-size: 12px * TimelineTheme.text-scale;
+                overflow: elide;
+            }
+            Flickable {
+                vertical-stretch: 1;
+                content-height: root.findings-rows.length * 56px;
+                for f[i] in root.findings-rows: Rectangle {
+                    y: i * 56px;
+                    height: 56px;
+                    background: i / 2 * 2 == i ? transparent : TimelineTheme.background;
+                    Rectangle {
+                        x: 8px;
+                        y: 8px;
+                        width: 4px;
+                        height: 40px;
+                        border-radius: 2px;
+                        background: f.severity == "error" ? TimelineTheme.error
+                            : f.severity == "warning" ? TimelineTheme.warning : TimelineTheme.accent;
+                    }
+                    Text {
+                        x: 22px;
+                        y: 6px;
+                        width: parent.width - (root.ai-enabled ? 320px : 240px);
+                        text: (f.severity == "error" ? "✖ " : f.severity == "warning" ? "⚠ " : "") + f.title;
+                        font-size: 13px * TimelineTheme.text-scale;
+                        font-weight: 600;
+                        overflow: elide;
+                        color: TimelineTheme.text;
+                    }
+                    Text {
+                        x: 22px;
+                        y: 24px;
+                        width: parent.width - (root.ai-enabled ? 320px : 240px);
+                        height: 30px;
+                        text: f.text;
+                        font-size: 11px * TimelineTheme.text-scale;
+                        wrap: word-wrap;
+                        overflow: elide;
+                        color: TimelineTheme.muted;
+                    }
+                    HorizontalLayout {
+                        x: parent.width - self.width - 10px;
+                        y: 14px;
+                        width: root.ai-enabled ? 290px : 200px;
+                        height: 28px;
+                        spacing: 6px;
+                        if root.ai-enabled: Button {
+                            text: "Ask AI";
+                            clicked => { root.finding-ask-ai(i); }
+                        }
+                        Button {
+                            text: "Inspect";
+                            clicked => { root.finding-inspect(i); }
+                        }
+                        Button {
+                            text: "Investigate";
+                            primary: true;
+                            clicked => { root.finding-investigate(i); }
+                        }
+                    }
+                }
+            }
+        }
+
+        if root.dock-tab == 2: DialogFrame {
+            title: "Investigation Notebook";
+            width: parent.width - 32px;
+            height: parent.height - 32px;
+            close => { root.dock-toggled(); keys.focus(); }
+            HorizontalLayout {
+                height: 40px;
+                padding: 6px;
+                spacing: 6px;
+                LineEdit {
+                    horizontal-stretch: 1;
+                    placeholder-text: "Question — what are you trying to explain?";
+                    text: root.inv-title;
+                    edited(t) => { root.inv-title-edited(t); }
+                }
+                Button { text: "New"; clicked => { root.inv-new(); } }
+                Button { text: "Open…"; clicked => { root.inv-open(); } }
+                Button { text: "Save…"; clicked => { root.inv-save(); } }
+                Button { text: "Add window"; clicked => { root.inv-add-window(); } }
+                if root.ai-enabled: Button { text: "Ask AI to review"; clicked => { root.inv-ask-ai(); } }
+            }
+            if root.inv-status != "": Text {
+                x: 12px;
+                height: 20px;
+                text: root.inv-status;
+                color: TimelineTheme.muted;
+                font-size: 11px * TimelineTheme.text-scale;
+                overflow: elide;
+            }
+            Flickable {
+                vertical-stretch: 1;
+                content-height: root.inv-rows.length * 26px;
+                for r[i] in root.inv-rows: Rectangle {
+                    y: i * 26px;
+                    height: 26px;
+                    background: r.header ? TimelineTheme.background : (row-touch.has-hover ? TimelineTheme.highlight : transparent);
+                    // Evidence is drawn strongest (solid bar, bold title) and
+                    // a kept AI answer weakest (dotted outline, muted italic).
+                    if r.evidence: Rectangle {
+                        x: 10px;
+                        y: 4px;
+                        width: 4px;
+                        height: parent.height - 8px;
+                        border-radius: 2px;
+                        background: r.badge == "Measured" ? #56d364 : TimelineTheme.accent;
+                    }
+                    if r.ai: Rectangle {
+                        x: 10px;
+                        y: 4px;
+                        width: 4px;
+                        height: parent.height - 8px;
+                        border-radius: 2px;
+                        border-width: 1px;
+                        border-color: TimelineTheme.muted;
+                    }
+                    Text {
+                        x: r.header ? 8px : 22px;
+                        width: parent.width - (r.header ? 16px : 240px);
+                        vertical-alignment: center;
+                        text: r.title + (r.note != "" && !r.header ? "  —  " + r.note : "");
+                        font-size: (r.header ? 11px : 12px) * TimelineTheme.text-scale;
+                        font-weight: r.header ? 700 : r.evidence ? 600 : 400;
+                        font-italic: r.ai;
+                        overflow: elide;
+                        color: r.header || r.ai ? TimelineTheme.muted : TimelineTheme.text;
+                    }
+                    if !r.header: HorizontalLayout {
+                        x: parent.width - 210px;
+                        width: 200px;
+                        spacing: 6px;
+                        alignment: end;
+                        if r.stale: Text {
+                            vertical-alignment: center;
+                            text: "⚠ stale";
+                            font-size: 11px * TimelineTheme.text-scale;
+                            color: TimelineTheme.warning;
+                        }
+                        Text {
+                            vertical-alignment: center;
+                            text: r.badge;
+                            font-size: 11px * TimelineTheme.text-scale;
+                            font-italic: r.ai;
+                            color: r.ai ? TimelineTheme.muted : r.badge == "Measured" ? #56d364 : TimelineTheme.accent;
+                        }
+                        if r.id != "": Rectangle {
+                            width: 18px;
+                            accessible-role: button;
+                            accessible-label: "Remove item";
+                            Text { text: "×"; font-size: 11px * TimelineTheme.text-scale; color: TimelineTheme.muted; horizontal-alignment: center; vertical-alignment: center; }
+                            TouchArea { clicked => { root.inv-item-removed(r.id); } }
+                        }
+                    }
+                    row-touch := TouchArea {
+                        enabled: !r.header && r.id != "";
+                        width: parent.width - 30px;
+                        clicked => { root.inv-item-clicked(r.id); }
+                    }
+                }
+            }
+            HorizontalLayout {
+                height: 40px;
+                padding: 6px;
+                spacing: 6px;
+                Text { vertical-alignment: center; text: "Conclusion"; font-size: 12px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                LineEdit {
+                    horizontal-stretch: 1;
+                    placeholder-text: "What explains it, and how do you know?";
+                    text: root.inv-conclusion;
+                    edited(t) => { root.inv-conclusion-edited(t); }
+                }
+            }
+        }
+    }
+
+    // Command palette overlay.
+    if root.palette-open: Rectangle {
+        background: TimelineTheme.dark ? #00000066 : #00000033;
+        TouchArea { clicked => { root.palette-open = false; keys.focus(); } }
+        Rectangle {
+            y: 70px;
+            width: min(560px, parent.width - 32px);
+            height: min(420px, parent.height - 100px);
+            x: (parent.width - self.width) / 2;
+            background: TimelineTheme.panel;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: TimelineTheme.line;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000080;
+            TouchArea { } // clicks inside don't dismiss
+            VerticalLayout {
+                padding: 8px;
+                spacing: 6px;
+                palette-scope := FocusScope {
+                    height: 34px;
+                    capture-key-pressed(event) => {
+                        if (event.text == Key.Escape) {
+                            root.palette-open = false;
+                            keys.focus();
+                            return accept;
+                        }
+                        if (event.text == Key.DownArrow) {
+                            root.palette-selected = min(root.palette-selected + 1, root.palette-items.length - 1);
+                            return accept;
+                        }
+                        if (event.text == Key.UpArrow) {
+                            root.palette-selected = max(root.palette-selected - 1, 0);
+                            return accept;
+                        }
+                        if (event.text == Key.Return) {
+                            root.palette-run(root.palette-selected);
+                            return accept;
+                        }
+                        reject
+                    }
+                    palette-input := LineEdit {
+                        width: parent.width;
+                        height: parent.height;
+                        placeholder-text: "Type a command…";
+                        init => { self.focus(); }
+                        edited(text) => {
+                            root.palette-selected = 0;
+                            root.palette-query(text);
+                        }
+                    }
+                }
+                Flickable {
+                    vertical-stretch: 1;
+                    content-height: root.palette-items.length * 30px;
+                    for item[i] in root.palette-items: Rectangle {
+                        y: i * 30px;
+                        height: 30px;
+                        background: i == root.palette-selected ? TimelineTheme.highlight : (palette-row-touch.has-hover ? TimelineTheme.background : transparent);
+                        Text {
+                            x: 10px;
+                            width: parent.width - 140px;
+                            vertical-alignment: center;
+                            text: item.title;
+                            font-size: 13px * TimelineTheme.text-scale;
+                            overflow: elide;
+                            color: TimelineTheme.text;
+                        }
+                        Text {
+                            x: parent.width - 120px;
+                            width: 110px;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                            text: item.shortcut;
+                            font-size: 11px * TimelineTheme.text-scale;
+                            color: TimelineTheme.muted;
+                        }
+                        palette-row-touch := TouchArea { clicked => { root.palette-run(i); } }
+                    }
+                }
+            }
+        }
+    }
+
+    // Loading overlay.
+    if root.loading: Rectangle {
+        background: TimelineTheme.dark ? #1e2127d0 : #fbfbfcd0;
+        TouchArea { } // swallow input while loading
+        VerticalLayout {
+            alignment: center;
+            spacing: 12px;
+            Text {
+                horizontal-alignment: center;
+                text: root.loading-text;
+                font-size: 16px * TimelineTheme.text-scale;
+                color: TimelineTheme.text;
+            }
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 320px;
+                    height: 6px;
+                    border-radius: 3px;
+                    background: TimelineTheme.line;
+                    Rectangle {
+                        x: 0;
+                        width: parent.width * clamp(root.loading-progress, 0, 1);
+                        border-radius: 3px;
+                        background: TimelineTheme.accent;
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: center;
+                Button {
+                    text: "Cancel";
+                    clicked => { root.cancel-load(); }
+                }
+            }
+        }
+    }
+
+    // Drag-and-drop target.
+    if root.drop-hover: Rectangle {
+        background: TimelineTheme.accent.with-alpha(0.12);
+        border-width: 2px;
+        border-color: TimelineTheme.accent;
+        border-radius: 8px;
+        Text {
+            text: "Drop a trace (.btf, .btf.gz, .btf.bz2, .zip) or workspace (.btfw) to open it";
+            font-size: 15px * TimelineTheme.text-scale;
+            color: TimelineTheme.text;
+        }
+    }
+
+    // Settings dialog.
+    if root.compare-open: Rectangle {
+        background: TimelineTheme.dark ? #00000066 : #00000033;
+        TouchArea { clicked => { root.compare-open = false; keys.focus(); } }
+        DialogFrame {
+            width: min(1080px, root.width - 48px);
+            height: min(700px, root.height - 48px);
+            title: "Trace Compare";
+            close => { root.compare-open = false; keys.focus(); }
+            VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: "Baseline A:";
+                        vertical-alignment: center;
+                        color: TimelineTheme.accent;
+                        font-size: 12px * TimelineTheme.text-scale;
+                    }
+                    ComboBox {
+                        horizontal-stretch: 1;
+                        model: root.compare-tabs;
+                        current-index <=> root.compare-a;
+                        selected => { root.compare-run(); }
+                    }
+                    Text {
+                        text: "Candidate B:";
+                        vertical-alignment: center;
+                        color: TimelineTheme.dark ? #e0a34e : #a15c07;
+                        font-size: 12px * TimelineTheme.text-scale;
+                    }
+                    ComboBox {
+                        horizontal-stretch: 1;
+                        model: root.compare-tabs;
+                        current-index <=> root.compare-b;
+                        selected => { root.compare-run(); }
+                    }
+                    Button {
+                        text: "Swap";
+                        clicked => {
+                            let a = root.compare-a;
+                            root.compare-a = root.compare-b;
+                            root.compare-b = a;
+                            root.compare-run();
+                        }
+                    }
+                }
+                Text {
+                    text: "Scope — A: " + root.compare-scope-a + "   ·   B: " + root.compare-scope-b
+                        + "   (each tab's Limit to C1–Cn)";
+                    color: TimelineTheme.muted;
+                    font-size: 11px * TimelineTheme.text-scale;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.compare-convention;
+                    color: TimelineTheme.muted;
+                    font-size: 11px * TimelineTheme.text-scale;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    height: 54px;
+                    border-radius: 6px;
+                    background: TimelineTheme.accent.with-alpha(0.10);
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 24px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            Text { text: "Verdict"; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+                            Text {
+                                text: root.compare-busy ? "Comparing…" : root.compare-verdict;
+                                color: TimelineTheme.text;
+                                font-size: 13px * TimelineTheme.text-scale;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: "Regressions"; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+                            Text { text: root.compare-regressions; color: CompareColors.of(1); font-size: 14px * TimelineTheme.text-scale; font-weight: 700; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: "Improvements"; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+                            Text { text: root.compare-improvements; color: CompareColors.of(2); font-size: 14px * TimelineTheme.text-scale; font-weight: 700; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: "Warnings"; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+                            Text { text: root.compare-warnings.length; color: TimelineTheme.warning; font-size: 14px * TimelineTheme.text-scale; font-weight: 700; }
+                        }
+                    }
+                }
+                for w in root.compare-warnings: Text {
+                    text: "⚠ " + w;
+                    color: TimelineTheme.warning;
+                    font-size: 11px * TimelineTheme.text-scale;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    vertical-stretch: 1;
+                    spacing: 8px;
+                    Rectangle {
+                        width: 180px;
+                        border-width: 1px;
+                        border-color: TimelineTheme.line;
+                        border-radius: 4px;
+                        VerticalLayout {
+                            padding: 4px;
+                            spacing: 1px;
+                            alignment: start;
+                            for p[i] in root.compare-pages: VerticalLayout {
+                                spacing: 1px;
+                                if p.first-in-group: Rectangle {
+                                    height: 20px;
+                                    background: TimelineTheme.line.with-alpha(0.5);
+                                    Text {
+                                        x: 8px;
+                                        text: p.group;
+                                        vertical-alignment: center;
+                                        font-size: 10px * TimelineTheme.text-scale;
+                                        font-weight: 700;
+                                        color: TimelineTheme.muted;
+                                    }
+                                }
+                                Rectangle {
+                                    height: 22px;
+                                    border-radius: 4px;
+                                    accessible-role: tab;
+                                    accessible-label: p.title;
+                                    background: page-touch.has-hover && i != root.compare-page ? TimelineTheme.highlight.with-alpha(0.45) : transparent;
+                                    Rectangle {
+                                        x: 0;
+                                        width: 2px;
+                                        background: i == root.compare-page ? TimelineTheme.accent : transparent;
+                                    }
+                                    Text {
+                                        x: 10px;
+                                        width: parent.width - 14px;
+                                        text: p.title + (p.count >= 0 ? " (" + p.count + ")" : "");
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                        font-size: 12px * TimelineTheme.text-scale;
+                                        color: i == root.compare-page ? TimelineTheme.accent : TimelineTheme.text;
+                                    }
+                                    page-touch := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.compare-page = i; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    CompareTableView {
+                        horizontal-stretch: 1;
+                        table: root.compare-page < root.compare-tables.length ? root.compare-tables[root.compare-page] : { };
+                        evidence: root.compare-page == 0;
+                        empty-text: root.compare-busy ? "" : root.compare-page == 0 ? "No significant changes." : "Nothing to compare on this page.";
+                        add-evidence(i) => { root.compare-add-evidence(i); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    if root.ai-enabled: Button {
+                        text: "Ask AI about this";
+                        enabled: root.compare-has-result && !root.compare-busy;
+                        clicked => { root.compare-ask-ai(root.compare-page); }
+                    }
+                    Button {
+                        text: "Export HTML…";
+                        enabled: root.compare-has-result && !root.compare-busy;
+                        clicked => { root.compare-export(); }
+                    }
+                    Button {
+                        text: "Close";
+                        clicked => { root.compare-open = false; keys.focus(); }
+                    }
+                }
+            }
+        }
+    }
+
+    // A floating panel, not a modal: the timeline stays usable while
+    // clicking through migrations.
+    if root.migrations-open: DialogFrame {
+        width: min(640px, root.width - 32px);
+        height: min(400px, root.height * 0.5);
+        x: root.width - self.width - 16px;
+        y: root.height - self.height - 40px;
+        title: root.migrations-title;
+        close => { root.migrations-open = false; keys.focus(); }
+        VerticalLayout {
+            padding: 12px;
+            spacing: 6px;
+            Text {
+                text: root.migrations-summary;
+                color: TimelineTheme.text;
+                font-size: 13px * TimelineTheme.text-scale;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.migrations-context + " · click a migration to show it on the timeline (this panel stays open)";
+                color: TimelineTheme.muted;
+                font-size: 11px * TimelineTheme.text-scale;
+                wrap: word-wrap;
+            }
+            CompareTableView {
+                vertical-stretch: 1;
+                table: root.migrations-table;
+                clickable: true;
+                empty-text: "No migrations.";
+                row-clicked(i) => { root.migration-go(i); }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                if root.ai-enabled: Button {
+                    text: "Ask AI";
+                    clicked => { root.migrations-ask-ai(); }
+                }
+                Button {
+                    text: "Add to Investigation";
+                    clicked => { root.migrations-add-evidence(); }
+                }
+                Button {
+                    text: "Close";
+                    clicked => { root.migrations-open = false; keys.focus(); }
+                }
+            }
+        }
+    }
+
+    // Heat levels 0–5 (V1 corridor heatmap palette).
+    pure function heat-color(level: int) -> color {
+        if (TimelineTheme.dark) {
+            return level <= 0 ? #1f2937 : level == 1 ? #0c4a6e : level == 2 ? #075985
+                : level == 3 ? #0369a1 : level == 4 ? #0284c7 : #38bdf8;
+        }
+        return level <= 0 ? #f8fafc : level == 1 ? #e0f2fe : level == 2 ? #bae6fd
+            : level == 3 ? #7dd3fc : level == 4 ? #38bdf8 : #0284c7;
+    }
+
+    // Floating, not modal: "Focus this window" drills into the timeline
+    // behind it.
+    if root.heatmap-open: DialogFrame {
+        width: min(920px, root.width - 32px);
+        height: min(600px, root.height - 80px);
+        x: (root.width - self.width) / 2;
+        y: 40px;
+        title: "Core Migration Heatmap";
+        close => { root.heatmap-open = false; keys.focus(); }
+        VerticalLayout {
+            padding: 12px;
+            spacing: 6px;
+            Text {
+                text: root.heatmap-summary;
+                color: TimelineTheme.text;
+                font-size: 13px * TimelineTheme.text-scale;
+                font-weight: 600;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.heatmap-context;
+                color: TimelineTheme.muted;
+                font-size: 11px * TimelineTheme.text-scale;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Text { text: "View:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                ComboBox {
+                    horizontal-stretch: 0;
+                    width: 200px;
+                    model: ["Core paths × time", "Source × destination"];
+                    current-index <=> root.heatmap-view-index;
+                    selected => { root.heatmap-option("view", self.current-index); }
+                }
+                if !root.heatmap-matrix: Text { text: "Show:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                if !root.heatmap-matrix: ComboBox {
+                    horizontal-stretch: 0;
+                    width: 130px;
+                    model: ["Top 5", "Top 10", "Top 25", "All paths"];
+                    current-index <=> root.heatmap-top-index;
+                    selected => { root.heatmap-option("top", self.current-index); }
+                }
+                if root.heatmap-has-bounces: CheckBox {
+                    text: "Lock bounces only";
+                    checked <=> root.heatmap-bounce;
+                    toggled => { root.heatmap-option("bounce", self.checked ? 1 : 0); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Text { text: "Fewer"; vertical-alignment: center; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+                for lv in [1, 2, 3, 4, 5]: Rectangle {
+                    width: 14px;
+                    height: 14px;
+                    y: (parent.height - self.height) / 2;
+                    background: root.heat-color(lv);
+                    border-width: 1px;
+                    border-color: TimelineTheme.line;
+                }
+                Text { text: "More"; vertical-alignment: center; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
+            }
+            if root.heatmap-matrix: HorizontalLayout {
+                height: 18px;
+                Text {
+                    width: 96px;
+                    text: "From ↓ / to →";
+                    vertical-alignment: center;
+                    color: TimelineTheme.muted;
+                    font-size: 10px * TimelineTheme.text-scale;
+                }
+                HorizontalLayout {
+                    spacing: 1px;
+                    for c in root.heatmap-columns: Text {
+                        horizontal-stretch: 1;
+                        text: c;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: TimelineTheme.muted;
+                        font-size: 10px * TimelineTheme.text-scale;
+                    }
+                }
+                Text {
+                    width: 56px;
+                    text: "Total";
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                    color: TimelineTheme.muted;
+                    font-size: 10px * TimelineTheme.text-scale;
+                }
+            }
+            if root.heatmap-rows.length == 0: Text {
+                vertical-stretch: 1;
+                text: "No core migrations to show.";
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                color: TimelineTheme.muted;
+                font-size: 12px * TimelineTheme.text-scale;
+            }
+            if root.heatmap-rows.length > 0: ListView {
+                vertical-stretch: 0;
+                preferred-height: root.heatmap-rows.length * (root.heatmap-matrix ? 20px : 22px) + 4px;
+                for row[i] in root.heatmap-rows: HorizontalLayout {
+                    height: root.heatmap-matrix ? 20px : 22px;
+                    padding-bottom: 1px;
+                    Text {
+                        width: 96px;
+                        text: row.label;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        color: i == root.heatmap-sel-row ? TimelineTheme.accent : TimelineTheme.text;
+                        font-size: 11px * TimelineTheme.text-scale;
+                    }
+                    HorizontalLayout {
+                        spacing: 1px;
+                        for lv[j] in row.levels: Rectangle {
+                            horizontal-stretch: 1;
+                            background: root.heat-color(lv);
+                            border-width: i == root.heatmap-sel-row && j == root.heatmap-sel-col ? 2px : 0px;
+                            border-color: TimelineTheme.accent;
+                            if root.heatmap-matrix && parent.width >= 22px && row.counts[j] > 0: Text {
+                                text: row.counts[j];
+                                color: lv >= 4 ? #ffffff : TimelineTheme.text;
+                                font-size: 10px * TimelineTheme.text-scale;
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.heatmap-cell(i, j, false); }
+                                double-clicked => { root.heatmap-cell(i, j, true); }
+                            }
+                        }
+                    }
+                    Text {
+                        width: 56px;
+                        text: row.total;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        color: TimelineTheme.text;
+                        font-size: 11px * TimelineTheme.text-scale;
+                    }
+                }
+            }
+            if !root.heatmap-matrix && root.heatmap-rows.length > 0: HorizontalLayout {
+                height: 16px;
+                Rectangle { width: 96px; }
+                for a[k] in root.heatmap-axis: Text {
+                    horizontal-stretch: 1;
+                    text: a;
+                    horizontal-alignment: k == 0 ? TextHorizontalAlignment.left
+                        : k == root.heatmap-axis.length - 1 ? TextHorizontalAlignment.right : TextHorizontalAlignment.center;
+                    color: TimelineTheme.muted;
+                    font-size: 10px * TimelineTheme.text-scale;
+                }
+                Rectangle { width: 56px; }
+            }
+            if root.heatmap-rows.length > 0: Rectangle { vertical-stretch: 1; }
+            Text {
+                text: root.heatmap-detail;
+                color: TimelineTheme.text;
+                font-size: 12px * TimelineTheme.text-scale;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                Button {
+                    text: "Focus this window";
+                    enabled: root.heatmap-can-focus;
+                    clicked => { root.heatmap-focus(); }
+                }
+                Button {
+                    text: root.heatmap-source != "" ? "Migrations of " + root.heatmap-source + "…" : "Migrations of core…";
+                    enabled: root.heatmap-source != "";
+                    clicked => { root.heatmap-source-migrations(); }
+                }
+                if root.ai-enabled: Button {
+                    text: "Ask AI";
+                    enabled: root.heatmap-rows.length > 0;
+                    clicked => { root.heatmap-ask-ai(); }
+                }
+                Button {
+                    text: "Close";
+                    clicked => { root.heatmap-open = false; keys.focus(); }
+                }
+            }
+        }
+    }
+
+    if root.settings-open: Rectangle {
+        background: TimelineTheme.dark ? #00000066 : #00000033;
+        TouchArea { clicked => { root.settings-open = false; keys.focus(); } }
+        DialogFrame {
+            width: min(560px, root.width - 40px);
+            height: min(440px, root.height - 40px);
+            title: "Settings";
+            close => { root.settings-open = false; keys.focus(); }
+            VerticalLayout {
+                padding: 12px;
+                spacing: 10px;
+                TabWidget {
+                    vertical-stretch: 1;
+                    current-index <=> root.settings-tab;
+                    Tab {
+                        title: "Appearance";
+                        GridLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            Row {
+                                Text { text: "Theme:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                ComboBox {
+                                    model: ["Dark", "Light"];
+                                    current-index <=> root.set-theme-index;
+                                    selected => { root.setting-changed("dark", self.current-index == 0 ? 1 : 0); }
+                                }
+                            }
+                            Row {
+                                Text { text: "UI text size (%):"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                SpinBox {
+                                    minimum: 80;
+                                    maximum: 130;
+                                    step-size: 10;
+                                    value <=> root.set-text-scale;
+                                    edited(v) => { root.setting-changed("text-scale", v); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Timeline labels (px):"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                SpinBox {
+                                    minimum: 6;
+                                    maximum: 24;
+                                    value <=> root.set-label-font;
+                                    edited(v) => { root.setting-changed("label-font", v); }
+                                }
+                            }
+                            Row { Rectangle { vertical-stretch: 1; } }
+                        }
+                    }
+                    Tab {
+                        title: "Display";
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            alignment: start;
+                            CheckBox {
+                                text: "Statistics panel";
+                                checked <=> root.set-stats;
+                                toggled => { root.setting-changed("stats", self.checked ? 1 : 0); }
+                            }
+                            CheckBox {
+                                text: "STI events";
+                                checked <=> root.set-sti;
+                                toggled => { root.setting-changed("sti", self.checked ? 1 : 0); }
+                            }
+                            CheckBox {
+                                text: "Incident markers";
+                                checked <=> root.set-incidents;
+                                toggled => { root.setting-changed("incidents", self.checked ? 1 : 0); }
+                            }
+                        }
+                    }
+                    Tab {
+                        title: "Layout";
+                        GridLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            Row {
+                                Text { text: "Orientation:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                ComboBox {
+                                    model: ["Horizontal (time left → right)", "Vertical (time top → bottom)"];
+                                    current-index <=> root.set-orientation-index;
+                                    selected => { root.setting-changed("vertical", self.current-index); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Row height (px):"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                SpinBox {
+                                    minimum: 12;
+                                    maximum: 60;
+                                    value <=> root.set-row-height;
+                                    edited(v) => { root.setting-changed("row-height", v); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Label column (px):"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                SpinBox {
+                                    minimum: 60;
+                                    maximum: 600;
+                                    step-size: 10;
+                                    value <=> root.set-label-width;
+                                    edited(v) => { root.setting-changed("label-width", v); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Tag waveform:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                ComboBox {
+                                    model: ["Step (hold value)", "Linear (point to point)"];
+                                    current-index <=> root.set-wave-style-index;
+                                    selected => { root.setting-changed("wave-style", self.current-index); }
+                                }
+                            }
+                            Row { Rectangle { vertical-stretch: 1; } }
+                        }
+                    }
+                    Tab {
+                        title: "AI";
+                        GridLayout {
+                            padding: 12px;
+                            spacing: 8px;
+                            Row {
+                                CheckBox {
+                                    colspan: 2;
+                                    text: "Enable AI assistant (optional)";
+                                    checked <=> root.set-ai-enabled;
+                                    toggled => { root.setting-changed("ai", self.checked ? 1 : 0); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Provider:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                ComboBox {
+                                    model: root.ai-presets;
+                                    current-index <=> root.set-ai-preset-index;
+                                    selected => { root.setting-changed("ai-preset", self.current-index); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Base URL:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                LineEdit {
+                                    text <=> root.set-ai-base-url;
+                                    placeholder-text: root.ai-base-url-hint;
+                                    edited(t) => { root.ai-setting-edited("base-url", t); }
+                                }
+                            }
+                            Row {
+                                Text { text: "Model:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                LineEdit {
+                                    text <=> root.set-ai-model;
+                                    placeholder-text: root.ai-model-hint;
+                                    edited(t) => { root.ai-setting-edited("model", t); }
+                                }
+                            }
+                            Row {
+                                Text { text: "API key variable:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                LineEdit {
+                                    text <=> root.set-ai-key-env;
+                                    placeholder-text: root.ai-key-env-hint;
+                                    edited(t) => { root.ai-setting-edited("key-env", t); }
+                                }
+                            }
+                            Row {
+                                Text {
+                                    colspan: 2;
+                                    text: root.ai-config-status + "\nKeys are read from the environment variable, never saved. Only analysis results (findings, Statistics rows, migrations, the notebook) are sent, never the trace.";
+                                    wrap: word-wrap;
+                                    color: TimelineTheme.muted;
+                                    font-size: 11px * TimelineTheme.text-scale;
+                                }
+                            }
+                            Row { Rectangle { vertical-stretch: 1; } }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Button {
+                        text: "Reset to Defaults";
+                        clicked => { root.settings-reset(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Button {
+                        text: "Close";
+                        primary: true;
+                        clicked => { root.settings-open = false; keys.focus(); }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.tag-open: Rectangle {
+        background: TimelineTheme.dark ? #00000066 : #00000033;
+        TouchArea { clicked => { root.tag-open = false; keys.focus(); } }
+        DialogFrame {
+            width: min(460px, root.width - 40px);
+            height: min(340px, root.height - 40px);
+            title: "Tag Settings — " + root.tag-channel;
+            close => { root.tag-open = false; keys.focus(); }
+            VerticalLayout {
+                padding: 12px;
+                spacing: 10px;
+                GridLayout {
+                    spacing: 8px;
+                    Row {
+                        Text { width: 96px; text: "Name:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                        LineEdit {
+                            text <=> root.tag-name;
+                            placeholder-text: root.tag-channel;
+                            edited(t) => { root.tag-command("rename", t); }
+                        }
+                    }
+                    Row {
+                        Text { width: 96px; text: "Data format:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                        ComboBox {
+                            model: ["UInt32", "Int32", "Float32"];
+                            current-index <=> root.tag-format-index;
+                            selected => { root.tag-command("format", self.current-index); }
+                        }
+                    }
+                    Row {
+                        Rectangle { width: 96px; }
+                        Text { text: root.tag-preview; color: TimelineTheme.muted; font-size: 11px * TimelineTheme.text-scale; overflow: elide; }
+                    }
+                    Row {
+                        Text { width: 96px; text: "Chart scale:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                        ComboBox {
+                            model: ["Linear", root.tag-log-label];
+                            current-index <=> root.tag-scale-index;
+                            selected => { root.tag-command("scale", self.current-index); }
+                        }
+                    }
+                    Row {
+                        Rectangle { width: 96px; }
+                        CheckBox {
+                            text: "Include zero";
+                            checked <=> root.tag-zero;
+                            toggled => { root.tag-command("zero", ""); }
+                        }
+                    }
+                }
+                Text { text: root.tag-status; color: TimelineTheme.muted; font-size: 11px * TimelineTheme.text-scale; }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Button { text: "Apply to All Tag Channels"; clicked => { root.tag-command("all", ""); } }
+                    Button { text: "Reset to Default"; clicked => { root.tag-command("reset", ""); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    Button {
+                        text: "Close";
+                        primary: true;
+                        clicked => { root.tag-open = false; keys.focus(); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Error dialog.
+    if root.error-dialog-text != "": Rectangle {
+        background: #00000066;
+        TouchArea { clicked => { root.error-dialog-text = ""; } }
+        DialogFrame {
+            width: min(480px, root.width - 40px);
+            height: 170px;
+            title: "Error";
+            close => { root.error-dialog-text = ""; keys.focus(); }
+            VerticalLayout {
+                padding: 14px;
+                spacing: 12px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    vertical-stretch: 1;
+                    Text { text: "✖"; font-size: 20px * TimelineTheme.text-scale; color: TimelineTheme.error; vertical-alignment: top; }
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.error-dialog-text;
+                        wrap: word-wrap;
+                        font-size: 13px * TimelineTheme.text-scale;
+                        color: TimelineTheme.text;
+                        vertical-alignment: top;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    Button {
+                        text: "OK";
+                        primary: true;
+                        clicked => { root.error-dialog-text = ""; keys.focus(); }
+                    }
+                }
+            }
+        }
+    }
+
+    if Tip.text != "": TipBubble { window-width: root.width; }
+}

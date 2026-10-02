@@ -1,0 +1,44 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 96% (\u03c3=5.8%, G=0.036) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: CS[13] (61.4%), CS[20] (55.8%), CS[17] (53.6%), CS[16] (51.0%), CS[18] (50.0%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: CS[28] (Max 2.390 ms), CS[18] (Max 2.218 ms), CS[13] (Max 1.933 ms), CS[16] (Max 1.863 ms), CS[12] (Max 1.847 ms). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "info",
+    "text": "Tasks with the most off-CPU gaps: CS[13] (n=19, Max 1.363 ms), CS[17] (n=15, Max 1.084 ms), CS[14] (n=14, Max 953.000 \u00b5s), CS[21] (n=14, Max 2.598 ms), CS[15] (n=13, Max 3.933 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: CS[20] (Migr=12, Rate=1474.02/s \u00b7 1.091/tick, Dwell=582 \u00b5s, Ping=0); CS[13] (Migr=11, Rate=1227.54/s \u00b7 1.000/tick, Dwell=448 \u00b5s, Ping=0); CS[14] (Migr=11, Rate=2059.54/s \u00b7 2.200/tick, Dwell=356 \u00b5s, Ping=1); CS[17] (Migr=10, Rate=1279.10/s \u00b7 1.250/tick, Dwell=489 \u00b5s, Ping=0); CS[21] (Migr=10, Rate=1437.40/s \u00b7 1.429/tick, Dwell=464 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  }
+]

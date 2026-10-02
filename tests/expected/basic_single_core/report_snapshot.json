@@ -1,0 +1,696 @@
+{
+  "blocking_max": [
+    {
+      "gaps": 69,
+      "max": "59.862 ms",
+      "task": "Runner[1]"
+    },
+    {
+      "gaps": 15,
+      "max": "19.984 ms",
+      "task": "TL[71]"
+    },
+    {
+      "gaps": 2,
+      "max": "13.394 ms",
+      "task": "PS[52]"
+    },
+    {
+      "gaps": 6,
+      "max": "11.151 ms",
+      "task": "High[65]"
+    },
+    {
+      "gaps": 117,
+      "max": "6.969 ms",
+      "task": "Low[63]"
+    },
+    {
+      "gaps": 228,
+      "max": "3.591 ms",
+      "task": "Med[64]"
+    },
+    {
+      "gaps": 13,
+      "max": "671.000 \u00b5s",
+      "task": "MX[11]"
+    },
+    {
+      "gaps": 12,
+      "max": "669.000 \u00b5s",
+      "task": "QP[46]"
+    },
+    {
+      "gaps": 12,
+      "max": "668.000 \u00b5s",
+      "task": "QC[48]"
+    },
+    {
+      "gaps": 13,
+      "max": "663.000 \u00b5s",
+      "task": "MX[14]"
+    }
+  ],
+  "core_utilisation": [
+    {
+      "core": "Core_0",
+      "pct": 46.17
+    }
+  ],
+  "exec_slice_max": [
+    {
+      "max": "839.000 \u00b5s",
+      "runs": 70,
+      "task": "Runner[1]"
+    },
+    {
+      "max": "128.000 \u00b5s",
+      "runs": 229,
+      "task": "Med[64]"
+    },
+    {
+      "max": "125.000 \u00b5s",
+      "runs": 118,
+      "task": "Low[63]"
+    },
+    {
+      "max": "69.000 \u00b5s",
+      "runs": 7,
+      "task": "QP[45]"
+    },
+    {
+      "max": "66.000 \u00b5s",
+      "runs": 13,
+      "task": "QP[46]"
+    },
+    {
+      "max": "48.000 \u00b5s",
+      "runs": 10,
+      "task": "SR0[68]"
+    },
+    {
+      "max": "44.000 \u00b5s",
+      "runs": 7,
+      "task": "QC[47]"
+    },
+    {
+      "max": "43.000 \u00b5s",
+      "runs": 7,
+      "task": "High[65]"
+    },
+    {
+      "max": "42.000 \u00b5s",
+      "runs": 19,
+      "task": "SM[18]"
+    },
+    {
+      "max": "42.000 \u00b5s",
+      "runs": 16,
+      "task": "SM[19]"
+    }
+  ],
+  "findings": [
+    {
+      "id": "top_cpu",
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "text": "Largest share of active CPU time: Med[64] (20.0%), Low[63] (10.2%), Runner[1] (5.7%), CS[5] (1.2%), CS[6] (1.0%). High CPU share is not the same as a long worst-case slice.",
+      "title": "Highest CPU consumers"
+    },
+    {
+      "id": "exec_max",
+      "rule_id": "exec_max",
+      "severity": "info",
+      "text": "Longest observed slices: Runner[1] (Max 839.000 \u00b5s), Med[64] (Max 128.000 \u00b5s), Low[63] (Max 125.000 \u00b5s), QP[45] (Max 69.000 \u00b5s), QP[46] (Max 66.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "title": "Largest execution-time maxima"
+    },
+    {
+      "id": "blocking",
+      "rule_id": "blocking",
+      "severity": "warning",
+      "text": "Tasks with the most off-CPU gaps: Med[64] (n=228, Max 3.591 ms), Low[63] (n=117, Max 6.969 ms), CS[5] (n=95, Max 618.000 \u00b5s), CS[6] (n=83, Max 399.000 \u00b5s), CS[7] (n=77, Max 390.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "title": "Off-CPU / scheduling-delay candidates"
+    },
+    {
+      "id": "priority_inversion",
+      "rule_id": "priority_inversion",
+      "severity": "warning",
+      "text": "Tasks with L/M/H pattern: Low[63], PS[52]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+      "title": "Priority inversion (L/M/H) suspected"
+    },
+    {
+      "id": "sync_issues",
+      "rule_id": "sync_issues",
+      "severity": "warning",
+      "text": "6 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+      "title": "Sync pairing issues"
+    },
+    {
+      "id": "wcet_anomaly",
+      "rule_id": "wcet_anomaly",
+      "severity": "warning",
+      "text": "Execution Max is much larger than Avg \u2014 multimodal or bursty slices: Runner[1] (Max/Avg=8.6\u00d7, n=70). Open Execution Time and jump to Max.",
+      "title": "Anomaly: WCET spike vs typical execution"
+    }
+  ],
+  "generated": "<normalized-for-golden-fixture>",
+  "generator": "BTFViewer 1.0.1",
+  "investigation_findings": [
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "off-CPU gap count and Max vs peers",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "blocking",
+      "limitations": [
+        "Confidence: Medium \u2014 measured gaps, mixed causes"
+      ],
+      "measured_values": [
+        {
+          "name": "n",
+          "unit": "",
+          "value": 228
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 3.591
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 117
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 6.969
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 95
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 618
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 83
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 399
+        }
+      ],
+      "observation": "Tasks with the most off-CPU gaps: Med[64] (n=228, Max 3.591 ms), Low[63] (n=117, Max 6.969 ms), CS[5] (n=95, Max 618.000 \u00b5s), CS[6] (n=83, Max 399.000 \u00b5s), CS[7] (n=77, Max 390.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "rank_score": 0.4975,
+      "rule_id": "blocking",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "L/M/H priority pattern around a held mutex",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "priority_inversion",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Tasks with L/M/H pattern: Low[63], PS[52]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+      "rank_score": 0.4975,
+      "rule_id": "priority_inversion",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "sync",
+      "comparison_basis": "unpaired take/give STI events vs zero",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "sync_issues",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "6 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+      "rank_score": 0.4975,
+      "rule_id": "sync_issues",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "slice Max vs the entity's own average",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "wcet_anomaly",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max/Avg",
+          "unit": "",
+          "value": 8.6
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 70
+        }
+      ],
+      "observation": "Execution Max is much larger than Avg \u2014 multimodal or bursty slices: Runner[1] (Max/Avg=8.6\u00d7, n=70). Open Execution Time and jump to Max.",
+      "rank_score": 0.4975,
+      "rule_id": "wcet_anomaly",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "observed slice maxima (not proven WCET)",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "exec_max",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 839
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 128
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 125
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 69
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 66
+        }
+      ],
+      "observation": "Longest observed slices: Runner[1] (Max 839.000 \u00b5s), Med[64] (Max 128.000 \u00b5s), Low[63] (Max 125.000 \u00b5s), QP[45] (Max 69.000 \u00b5s), QP[46] (Max 66.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "rank_score": 0.2575,
+      "rule_id": "exec_max",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "share of active CPU time in scope",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "top_cpu",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Largest share of active CPU time: Med[64] (20.0%), Low[63] (10.2%), Runner[1] (5.7%), CS[5] (1.2%), CS[6] (1.0%). High CPU share is not the same as a long worst-case slice.",
+      "rank_score": 0.2575,
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "status": "new"
+    }
+  ],
+  "migrations_top": [],
+  "schema": "btf-viewer-stats/2",
+  "scope": {
+    "hi": null,
+    "lo": null,
+    "type": "full"
+  },
+  "summary": {
+    "context_switches": 1113,
+    "gap_avg_ns": 4,
+    "gap_max_ns": 5,
+    "load_balance_score": null,
+    "load_balance_sigma": null,
+    "migrated_tasks": 0,
+    "migrations": 0,
+    "missed_ticks": 0,
+    "segments": 1114,
+    "span_ns": 119159,
+    "sti_events": 1215,
+    "tasks": 39,
+    "tick_count": 121,
+    "tick_health": "good",
+    "tick_mode": "TICK",
+    "time_scale": "us"
+  },
+  "sync_objects": [
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 25,
+      "issues": 1,
+      "kind": "mutex",
+      "max_nest": 24,
+      "object": "mutex 0x80016370",
+      "p95_hold": "7.000 \u00b5s",
+      "p99_hold": "7.000 \u00b5s",
+      "status": "warning",
+      "waiters": 4
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 18,
+      "issues": 1,
+      "kind": "mutex",
+      "max_nest": 7,
+      "object": "mutex 0x80016420",
+      "p95_hold": "7.000 \u00b5s",
+      "p99_hold": "7.000 \u00b5s",
+      "status": "warning",
+      "waiters": 3
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 1,
+      "object": "sem 0x80019ad0",
+      "p95_hold": "523.000 \u00b5s",
+      "p99_hold": "523.000 \u00b5s",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 2,
+      "object": "sem 0x8001f290",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 4,
+      "object": "sem 0x80023010",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 1,
+      "kind": "sem",
+      "max_nest": 3,
+      "object": "sem 0x800230c0",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "warning",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 6,
+      "issues": 0,
+      "kind": "mutex",
+      "max_nest": 1,
+      "object": "mutex 0x8001f1e0",
+      "p95_hold": "12.547 ms",
+      "p99_hold": "12.547 ms",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 6,
+      "issues": 0,
+      "kind": "mutex",
+      "max_nest": 1,
+      "object": "mutex 0x8001f290",
+      "p95_hold": "11.759 ms",
+      "p99_hold": "11.759 ms",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 0,
+      "issues": 0,
+      "kind": "queue",
+      "max_nest": 0,
+      "object": "queue 0x800148b0",
+      "p95_hold": "\u2014",
+      "p99_hold": "\u2014",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 24,
+      "issues": 0,
+      "kind": "queue",
+      "max_nest": 0,
+      "object": "queue 0x8001f1e0",
+      "p95_hold": "101.000 \u00b5s",
+      "p99_hold": "109.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 4,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80016370",
+      "p95_hold": "19.000 \u00b5s",
+      "p99_hold": "19.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 1,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80016420",
+      "p95_hold": "214.000 \u00b5s",
+      "p99_hold": "214.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 4,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x800164d0",
+      "p95_hold": "19.000 \u00b5s",
+      "p99_hold": "19.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 1,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x8001f1e0",
+      "p95_hold": "18.000 \u00b5s",
+      "p99_hold": "18.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 4,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x8001f2a0",
+      "p95_hold": "19.000 \u00b5s",
+      "p99_hold": "19.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80023170",
+      "p95_hold": "30.000 \u00b5s",
+      "p99_hold": "30.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80023220",
+      "p95_hold": "19.000 \u00b5s",
+      "p99_hold": "19.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x800232d0",
+      "p95_hold": "35.000 \u00b5s",
+      "p99_hold": "35.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80023380",
+      "p95_hold": "42.000 \u00b5s",
+      "p99_hold": "42.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 2,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80023430",
+      "p95_hold": "80.000 \u00b5s",
+      "p99_hold": "80.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x800234e0",
+      "p95_hold": "42.000 \u00b5s",
+      "p99_hold": "42.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 3,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 0,
+      "object": "sem 0x80023590",
+      "p95_hold": "4.232 ms",
+      "p99_hold": "4.232 ms",
+      "status": "ok",
+      "waiters": 0
+    }
+  ],
+  "tick_health": {
+    "avg_period_ns": 1000,
+    "cv": 0.004100222500429117,
+    "max_gap_ns": 1021,
+    "missed_estimate": 0,
+    "mode": "tick",
+    "status": "good",
+    "tick_count": 121
+  },
+  "time_scale": "us",
+  "top_tasks_cpu": [
+    {
+      "pct": 20.0,
+      "task": "Med[64]"
+    },
+    {
+      "pct": 10.22,
+      "task": "Low[63]"
+    },
+    {
+      "pct": 5.72,
+      "task": "Runner[1]"
+    },
+    {
+      "pct": 1.18,
+      "task": "CS[5]"
+    },
+    {
+      "pct": 0.98,
+      "task": "CS[6]"
+    },
+    {
+      "pct": 0.89,
+      "task": "CS[7]"
+    },
+    {
+      "pct": 0.82,
+      "task": "CS[4]"
+    },
+    {
+      "pct": 0.46,
+      "task": "SM[17]"
+    },
+    {
+      "pct": 0.4,
+      "task": "QP[46]"
+    },
+    {
+      "pct": 0.36,
+      "task": "SM[18]"
+    }
+  ],
+  "trace_file": "basic_single_core.btf"
+}

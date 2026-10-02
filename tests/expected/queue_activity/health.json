@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [
+        "unmatched_take @ 1143499"
+      ],
+      "id": "sync_pairing_issues",
+      "metric_limitations": [
+        "Mutex / Semaphore",
+        "Mutex Blocking",
+        "Waiter \u00d7 Owner",
+        "Priority Inheritance"
+      ],
+      "severity": "warning",
+      "summary": "1 mutex/semaphore pairing issue(s) (orphan give, unmatched take, or lock held across a migration)."
+    },
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [],
+      "id": "unmatched_intervals",
+      "metric_limitations": [
+        "Interval Analysis",
+        "Period / Jitter"
+      ],
+      "severity": "warning",
+      "summary": "2 interval_start event(s) never received a matching interval_stop. Those spans are dropped from interval statistics."
+    }
+  ],
+  "issue_count": 2,
+  "metric_limitations": [
+    "Mutex / Semaphore",
+    "Mutex Blocking",
+    "Waiter \u00d7 Owner",
+    "Priority Inheritance",
+    "Interval Analysis",
+    "Period / Jitter"
+  ],
+  "scoped": false,
+  "status": "caution"
+}

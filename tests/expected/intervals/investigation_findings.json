@@ -1,0 +1,205 @@
+[
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "off-CPU gap count and Max vs peers",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "blocking",
+    "limitations": [
+      "Confidence: Medium \u2014 measured gaps, mixed causes"
+    ],
+    "measured_values": [
+      {
+        "name": "n",
+        "unit": "",
+        "value": 27
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 1.157
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 26
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 999
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 807
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 25
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 781
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 762
+      }
+    ],
+    "observation": "Tasks with the most off-CPU gaps: NW[46] (n=27, Max 1.157 ms), NW[42] (n=26, Max 999.000 \u00b5s), NW[45] (n=26, Max 807.000 \u00b5s), NW[41] (n=25, Max 781.000 \u00b5s), NW[43] (n=25, Max 762.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "rank_score": 0.4975,
+    "rule_id": "blocking",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "sync",
+    "comparison_basis": "sync-object core bounces vs zero",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "sync_bounce",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "rank_score": 0.4975,
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "migration",
+    "comparison_basis": "migration rate / dwell / ping-pong vs heuristic thresholds",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "thrashing",
+    "limitations": [
+      "Confidence: Medium \u2014 heuristic threshold"
+    ],
+    "measured_values": [
+      {
+        "name": "Migr",
+        "unit": "",
+        "value": 23
+      },
+      {
+        "name": "Rate",
+        "unit": "",
+        "value": 4412.89
+      },
+      {
+        "name": "Dwell",
+        "unit": "\u00b5s",
+        "value": 208
+      },
+      {
+        "name": "Ping",
+        "unit": "",
+        "value": 0
+      },
+      {
+        "name": "Migr",
+        "unit": "",
+        "value": 10
+      },
+      {
+        "name": "Rate",
+        "unit": "",
+        "value": 3923.11
+      },
+      {
+        "name": "Dwell",
+        "unit": "\u00b5s",
+        "value": 91
+      }
+    ],
+    "observation": "High migration rate, short dwell, and/or ping-pong detected: NC[40] (Migr=23, Rate=4412.89/s \u00b7 3.286/tick, Dwell=208 \u00b5s, Ping=0); NW[46] (Migr=10, Rate=3923.11/s \u00b7 2.500/tick, Dwell=91 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "rank_score": 0.4975,
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "observed slice maxima (not proven WCET)",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "exec_max",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 828
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 272
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 119
+      }
+    ],
+    "observation": "Longest observed slices: Runner[1] (Max 828.000 \u00b5s), NC[40] (Max 272.000 \u00b5s), NW[46] (Max 119.000 \u00b5s), NW[42] (Max 119.000 \u00b5s), NW[44] (Max 119.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "rank_score": 0.2575,
+    "rule_id": "exec_max",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "load",
+    "comparison_basis": "Gini of per-core utilization vs even distribution",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "load_balance_ok",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Score",
+        "unit": "%",
+        "value": 98
+      },
+      {
+        "name": "\u03c3",
+        "unit": "%",
+        "value": 3.1
+      },
+      {
+        "name": "G",
+        "unit": "",
+        "value": 0.02
+      }
+    ],
+    "observation": "Load Balance Score 98% (\u03c3=3.1%, G=0.020) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "rank_score": 0.2575,
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "share of active CPU time in scope",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "top_cpu",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Largest share of active CPU time: NC[40] (37.0%), NW[46] (18.1%), NW[45] (17.6%), NW[42] (17.5%), NW[41] (17.1%). High CPU share is not the same as a long worst-case slice.",
+    "rank_score": 0.2575,
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "status": "new"
+  }
+]

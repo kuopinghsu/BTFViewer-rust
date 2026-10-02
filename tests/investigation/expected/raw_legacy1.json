@@ -1,0 +1,78 @@
+{
+  "analysis_range": null,
+  "bookmarks": [
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": null,
+        "source": "Analysis Findings",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "a",
+      "note": "",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "",
+          "rule_id": "x"
+        }
+      ],
+      "seq": 1,
+      "title": "A",
+      "type": "supporting"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "b",
+      "note": "n",
+      "refs": [],
+      "seq": 2,
+      "title": "B",
+      "type": "supporting"
+    },
+    {
+      "id": "c",
+      "note": "",
+      "refs": [],
+      "seq": 3,
+      "title": "H",
+      "type": "hypothesis"
+    }
+  ],
+  "conclusion": "done",
+  "links": [
+    {
+      "from": "a",
+      "relation": "supports",
+      "to": "c"
+    }
+  ],
+  "next_seq": 1,
+  "schema": "btf-viewer-investigation/2",
+  "status": "ready_to_conclude",
+  "title": "old",
+  "trace_identity": {},
+  "unresolved_questions": [],
+  "updated_at": ""
+}

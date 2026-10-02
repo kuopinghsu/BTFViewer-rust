@@ -1,0 +1,291 @@
+﻿Summary
+Metric,Value
+Trace file,large_lod.btf.gz
+Scope,Full Trace
+Filters,None
+Span,4.642 ms
+Tasks,4
+Segments,40000
+STI Events,0
+Context switches,39998
+Core gap avg,22 ns
+Core gap max,39 ns
+
+Analysis Findings
+#,Severity,Finding,Detail,Evidence
+1,INFO,Core Utilization balance,"Load Balance Score 100% (σ=0.2%, G=0.001) — cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+2,INFO,Highest CPU consumers,"Largest share of active CPU time: Dense1[2] (45.5%), Dense3[4] (45.3%), Dense0[1] (45.0%), Dense2[3] (44.8%). High CPU share is not the same as a long worst-case slice.",
+3,INFO,Largest execution-time maxima,"Longest observed slices: Dense1[2] (Max 399.000 ns), Dense3[4] (Max 399.000 ns), Dense0[1] (Max 399.000 ns), Dense2[3] (Max 399.000 ns). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+4,WARNING,Off-CPU / scheduling-delay candidates,"Tasks with the most off-CPU gaps: Dense0[1] (n=9999, Max 474.000 ns), Dense1[2] (n=9999, Max 470.000 ns), Dense2[3] (n=9999, Max 474.000 ns), Dense3[4] (n=9999, Max 473.000 ns). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+
+Core Utilization (excl. IDLE/TICK)
+Core,CPU %
+Core_0,90.5%
+Core_1,90.2%
+Load Balance Score,100%
+Core Utilization Std Dev (σ),0.2%
+Gini Coefficient (G),0.0009
+
+Trace Health (TICK)
+No STI TICK events,
+
+Core Time Breakdown
+Core,Active %,Idle %,Tick %,Gap %
+Core_0,90.5%,0.0%,0.0%,9.5%
+Core_1,90.2%,0.0%,0.0%,9.8%
+
+Concurrent Core Active Distribution
+Active Cores,Duration,% of Span
+0,43.458 us,0.9%
+1,810.949 us,17.5%
+2,3.788 ms,81.6%
+
+Kernel Switch Overhead
+Core,Switches,Min,Avg,Max,Total Overhead,% of Core
+Core_0,19999,5 ns,22 ns,39 ns,441.107 us,9.50%
+Core_1,19999,5 ns,22 ns,39 ns,439.873 us,9.48%
+All cores,39998,,,,880.98 us,9.49%
+
+Switch Reason Breakdown
+Task,Preempted,Blocked,Suspended,Period,Other,Total,Preempt/s
+Dense0[1],9999,0,0,0,0,9999,2153892.48/s
+Dense1[2],9999,0,0,0,0,9999,2153892.48/s
+Dense2[3],9999,0,0,0,0,9999,2153892.48/s
+Dense3[4],9999,0,0,0,0,9999,2153892.48/s
+
+Scheduling Load Over Time
+Time,Ctx sw,Ctx sw/s,Busiest core,Util sigma,LB score
+140 ns,2540,8754304,Core_1,0.1%,100
+290.283 us,2545,8771537,Core_0,0.2%,100
+580.426 us,2451,8447559,Core_0,0.1%,100
+870.569 us,2527,8709468,Core_0,0.0%,100
+1.161 ms,2499,8612994,Core_1,0.1%,100
+1.451 ms,2514,8664693,Core_1,0.0%,100
+1.741 ms,2505,8633644,Core_0,0.0%,100
+2.031 ms,2487,8571635,Core_0,0.1%,100
+2.321 ms,2509,8647460,Core_1,0.0%,100
+2.611 ms,2498,8609518,Core_1,0.1%,100
+2.902 ms,2498,8609548,Core_1,0.1%,100
+3.192 ms,2488,8575082,Core_1,0.1%,100
+3.482 ms,2549,8785293,Core_0,0.0%,100
+3.772 ms,2479,8544063,Core_0,0.0%,100
+4.062 ms,2500,8616441,Core_1,0.1%,100
+4.352 ms,2411,8309667,Core_0,2.9%,98
+
+Idle Analysis
+Core,Idle total,Longest,Frags,p95
+No data,,,,
+
+Top Tasks by CPU (excl. IDLE/TICK)
+Task,CPU %
+Dense1[2],45.5%
+Dense3[4],45.3%
+Dense0[1],45.0%
+Dense2[3],44.8%
+
+Core Migrations
+Task,Migrations,Migr rate,Avg dwell,Core count,Primary core,Primary %,Ping-pong,STI near,Avg gap after,Avg gap other
+No data,,,,,,,,,,
+
+Core-Pair Migration Summary
+From,To,Count,Bounces,Bounce %,Avg Gap
+No migrations in scope,,,,,
+
+Core Affinity
+Task,Mask,Observed Cores,Violations
+No affinity_set events,,,
+
+Task × Core
+Task,Core_0,Core_1
+Dense1[2],45.5%,
+Dense3[4],,45.3%
+Dense0[1],45.0%,
+Dense2[3],,44.8%
+
+Core Utilization Over Time
+Time,Core_0,Core_1
+140 ns,90.2%,90.4%
+290.283 us,90.4%,89.9%
+580.426 us,90.7%,90.6%
+870.569 us,90.4%,90.4%
+1.161 ms,90.3%,90.5%
+1.451 ms,90.4%,90.5%
+1.741 ms,90.4%,90.4%
+2.031 ms,90.7%,90.6%
+2.321 ms,90.5%,90.6%
+2.611 ms,90.4%,90.6%
+2.902 ms,90.5%,90.7%
+3.192 ms,90.4%,90.6%
+3.482 ms,90.5%,90.4%
+3.772 ms,90.8%,90.7%
+4.062 ms,90.4%,90.6%
+4.352 ms,90.9%,85.1%
+
+Task Lifecycle
+Task,Created,Deleted,Susp/Res,Alive span,Events,Runs
+Dense0[1],100 ns,,0/0,,1,10000
+Dense1[2],110 ns,,0/0,,1,10000
+Dense2[3],107 ns,,0/0,,1,10000
+Dense3[4],117 ns,,0/0,,1,10000
+
+Task Health
+Task,Score,Exec,Block,Period,Mig,Deadline,CPU
+Dense0[1],74,⚠,✓,❌,✓,✓,✓
+Dense1[2],74,⚠,✓,❌,✓,✓,✓
+Dense2[3],74,⚠,✓,❌,✓,✓,✓
+Dense3[4],74,⚠,✓,❌,✓,✓,✓
+
+Timeline Anomalies
+Time,Kind,Task,Duration,Why
+1 ms,inter-arrival,Dense3[4],1 ms,"8,642 wakeups within 1 ms"
+140 ns,inter-arrival,Dense0[1],1 ms,"8,658 wakeups within 1 ms"
+2 ms,inter-arrival,Dense2[3],1 ms,"8,627 wakeups within 1 ms"
+3.001 ms,inter-arrival,Dense3[4],1 ms,"8,630 wakeups within 1 ms"
+2 ms,blocking,Dense3[4],1 ms,"8,627 preemptions within 1 ms"
+1 ms,blocking,Dense2[3],1 ms,"8,641 preemptions within 1 ms"
+3.001 ms,blocking,Dense2[3],1 ms,"8,630 preemptions within 1 ms"
+249 ns,blocking,Dense2[3],1 ms,"8,657 preemptions within 1 ms"
+4.001 ms,blocking,Dense1[2],641.449 us,"5,441 preemptions within 1 ms"
+4.001 ms,inter-arrival,Dense1[2],641.419 us,"5,439 wakeups within 1 ms"
+870.569 us,CPU,Core_0,290.144 us,CPU Core_0 utilization spike 90.4%
+1.741 ms,CPU,Core_0,290.144 us,CPU Core_0 utilization spike 90.4%
+
+Worst Events
+Time,Kind,Task,Duration,Why
+1.431 ms,response,Dense1[2],864 ns,response
+2.037 ms,inter-arrival,Dense2[3],862 ns,inter-arrival
+691.73 us,inter-arrival,Dense1[2],861 ns,inter-arrival
+1.841 ms,inter-arrival,Dense2[3],861 ns,inter-arrival
+2.79 ms,response,Dense3[4],860 ns,response
+1.146 ms,inter-arrival,Dense2[3],859 ns,inter-arrival
+2.806 ms,response,Dense1[2],858 ns,response
+297.905 us,inter-arrival,Dense2[3],854 ns,inter-arrival
+1.146 ms,response,Dense3[4],853 ns,response
+1.715 ms,response,Dense1[2],852 ns,response
+1.841 ms,response,Dense3[4],852 ns,response
+2.85 ms,response,Dense3[4],852 ns,response
+
+Critical Path
+Note,"Preempt, Wait and Migration overlap (Wait includes preemption gaps); these columns do not sum to Duration."
+Task,Duration,Exec,Preempt,Wait,Mig,Other
+Dense1[2],864 ns,395 ns,399 ns,469 ns,0 ns,0 ns
+Dense3[4],860 ns,392 ns,393 ns,468 ns,0 ns,0 ns
+Dense1[2],858 ns,392 ns,392 ns,466 ns,0 ns,0 ns
+Dense3[4],853 ns,398 ns,391 ns,455 ns,0 ns,0 ns
+Dense3[4],852 ns,394 ns,391 ns,458 ns,0 ns,0 ns
+Dense3[4],852 ns,399 ns,399 ns,453 ns,0 ns,0 ns
+Dense1[2],852 ns,385 ns,397 ns,467 ns,0 ns,0 ns
+Dense2[3],851 ns,383 ns,398 ns,468 ns,0 ns,0 ns
+
+Recurring Patterns
+Task,Kind,Count,Worst,Why
+Dense2[3],blocking,3,1 ms,3× blocking for Dense2[3]
+Dense3[4],inter-arrival,2,1 ms,2× inter-arrival for Dense3[4]
+Core_0,CPU,2,290.144 us,2× CPU for Core_0
+
+Execution Time Per Slice
+Task,Runs,CPU%,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+Dense1[2],10000,45.5%,20 ns,211 ns,211 ns,399 ns,379 ns,110 ns,211 ns,381 ns
+Dense3[4],10000,45.3%,20 ns,210 ns,210 ns,399 ns,379 ns,109 ns,211 ns,380 ns
+Dense0[1],10000,45.0%,20 ns,209 ns,209 ns,399 ns,379 ns,110 ns,208 ns,380 ns
+Dense2[3],10000,44.8%,20 ns,208 ns,208 ns,399 ns,379 ns,109 ns,207 ns,380 ns
+
+Blocking Time (off-CPU gap)
+Task,Gaps,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+Dense0[1],9999,30 ns,255 ns,255 ns,474 ns,444 ns,110 ns,255 ns,426 ns
+Dense1[2],9999,38 ns,253 ns,253 ns,470 ns,432 ns,110 ns,252 ns,425 ns
+Dense2[3],9999,36 ns,254 ns,255 ns,474 ns,438 ns,110 ns,255 ns,424 ns
+Dense3[4],9999,36 ns,252 ns,252 ns,473 ns,437 ns,110 ns,251 ns,424 ns
+
+Dispatch / Scheduling Latency
+Task,Activations,Min,Avg,Max,Jitter,StdDev (population),p50,p95,p99
+Dense0[1],1,40 ns,40 ns,40 ns,0 ns,0 ns,40 ns,40 ns,40 ns
+Dense1[2],1,242 ns,242 ns,242 ns,0 ns,0 ns,242 ns,242 ns,242 ns
+Dense2[3],1,54 ns,54 ns,54 ns,0 ns,0 ns,54 ns,54 ns,54 ns
+Dense3[4],1,140 ns,140 ns,140 ns,0 ns,0 ns,140 ns,140 ns,140 ns
+
+Inter-Arrival Time
+Task,Runs,Min,Avg,TrimMean(5%),Max,Jitter,StdDev (population),p50,p95
+Dense0[1],10000,76 ns,464 ns,464 ns,851 ns,775 ns,156 ns,466 ns,722 ns
+Dense1[2],10000,76 ns,464 ns,464 ns,861 ns,785 ns,155 ns,464 ns,724 ns
+Dense2[3],10000,75 ns,463 ns,463 ns,862 ns,787 ns,156 ns,461 ns,724 ns
+Dense3[4],10000,72 ns,463 ns,463 ns,847 ns,775 ns,155 ns,462 ns,720 ns
+
+Activation Latency
+Task,Activations,Min,Avg,Max,Jitter,StdDev (population),p50,p95,p99
+Dense0[1],9999,0 ns,116 ns,233 ns,233 ns,67 ns,116 ns,221 ns,231 ns
+Dense1[2],9999,0 ns,116 ns,232 ns,232 ns,67 ns,116 ns,220 ns,230 ns
+Dense3[4],9999,0 ns,116 ns,231 ns,231 ns,67 ns,117 ns,219 ns,229 ns
+Dense2[3],9999,0 ns,116 ns,230 ns,230 ns,67 ns,117 ns,219 ns,228 ns
+
+Ready-Gap (Starvation)
+Task,Gaps,Longest,Total,Avg,p95,% preempt
+Dense0[1],9999,474 ns,2.553 ms,255 ns,426 ns,100%
+Dense2[3],9999,474 ns,2.543 ms,254 ns,424 ns,100%
+Dense3[4],9999,473 ns,2.522 ms,252 ns,424 ns,100%
+Dense1[2],9999,470 ns,2.53 ms,253 ns,425 ns,100%
+
+Period / Jitter
+Task,N,Expected,Min,Avg,Max,p95,p99,RMS,CV,Missed,Extra,Burst,Spark
+Dense2[3],9999,461 ns,75 ns,463 ns,862 ns,724 ns,792 ns,156 ns,33.7%,818,720,41,▃▂▆▂▆▄▄▄▄█▅▆▁▅▆▄
+Dense3[4],9999,462 ns,72 ns,463 ns,847 ns,720 ns,792 ns,155 ns,33.6%,741,747,36,▃▃▆▃▆▅▄▄▅█▆▆▁▅▇▄
+Dense1[2],9999,464 ns,76 ns,464 ns,861 ns,724 ns,788 ns,155 ns,33.4%,739,739,42,▂▃▇▂▃▂▅▅▃▂▂▃▄▆▁█
+Dense0[1],9999,466 ns,76 ns,464 ns,851 ns,722 ns,797 ns,156 ns,33.5%,708,766,38,▁▃▇▂▃▃▅▅▃▂▂▃▄▆▁█
+
+Response Time
+Task,N,Min,Avg,Max,p50,p90,p95,p99,p99.9,Jitter,CV
+Dense1[2],10000,83 ns,464 ns,864 ns,465 ns,674 ns,724 ns,797 ns,837 ns,781 ns,33.5%
+Dense3[4],10000,55 ns,463 ns,860 ns,461 ns,676 ns,723 ns,793 ns,840 ns,805 ns,33.7%
+Dense2[3],10000,73 ns,463 ns,851 ns,463 ns,673 ns,718 ns,791 ns,829 ns,778 ns,33.6%
+Dense0[1],10000,68 ns,464 ns,844 ns,464 ns,672 ns,724 ns,789 ns,832 ns,776 ns,33.3%
+
+Unified Jitter
+Task,Exec,Exec CV,Block,Block CV,Inter,Inter CV,Response,Resp CV,Dispatch,Disp CV,Wake,Wake CV
+Dense3[4],379 ns,52.0%,437 ns,43.6%,775 ns,33.6%,805 ns,33.7%,0 ns,0.0%,437 ns,43.6%
+Dense1[2],379 ns,51.9%,432 ns,43.6%,785 ns,33.4%,781 ns,33.5%,0 ns,0.0%,432 ns,43.6%
+Dense2[3],379 ns,52.4%,438 ns,43.3%,787 ns,33.7%,778 ns,33.6%,0 ns,0.0%,438 ns,43.3%
+Dense0[1],379 ns,52.5%,444 ns,43.3%,775 ns,33.5%,776 ns,33.3%,0 ns,0.0%,444 ns,43.3%
+
+Preemption Chain Analysis
+Victim,Preemptor,Count,Total,Avg,Max
+Dense0[1],Dense1[2],9999,2.112 ms,211 ns,399 ns
+Dense2[3],Dense3[4],9999,2.104 ms,210 ns,399 ns
+Dense1[2],Dense0[1],9999,2.089 ms,209 ns,399 ns
+Dense3[4],Dense2[3],9999,2.082 ms,208 ns,399 ns
+
+Preemption Matrix
+Victim,Count,Total,Max,Top preemptors
+Dense0[1],9999,2.112 ms,399 ns,Dense1[2] (9999)
+Dense2[3],9999,2.104 ms,399 ns,Dense3[4] (9999)
+Dense1[2],9999,2.089 ms,399 ns,Dense0[1] (9999)
+Dense3[4],9999,2.082 ms,399 ns,Dense2[3] (9999)
+
+Priority Inheritance
+Task,Base,Peak,Boosts,Boosted,Invert (worst),Invert (total),Pattern
+
+Mutex / Semaphore
+Object,Kind,Holds,Issues,Bounces,Bounce %,Avg hold,p95 hold,p99 hold,Waiters,MaxNest,Status
+
+Waiter × Owner
+Waiter \ Owner
+No mutex handoffs in this scope
+
+Mutex Blocking
+Task,Object,Owner,Count,Total,Max
+No mutex waits in this scope,,,,,
+
+Queue
+Object,Kind,Holds,Issues,Bounces,Bounce %,Avg hold,p95 hold,p99 hold,Waiters,MaxNest,Status
+No queue activity in scope,,,,,,,,,,,
+
+Queue Backlog / Semaphore Level
+Object,Kind,Peak,Time at peak,End level,Starved
+No data,,,,,
+
+Interval Analysis
+ID,Label,Count,Min,Avg,Max,Jitter,Std Dev,p50,p95,p99
+No interval data,,,,,,,,,,
+
+Tag Analysis
+Channel,Label,Count,Min,Avg,Max,Jitter,Std Dev,p50,p95,p99
+No tag data,,,,,,,,,,

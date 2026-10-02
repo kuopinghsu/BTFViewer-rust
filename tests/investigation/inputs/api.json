@@ -1,0 +1,233 @@
+{
+  "analysis_range": {
+    "end": 1150000,
+    "start": 1100000
+  },
+  "bookmarks": [
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": null,
+        "source": "Analysis Findings",
+        "task": "",
+        "trace_id": "2c524c853def6d72",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "observation-med-blocked-9-ms",
+      "note": "see gap",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "Blocking",
+          "rule_id": "blocking"
+        },
+        {
+          "entity": "Med[93]",
+          "kind": "entity",
+          "label": "Med[93]"
+        },
+        {
+          "kind": "range",
+          "label": "gap",
+          "range": {
+            "end": 1120000,
+            "start": 1100000
+          },
+          "time": 1110000
+        },
+        {
+          "kind": "metric",
+          "label": "Blocking Time",
+          "metric": "Blocking Time"
+        }
+      ],
+      "seq": 1,
+      "title": "Med blocked 9 ms",
+      "type": "observation"
+    },
+    {
+      "id": "hypothesis-priority-inversion",
+      "note": "Low holds the mutex",
+      "refs": [],
+      "seq": 2,
+      "title": "Priority inversion",
+      "type": "hypothesis"
+    },
+    {
+      "evidence": {
+        "author": "btfviewer",
+        "core": "Core_1",
+        "created_at": "2026-01-01T00:00:00Z",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": {
+          "end": 1120000,
+          "start": 1100000
+        },
+        "source": "Statistics",
+        "task": "Low[92]",
+        "trace_id": "2c524c853def6d72",
+        "unit": "ms",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "value": 8.13
+      },
+      "id": "supporting-low-held-mutex-8-ms",
+      "note": "hold",
+      "refs": [
+        {
+          "kind": "metric",
+          "label": "h",
+          "metric": "Mutex Hold"
+        }
+      ],
+      "seq": 3,
+      "title": "Low held mutex 8 ms",
+      "type": "supporting"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "derived",
+        "scope": null,
+        "source": "Timeline",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": 5
+      },
+      "id": "supporting-int-value",
+      "note": "",
+      "refs": [
+        {
+          "kind": "range",
+          "label": "",
+          "range": {
+            "end": 2,
+            "start": 1
+          }
+        }
+      ],
+      "seq": 4,
+      "title": "int value",
+      "type": "supporting"
+    },
+    {
+      "evidence": {
+        "author": "ai",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "",
+        "scope": null,
+        "source": "AI suggestion",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "contradicting-ai-claims-measured",
+      "note": "",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "",
+          "rule_id": "blocking"
+        }
+      ],
+      "seq": 5,
+      "title": "AI claims measured",
+      "type": "contradicting"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "derived",
+        "scope": null,
+        "source": "User note",
+        "task": "",
+        "trace_id": "",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "supporting-no-refs-measured",
+      "note": "",
+      "refs": [],
+      "seq": 6,
+      "title": "no refs measured",
+      "type": "supporting"
+    },
+    {
+      "id": "verification-check-mutex-owner",
+      "note": "",
+      "refs": [],
+      "seq": 7,
+      "title": "Check mutex owner",
+      "type": "verification"
+    },
+    {
+      "id": "conclusion-boost-low",
+      "note": "",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "",
+          "rule_id": "blocking"
+        }
+      ],
+      "seq": 8,
+      "title": "Boost Low",
+      "type": "conclusion"
+    }
+  ],
+  "conclusion": "Boost priority of Low",
+  "links": [
+    {
+      "from": "observation-med-blocked-9-ms",
+      "relation": "supports",
+      "to": "hypothesis-priority-inversion"
+    },
+    {
+      "from": "supporting-low-held-mutex-8-ms",
+      "relation": "verifies",
+      "to": "hypothesis-priority-inversion"
+    },
+    {
+      "from": "supporting-int-value",
+      "relation": "contradicts",
+      "to": "hypothesis-priority-inversion"
+    }
+  ],
+  "next_seq": 9,
+  "schema": "btf-viewer-investigation/2",
+  "status": "ready_to_conclude",
+  "title": "Why is Med[93] late?",
+  "trace_identity": {
+    "event_count": 6330,
+    "file": "smp_basic.btf",
+    "hash": "2c524c853def6d72",
+    "span": {
+      "end": 1310636,
+      "start": 1013290
+    },
+    "time_scale": "us"
+  },
+  "unresolved_questions": [
+    "Does it repeat?"
+  ],
+  "updated_at": "2026-01-02T00:00:00Z"
+}

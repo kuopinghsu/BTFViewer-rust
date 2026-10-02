@@ -1,0 +1,126 @@
+{
+  "analysis_range": null,
+  "bookmarks": [
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": null,
+        "source": "Analysis Findings",
+        "task": "",
+        "trace_id": "2c524c853def6d72",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "observation-migrations",
+      "note": "many",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "Migrations",
+          "rule_id": "migration"
+        },
+        {
+          "kind": "range",
+          "label": "evidence window",
+          "range": {
+            "end": 9,
+            "start": 5
+          }
+        }
+      ],
+      "seq": 1,
+      "title": "Migrations",
+      "type": "observation"
+    },
+    {
+      "evidence": {
+        "author": "user",
+        "core": "",
+        "created_at": "",
+        "hypothesis_id": "",
+        "kind": "measured",
+        "scope": null,
+        "source": "Analysis Findings",
+        "task": "",
+        "trace_id": "2c524c853def6d72",
+        "unit": "",
+        "updated_at": "",
+        "value": null
+      },
+      "id": "observation-off-cpu-gaps",
+      "note": "long gaps",
+      "refs": [
+        {
+          "kind": "finding",
+          "label": "Off-CPU gaps",
+          "rule_id": "blocking"
+        },
+        {
+          "entity": "Med[93]",
+          "kind": "entity",
+          "label": "Med[93]"
+        },
+        {
+          "entity": "Low[92]",
+          "kind": "entity",
+          "label": "Low[92]"
+        },
+        {
+          "kind": "range",
+          "label": "evidence window",
+          "range": {
+            "end": 20,
+            "start": 10
+          }
+        },
+        {
+          "kind": "metric",
+          "label": "Blocking Time",
+          "metric": "Blocking Time"
+        }
+      ],
+      "seq": 2,
+      "title": "Off-CPU gaps",
+      "type": "observation"
+    },
+    {
+      "id": "hypothesis-likely-cause-edit-this",
+      "note": "What single explanation best fits the observations above? Link the observations that support it.",
+      "refs": [],
+      "seq": 3,
+      "title": "Likely cause \u2014 edit this",
+      "type": "hypothesis"
+    },
+    {
+      "id": "verification-how-to-confirm-edit-this",
+      "note": "Which measurement, cursor window, or experiment would confirm or rule out the hypothesis?",
+      "refs": [],
+      "seq": 4,
+      "title": "How to confirm \u2014 edit this",
+      "type": "verification"
+    }
+  ],
+  "conclusion": "",
+  "links": [],
+  "next_seq": 5,
+  "schema": "btf-viewer-investigation/2",
+  "status": "open",
+  "title": "S",
+  "trace_identity": {
+    "event_count": 6330,
+    "file": "smp_basic.btf",
+    "hash": "2c524c853def6d72",
+    "span": {
+      "end": 1310636,
+      "start": 1013290
+    },
+    "time_scale": "us"
+  },
+  "unresolved_questions": [],
+  "updated_at": ""
+}

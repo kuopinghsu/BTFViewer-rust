@@ -1,0 +1,8 @@
+Task,Migrations,Migr rate,Avg dwell,Core count,Primary core,Primary %,Ping-pong,STI near,Avg gap after,Avg gap other
+PF[79],3,6160.16/s,37 µs,2,Core_1,56.9,0,3,133 µs,120 µs
+PF[82],2,4056.80/s,38 µs,2,Core_1,56.6,0,2,132 µs,120 µs
+PF[80],1,1879.70/s · 1.000/tick,41 µs,2,Core_0,67.1,0,1,132 µs,119 µs
+PF[81],1,2066.12/s · 1.000/tick,37 µs,2,Core_1,63.0,0,1,132 µs,117 µs
+PF[83],1,1872.66/s · 1.000/tick,41 µs,2,Core_0,81.3,0,1,133 µs,121 µs
+PF[84],1,2070.39/s · 1.000/tick,37 µs,2,Core_1,79.3,0,1,132 µs,121 µs
+PS[78],1,2544.53/s · 1.000/tick,131 µs,2,Core_1,61.8,0,1,2.106 ms,2.026 ms

@@ -1,0 +1,220 @@
+[
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "off-CPU gap count and Max vs peers",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "blocking",
+    "limitations": [
+      "Confidence: Medium \u2014 measured gaps, mixed causes"
+    ],
+    "measured_values": [
+      {
+        "name": "n",
+        "unit": "",
+        "value": 53
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 2.882
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 51
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 2.182
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 48
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 2.351
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 47
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 2.561
+      }
+    ],
+    "observation": "Tasks with the most off-CPU gaps: CS[10] (n=53, Max 2.882 ms), CS[7] (n=51, Max 2.182 ms), CS[13] (n=48, Max 2.351 ms), CS[8] (n=47, Max 2.182 ms), CS[9] (n=47, Max 2.561 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "rank_score": 0.4975,
+    "rule_id": "blocking",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "sync",
+    "comparison_basis": "sync-object core bounces vs zero",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "sync_bounce",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "rank_score": 0.4975,
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "migration",
+    "comparison_basis": "migration rate / dwell / ping-pong vs heuristic thresholds",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "thrashing",
+    "limitations": [
+      "Confidence: Medium \u2014 heuristic threshold"
+    ],
+    "measured_values": [
+      {
+        "name": "Migr",
+        "unit": "",
+        "value": 38
+      },
+      {
+        "name": "Rate",
+        "unit": "",
+        "value": 3217.88
+      },
+      {
+        "name": "Dwell",
+        "unit": "\u00b5s",
+        "value": 219
+      },
+      {
+        "name": "Ping",
+        "unit": "",
+        "value": 13
+      },
+      {
+        "name": "Migr",
+        "unit": "",
+        "value": 33
+      },
+      {
+        "name": "Rate",
+        "unit": "",
+        "value": 3384.96
+      },
+      {
+        "name": "Dwell",
+        "unit": "\u00b5s",
+        "value": 199
+      },
+      {
+        "name": "Ping",
+        "unit": "",
+        "value": 3
+      }
+    ],
+    "observation": "High migration rate, short dwell, and/or ping-pong detected: CS[10] (Migr=38, Rate=3217.88/s \u00b7 2.533/tick, Dwell=219 \u00b5s, Ping=13); CS[13] (Migr=33, Rate=3384.96/s \u00b7 2.750/tick, Dwell=199 \u00b5s, Ping=3); CS[7] (Migr=30, Rate=2657.22/s \u00b7 2.143/tick, Dwell=217 \u00b5s, Ping=6); CS[12] (Migr=28, Rate=3253.17/s \u00b7 2.800/tick, Dwell=196 \u00b5s, Ping=1); CS[9] (Migr=28, Rate=2880.36/s \u00b7 2.545/tick, Dwell=203 \u00b5s, Ping=3). See Core Migrations and Core-Pair Migration Summary.",
+    "rank_score": 0.4975,
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "observed slice maxima (not proven WCET)",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "exec_max",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 961
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 955
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 867
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 860
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 834
+      }
+    ],
+    "observation": "Longest observed slices: CS[10] (Max 961.000 \u00b5s), CS[14] (Max 955.000 \u00b5s), CS[15] (Max 867.000 \u00b5s), CS[8] (Max 860.000 \u00b5s), CS[11] (Max 834.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "rank_score": 0.2575,
+    "rule_id": "exec_max",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "load",
+    "comparison_basis": "Gini of per-core utilization vs even distribution",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "load_balance_ok",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Score",
+        "unit": "%",
+        "value": 100
+      },
+      {
+        "name": "\u03c3",
+        "unit": "%",
+        "value": 0.4
+      },
+      {
+        "name": "G",
+        "unit": "",
+        "value": 0.002
+      }
+    ],
+    "observation": "Load Balance Score 100% (\u03c3=0.4%, G=0.002) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "rank_score": 0.2575,
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "share of active CPU time in scope",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "top_cpu",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Largest share of active CPU time: CS[10] (46.7%), CS[7] (44.6%), CS[8] (40.0%), CS[15] (38.5%), CS[13] (38.5%). High CPU share is not the same as a long worst-case slice.",
+    "rank_score": 0.2575,
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "status": "new"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 100% (\u03c3=0.2%, G=0.001) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Dense1[2] (45.5%), Dense3[4] (45.3%), Dense0[1] (45.0%), Dense2[3] (44.8%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Dense1[2] (Max 399.000 ns), Dense3[4] (Max 399.000 ns), Dense0[1] (Max 399.000 ns), Dense2[3] (Max 399.000 ns). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: Dense0[1] (n=9999, Max 474.000 ns), Dense1[2] (n=9999, Max 470.000 ns), Dense2[3] (n=9999, Max 474.000 ns), Dense3[4] (n=9999, Max 473.000 ns). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  }
+]

@@ -1,0 +1,64 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1"
+  ],
+  "file": "tests/traces/mutex_contention.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": false,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:13:44Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1066807-1083263",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "15.910 ms",
+  "span_ns": 15910,
+  "summary": {
+    "context_switches": 175,
+    "core_gap_avg": "15.000 \u00b5s",
+    "core_gap_max": "16.000 \u00b5s",
+    "migrated_tasks": 5,
+    "migrations": 8,
+    "segments": 177,
+    "sti_events": 604,
+    "tasks": 11
+  },
+  "tick_health": {
+    "avg_period": 999,
+    "health": "good",
+    "is_tickless": false,
+    "large_gaps": [],
+    "max_gap": 1026,
+    "missed_estimate": 0,
+    "tick_count": 17,
+    "tick_cv": 0.015164104859101154,
+    "tick_deltas": [
+      1006,
+      986,
+      1005,
+      986,
+      1003,
+      1002,
+      1008,
+      1009,
+      981,
+      1009,
+      1005,
+      987,
+      1005,
+      1026,
+      961
+    ]
+  },
+  "time_max": 1083263,
+  "time_min": 1067353,
+  "time_scale": "us"
+}

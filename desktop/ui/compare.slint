@@ -1,0 +1,180 @@
+// Trace Compare dialog tables (TODO §17). Presentation only: rows come
+// from desktop/src/view_models/compare.rs.
+
+import { ListView } from "std-widgets.slint";
+import { TimelineTheme } from "timeline.slint";
+import { Tip } from "chrome.slint";
+
+export struct CompareRow {
+    cells: [string],
+    status: int, // 0 unchanged · 1 regressed · 2 improved · 3 changed
+    bar-a: float, // 0…1 of the table's largest value
+    bar-b: float,
+}
+
+export struct CompareTable {
+    headers: [string],
+    numeric: [bool],
+    status-col: int, // -1: none
+    rows: [CompareRow],
+    bars: bool, // draw Baseline A / Candidate B bars after the first column
+}
+
+// One entry of the Trace Compare rail.
+export struct ComparePage {
+    group: string,
+    title: string,
+    count: int,
+    first-in-group: bool,
+}
+
+export global CompareSides {
+    out property <color> baseline: TimelineTheme.dark ? #60a5fa : #2563eb;
+    out property <color> candidate: TimelineTheme.dark ? #fbbf24 : #b45309;
+}
+
+export global CompareColors {
+    // The HTML report's palette (Changed: the theme accent).
+    pure public function of(status: int) -> color {
+        return status == 1 ? (TimelineTheme.dark ? #ef6b5f : #c2362b)
+            : status == 2 ? (TimelineTheme.dark ? #56d364 : #1a7f37)
+            : status == 3 ? TimelineTheme.accent
+            : TimelineTheme.text;
+    }
+}
+
+export component CompareTableView inherits Rectangle {
+    in property <CompareTable> table;
+    in property <string> empty-text;
+    // Rows offer "Add as evidence".
+    in property <bool> evidence;
+    callback add-evidence(int);
+    // Rows react to clicks.
+    in property <bool> clickable;
+    callback row-clicked(int);
+    property <length> row-h: 24px;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 2px;
+        if root.table.rows.length == 0: Text {
+            text: root.empty-text;
+            color: TimelineTheme.muted;
+            font-size: 12px * TimelineTheme.text-scale;
+        }
+        if root.table.rows.length > 0: HorizontalLayout {
+            height: 22px;
+            spacing: 8px;
+            for h[j] in root.table.headers: HorizontalLayout {
+                horizontal-stretch: j == 0 ? (root.table.bars ? 5 : 3) : 2;
+                min-width: 0;
+                preferred-width: 0;
+                spacing: 8px;
+                Text {
+                    horizontal-stretch: 3;
+                    min-width: 0;
+                    preferred-width: 0;
+                    vertical-alignment: center;
+                    horizontal-alignment: root.table.numeric[j] ? right : left;
+                    text: h;
+                    font-size: 11px * TimelineTheme.text-scale;
+                    font-weight: 600;
+                    color: TimelineTheme.muted;
+                    overflow: elide;
+                }
+                if j == 0 && root.table.bars: HorizontalLayout {
+                    horizontal-stretch: 2;
+                    min-width: 0;
+                    preferred-width: 0;
+                    spacing: 4px;
+                    Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 2px; background: CompareSides.baseline; }
+                    Text { text: "A"; vertical-alignment: center; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                    Rectangle { width: 8px; height: 8px; y: (parent.height - 8px) / 2; border-radius: 2px; background: CompareSides.candidate; }
+                    Text { text: "B"; vertical-alignment: center; font-size: 10px * TimelineTheme.text-scale; color: TimelineTheme.muted; }
+                }
+            }
+            if root.evidence: Rectangle { width: 24px; }
+        }
+        if root.table.rows.length > 0: Rectangle { height: 1px; background: TimelineTheme.line; }
+        if root.table.rows.length > 0: ListView {
+            vertical-stretch: 1;
+            for r[i] in root.table.rows: Rectangle {
+                height: root.row-h;
+                background: row-touch.has-hover || plus-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.45) : transparent;
+                row-touch := TouchArea {
+                    enabled: root.clickable;
+                    mouse-cursor: root.clickable ? pointer : default;
+                    clicked => { root.row-clicked(i); }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    for t[j] in r.cells: HorizontalLayout {
+                        horizontal-stretch: j == 0 ? (root.table.bars ? 5 : 3) : 2;
+                        min-width: 0;
+                        preferred-width: 0;
+                        spacing: 8px;
+                        Text {
+                            horizontal-stretch: 3;
+                            min-width: 0;
+                            preferred-width: 0;
+                            vertical-alignment: center;
+                            horizontal-alignment: root.table.numeric[j] ? right : left;
+                            text: t;
+                            font-size: 11px * TimelineTheme.text-scale;
+                            font-weight: j == root.table.status-col ? 600 : 400;
+                            color: j == 0 || j == root.table.status-col ? CompareColors.of(r.status) : TimelineTheme.text;
+                            overflow: elide;
+                        }
+                        if j == 0 && root.table.bars: Rectangle {
+                            horizontal-stretch: 2;
+                            min-width: 0;
+                            preferred-width: 0;
+                            Rectangle {
+                                x: 0;
+                                y: parent.height / 2 - 6px;
+                                height: 5px;
+                                width: max(2px, parent.width * clamp(r.bar-a, 0, 1));
+                                border-radius: 2px;
+                                background: CompareSides.baseline;
+                            }
+                            Rectangle {
+                                x: 0;
+                                y: parent.height / 2 + 1px;
+                                height: 5px;
+                                width: max(2px, parent.width * clamp(r.bar-b, 0, 1));
+                                border-radius: 2px;
+                                background: CompareSides.candidate;
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: root.evidence ? 24px : 0px;
+                        visible: root.evidence;
+                        accessible-role: button;
+                        accessible-label: "Add as evidence";
+                        Text {
+                            text: "+";
+                            font-size: 14px * TimelineTheme.text-scale;
+                            color: plus-touch.has-hover ? TimelineTheme.accent : TimelineTheme.muted;
+                            visible: row-touch.has-hover || plus-touch.has-hover;
+                        }
+                        plus-touch := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.add-evidence(i); }
+                            changed has-hover => {
+                                if (self.has-hover) {
+                                    Tip.text = "Add as evidence";
+                                    Tip.x = self.absolute-position.x + self.width;
+                                    Tip.y = self.absolute-position.y + self.height + 2px;
+                                    Tip.left-of-anchor = true;
+                                } else if (Tip.text == "Add as evidence") {
+                                    Tip.text = "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

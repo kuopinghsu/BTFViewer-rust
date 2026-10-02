@@ -1,0 +1,773 @@
+#sliced 1105220-1119439
+#version 2.2.0
+#creator FreeRTOS trace logger
+#creationDate 2026-09-13T06:13:44Z
+#timeScale us
+1013196,Core_0,0,C,Core_0,0,set_frequency,20000000
+1013196,Core_1,0,C,Core_1,0,set_frequency,20000000
+1105220,Core_0,0,T,NC[40],0,preempt,create pri:3
+1105311,Core_0,0,T,NW[41],0,preempt,create pri:3
+1105358,Core_0,0,STI,TICK,0,trigger,91
+1105363,Core_0,0,STI,tag0_event,0,trigger,27856
+1105381,Core_0,0,STI,TICK,0,trigger,91
+1105432,Core_0,0,T,NW[42],0,preempt,create pri:3
+1105524,Core_0,0,T,NW[43],0,preempt,create pri:3
+1105615,Core_0,0,T,NW[44],0,preempt,create pri:3
+1105707,Core_0,0,T,NW[45],0,preempt,create pri:3
+1105799,Core_0,0,T,NW[46],0,preempt,create pri:3
+1105897,Core_0,0,T,Runner[1],0,preempt,
+1105911,Core_0,0,T,SM[31],0,resume,
+1105921,Core_1,0,T,IDLE1[3],0,preempt,
+1105936,Core_1,0,T,NC[40],0,resume,
+1105950,Core_0,0,STI,task,0,trigger,delete SM[31]
+1105990,Core_0,0,T,SM[31],0,preempt,
+1106001,Core_0,0,T,NW[41],0,resume,
+1106011,Core_1,0,T,NC[40],0,preempt,
+1106023,Core_1,0,T,NW[42],0,resume,
+1106034,Core_0,0,STI,interval_start,0,trigger,4 tid:41
+1106044,Core_1,0,STI,interval_start,0,trigger,4 tid:42
+1106076,Core_0,0,T,NW[41],0,preempt,
+1106091,Core_0,0,T,NW[43],0,resume,
+1106101,Core_1,0,T,NW[42],0,preempt,
+1106116,Core_1,0,T,NW[44],0,resume,
+1106127,Core_0,0,STI,interval_start,0,trigger,4 tid:43
+1106137,Core_1,0,STI,interval_start,0,trigger,4 tid:44
+1106163,Core_0,0,T,NW[43],0,preempt,
+1106177,Core_0,0,T,NW[45],0,resume,
+1106188,Core_1,0,T,NW[44],0,preempt,
+1106203,Core_1,0,T,NW[46],0,resume,
+1106214,Core_0,0,STI,interval_start,0,trigger,4 tid:45
+1106224,Core_1,0,STI,interval_start,0,trigger,4 tid:46
+1106249,Core_0,0,T,NW[45],0,preempt,
+1106264,Core_0,0,T,NC[40],0,resume,
+1106274,Core_1,0,T,NW[46],0,preempt,
+1106289,Core_1,0,T,NW[41],0,resume,
+1106308,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1106327,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1106360,Core_1,0,T,NW[41],0,preempt,
+1106375,Core_1,0,T,NW[42],0,resume,
+1106386,Core_0,0,STI,TICK,0,trigger,92
+1106392,Core_0,0,STI,tag0_event,0,trigger,35104
+1106403,Core_1,0,STI,interval_stop,0,trigger,4 tid:42
+1106421,Core_1,0,STI,interval_start,0,trigger,4 tid:42
+1106455,Core_1,0,T,NW[42],0,preempt,
+1106470,Core_1,0,T,NW[43],0,resume,
+1106489,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1106526,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1106536,Core_0,0,T,NC[40],0,preempt,
+1106547,Core_0,0,T,NW[44],0,resume,
+1106573,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1106582,Core_1,0,T,NW[43],0,preempt,
+1106597,Core_1,0,T,NW[45],0,resume,
+1106608,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1106619,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1106637,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1106646,Core_0,0,T,NW[44],0,preempt,
+1106661,Core_0,0,T,NW[46],0,resume,
+1106680,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1106690,Core_1,0,T,NW[45],0,preempt,
+1106705,Core_1,0,T,NW[41],0,resume,
+1106716,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1106726,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1106744,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1106754,Core_0,0,T,NW[46],0,preempt,
+1106768,Core_0,0,T,NW[42],0,resume,
+1106788,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1106797,Core_1,0,T,NW[41],0,preempt,
+1106812,Core_1,0,T,NC[40],0,resume,
+1106823,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1106857,Core_0,0,T,NW[42],0,preempt,
+1106871,Core_0,0,T,NW[43],0,resume,
+1106891,Core_0,0,STI,interval_stop,0,trigger,4 tid:43
+1106909,Core_0,0,STI,interval_start,0,trigger,4 tid:43
+1106942,Core_0,0,T,NW[43],0,preempt,
+1106957,Core_0,0,T,NW[44],0,resume,
+1106976,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1107014,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1107023,Core_1,0,T,NC[40],0,preempt,
+1107035,Core_1,0,T,NW[45],0,resume,
+1107061,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1107070,Core_0,0,T,NW[44],0,preempt,
+1107085,Core_0,0,T,NW[46],0,resume,
+1107096,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1107106,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1107124,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1107134,Core_1,0,T,NW[45],0,preempt,
+1107149,Core_1,0,T,NW[41],0,resume,
+1107168,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1107177,Core_0,0,T,NW[46],0,preempt,
+1107192,Core_0,0,T,NW[42],0,resume,
+1107203,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1107214,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1107232,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1107241,Core_1,0,T,NW[41],0,preempt,
+1107256,Core_1,0,T,NW[43],0,resume,
+1107275,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1107285,Core_0,0,T,NW[42],0,preempt,
+1107299,Core_0,0,T,NC[40],0,resume,
+1107311,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1107344,Core_1,0,T,NW[43],0,preempt,
+1107359,Core_1,0,T,NW[44],0,resume,
+1107378,Core_1,0,STI,interval_stop,0,trigger,4 tid:44
+1107388,Core_0,0,STI,TICK,0,trigger,93
+1107394,Core_0,0,STI,tag0_event,0,trigger,35104
+1107405,Core_1,0,STI,interval_start,0,trigger,4 tid:44
+1107438,Core_1,0,T,NW[44],0,preempt,
+1107453,Core_1,0,T,NW[45],0,resume,
+1107473,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1107491,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1107542,Core_0,0,T,NC[40],0,preempt,
+1107557,Core_0,0,T,NW[46],0,resume,
+1107567,Core_1,0,T,NW[45],0,preempt,
+1107582,Core_1,0,T,NW[41],0,resume,
+1107594,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1107604,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1107614,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1107624,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1107650,Core_0,0,T,NW[46],0,preempt,
+1107664,Core_0,0,T,NW[42],0,resume,
+1107675,Core_1,0,T,NW[41],0,preempt,
+1107690,Core_1,0,T,NW[43],0,resume,
+1107701,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1107711,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1107722,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1107732,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1107757,Core_0,0,T,NW[42],0,preempt,
+1107772,Core_0,0,T,NW[44],0,resume,
+1107782,Core_1,0,T,NW[43],0,preempt,
+1107797,Core_1,0,T,NC[40],0,resume,
+1107808,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1107827,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1107860,Core_0,0,T,NW[44],0,preempt,
+1107875,Core_0,0,T,NW[45],0,resume,
+1107894,Core_0,0,STI,interval_stop,0,trigger,4 tid:45
+1107913,Core_0,0,STI,interval_start,0,trigger,4 tid:45
+1107959,Core_0,0,T,NW[45],0,preempt,
+1107974,Core_0,0,T,NW[46],0,resume,
+1107993,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1108031,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1108040,Core_1,0,T,NC[40],0,preempt,
+1108052,Core_1,0,T,NW[41],0,resume,
+1108077,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1108087,Core_0,0,T,NW[46],0,preempt,
+1108102,Core_0,0,T,NW[42],0,resume,
+1108113,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1108123,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1108141,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1108151,Core_1,0,T,NW[41],0,preempt,
+1108165,Core_1,0,T,NW[43],0,resume,
+1108185,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1108194,Core_0,0,T,NW[42],0,preempt,
+1108209,Core_0,0,T,NW[44],0,resume,
+1108220,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1108230,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1108249,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1108258,Core_1,0,T,NW[43],0,preempt,
+1108273,Core_1,0,T,NW[45],0,resume,
+1108292,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1108302,Core_0,0,T,NW[44],0,preempt,
+1108316,Core_0,0,T,NC[40],0,resume,
+1108327,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1108361,Core_1,0,T,NW[45],0,preempt,
+1108376,Core_1,0,T,NW[46],0,resume,
+1108387,Core_0,0,STI,TICK,0,trigger,94
+1108393,Core_0,0,STI,tag0_event,0,trigger,35104
+1108404,Core_1,0,STI,interval_stop,0,trigger,4 tid:46
+1108422,Core_1,0,STI,interval_start,0,trigger,4 tid:46
+1108455,Core_1,0,T,NW[46],0,preempt,
+1108470,Core_1,0,T,NW[41],0,resume,
+1108490,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1108508,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1108559,Core_0,0,T,NC[40],0,preempt,
+1108574,Core_0,0,T,NW[42],0,resume,
+1108584,Core_1,0,T,NW[41],0,preempt,
+1108599,Core_1,0,T,NW[43],0,resume,
+1108610,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1108621,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1108631,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1108641,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1108667,Core_0,0,T,NW[42],0,preempt,
+1108681,Core_0,0,T,NW[44],0,resume,
+1108692,Core_1,0,T,NW[43],0,preempt,
+1108707,Core_1,0,T,NW[45],0,resume,
+1108718,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1108728,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1108738,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1108749,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1108774,Core_0,0,T,NW[44],0,preempt,
+1108789,Core_0,0,T,NW[46],0,resume,
+1108799,Core_1,0,T,NW[45],0,preempt,
+1108814,Core_1,0,T,NC[40],0,resume,
+1108825,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1108844,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1108877,Core_0,0,T,NW[46],0,preempt,
+1108892,Core_0,0,T,NW[41],0,resume,
+1108911,Core_0,0,STI,interval_stop,0,trigger,4 tid:41
+1108930,Core_0,0,STI,interval_start,0,trigger,4 tid:41
+1108976,Core_0,0,T,NW[41],0,preempt,
+1108991,Core_0,0,T,NW[42],0,resume,
+1109010,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1109048,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1109057,Core_1,0,T,NC[40],0,preempt,
+1109069,Core_1,0,T,NW[43],0,resume,
+1109094,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1109104,Core_0,0,T,NW[42],0,preempt,
+1109119,Core_0,0,T,NW[44],0,resume,
+1109130,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1109140,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1109158,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1109168,Core_1,0,T,NW[43],0,preempt,
+1109182,Core_1,0,T,NW[45],0,resume,
+1109202,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1109211,Core_0,0,T,NW[44],0,preempt,
+1109226,Core_0,0,T,NW[46],0,resume,
+1109237,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1109247,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1109265,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1109275,Core_1,0,T,NW[45],0,preempt,
+1109290,Core_1,0,T,NW[41],0,resume,
+1109309,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1109318,Core_0,0,T,NW[46],0,preempt,
+1109333,Core_0,0,T,NC[40],0,resume,
+1109344,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1109370,Core_0,0,STI,TICK,0,trigger,95
+1109376,Core_0,0,STI,tag0_event,0,trigger,35104
+1109386,Core_1,0,T,NW[41],0,preempt,
+1109401,Core_1,0,T,NW[42],0,resume,
+1109420,Core_1,0,STI,interval_stop,0,trigger,4 tid:42
+1109439,Core_1,0,STI,interval_start,0,trigger,4 tid:42
+1109472,Core_1,0,T,NW[42],0,preempt,
+1109487,Core_1,0,T,NW[43],0,resume,
+1109506,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1109525,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1109576,Core_0,0,T,NC[40],0,preempt,
+1109591,Core_0,0,T,NW[44],0,resume,
+1109601,Core_1,0,T,NW[43],0,preempt,
+1109616,Core_1,0,T,NW[45],0,resume,
+1109627,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1109638,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1109648,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1109658,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1109683,Core_0,0,T,NW[44],0,preempt,
+1109698,Core_0,0,T,NW[46],0,resume,
+1109709,Core_1,0,T,NW[45],0,preempt,
+1109723,Core_1,0,T,NW[41],0,resume,
+1109735,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1109745,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1109755,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1109766,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1109791,Core_0,0,T,NW[46],0,preempt,
+1109806,Core_0,0,T,NW[42],0,resume,
+1109816,Core_1,0,T,NW[41],0,preempt,
+1109831,Core_1,0,T,NC[40],0,resume,
+1109842,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1109861,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1109894,Core_0,0,T,NW[42],0,preempt,
+1109909,Core_0,0,T,NW[43],0,resume,
+1109928,Core_0,0,STI,interval_stop,0,trigger,4 tid:43
+1109947,Core_0,0,STI,interval_start,0,trigger,4 tid:43
+1109993,Core_0,0,T,NW[43],0,preempt,
+1110008,Core_0,0,T,NW[44],0,resume,
+1110027,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1110065,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1110074,Core_1,0,T,NC[40],0,preempt,
+1110086,Core_1,0,T,NW[45],0,resume,
+1110111,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1110121,Core_0,0,T,NW[44],0,preempt,
+1110136,Core_0,0,T,NW[46],0,resume,
+1110147,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1110157,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1110175,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1110185,Core_1,0,T,NW[45],0,preempt,
+1110199,Core_1,0,T,NW[41],0,resume,
+1110219,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1110228,Core_0,0,T,NW[46],0,preempt,
+1110243,Core_0,0,T,NW[42],0,resume,
+1110254,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1110264,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1110282,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1110292,Core_1,0,T,NW[41],0,preempt,
+1110307,Core_1,0,T,NW[43],0,resume,
+1110326,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1110335,Core_0,0,T,NW[42],0,preempt,
+1110350,Core_0,0,T,NC[40],0,resume,
+1110361,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1110371,Core_0,0,STI,TICK,0,trigger,96
+1110377,Core_0,0,STI,tag0_event,0,trigger,35104
+1110403,Core_1,0,T,NW[43],0,preempt,
+1110418,Core_1,0,T,NW[44],0,resume,
+1110438,Core_1,0,STI,interval_stop,0,trigger,4 tid:44
+1110456,Core_1,0,STI,interval_start,0,trigger,4 tid:44
+1110489,Core_1,0,T,NW[44],0,preempt,
+1110504,Core_1,0,T,NW[45],0,resume,
+1110524,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1110542,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1110593,Core_0,0,T,NC[40],0,preempt,
+1110608,Core_0,0,T,NW[46],0,resume,
+1110618,Core_1,0,T,NW[45],0,preempt,
+1110633,Core_1,0,T,NW[41],0,resume,
+1110644,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1110655,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1110665,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1110675,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1110701,Core_0,0,T,NW[46],0,preempt,
+1110715,Core_0,0,T,NW[42],0,resume,
+1110726,Core_1,0,T,NW[41],0,preempt,
+1110741,Core_1,0,T,NW[43],0,resume,
+1110752,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1110762,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1110772,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1110783,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1110808,Core_0,0,T,NW[42],0,preempt,
+1110823,Core_0,0,T,NW[44],0,resume,
+1110833,Core_1,0,T,NW[43],0,preempt,
+1110848,Core_1,0,T,NC[40],0,resume,
+1110859,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1110878,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1110911,Core_0,0,T,NW[44],0,preempt,
+1110926,Core_0,0,T,NW[45],0,resume,
+1110945,Core_0,0,STI,interval_stop,0,trigger,4 tid:45
+1110964,Core_0,0,STI,interval_start,0,trigger,4 tid:45
+1111010,Core_0,0,T,NW[45],0,preempt,
+1111025,Core_0,0,T,NW[46],0,resume,
+1111044,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1111082,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1111091,Core_1,0,T,NC[40],0,preempt,
+1111103,Core_1,0,T,NW[41],0,resume,
+1111128,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1111138,Core_0,0,T,NW[46],0,preempt,
+1111153,Core_0,0,T,NW[42],0,resume,
+1111164,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1111174,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1111192,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1111202,Core_1,0,T,NW[41],0,preempt,
+1111216,Core_1,0,T,NW[43],0,resume,
+1111236,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1111245,Core_0,0,T,NW[42],0,preempt,
+1111260,Core_0,0,T,NW[44],0,resume,
+1111271,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1111281,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1111299,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1111309,Core_1,0,T,NW[43],0,preempt,
+1111324,Core_1,0,T,NW[45],0,resume,
+1111343,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1111352,Core_0,0,T,NW[44],0,preempt,
+1111367,Core_0,0,T,NC[40],0,resume,
+1111378,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1111388,Core_0,0,STI,TICK,0,trigger,97
+1111394,Core_0,0,STI,tag0_event,0,trigger,35104
+1111420,Core_1,0,T,NW[45],0,preempt,
+1111435,Core_1,0,T,NW[46],0,resume,
+1111455,Core_1,0,STI,interval_stop,0,trigger,4 tid:46
+1111473,Core_1,0,STI,interval_start,0,trigger,4 tid:46
+1111506,Core_1,0,T,NW[46],0,preempt,
+1111521,Core_1,0,T,NW[41],0,resume,
+1111541,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1111559,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1111610,Core_0,0,T,NC[40],0,preempt,
+1111625,Core_0,0,T,NW[42],0,resume,
+1111635,Core_1,0,T,NW[41],0,preempt,
+1111650,Core_1,0,T,NW[43],0,resume,
+1111661,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1111672,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1111682,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1111692,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1111718,Core_0,0,T,NW[42],0,preempt,
+1111732,Core_0,0,T,NW[44],0,resume,
+1111743,Core_1,0,T,NW[43],0,preempt,
+1111758,Core_1,0,T,NW[45],0,resume,
+1111769,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1111779,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1111789,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1111800,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1111825,Core_0,0,T,NW[44],0,preempt,
+1111840,Core_0,0,T,NW[46],0,resume,
+1111850,Core_1,0,T,NW[45],0,preempt,
+1111865,Core_1,0,T,NC[40],0,resume,
+1111876,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1111895,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1111928,Core_0,0,T,NW[46],0,preempt,
+1111943,Core_0,0,T,NW[41],0,resume,
+1111962,Core_0,0,STI,interval_stop,0,trigger,4 tid:41
+1111981,Core_0,0,STI,interval_start,0,trigger,4 tid:41
+1112027,Core_0,0,T,NW[41],0,preempt,
+1112042,Core_0,0,T,NW[42],0,resume,
+1112061,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1112099,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1112108,Core_1,0,T,NC[40],0,preempt,
+1112120,Core_1,0,T,NW[43],0,resume,
+1112145,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1112155,Core_0,0,T,NW[42],0,preempt,
+1112170,Core_0,0,T,NW[44],0,resume,
+1112181,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1112191,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1112209,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1112219,Core_1,0,T,NW[43],0,preempt,
+1112233,Core_1,0,T,NW[45],0,resume,
+1112253,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1112262,Core_0,0,T,NW[44],0,preempt,
+1112277,Core_0,0,T,NW[46],0,resume,
+1112288,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1112298,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1112316,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1112326,Core_1,0,T,NW[45],0,preempt,
+1112341,Core_1,0,T,NW[41],0,resume,
+1112360,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1112370,Core_0,0,STI,TICK,0,trigger,98
+1112376,Core_0,0,STI,tag0_event,0,trigger,35104
+1112387,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1112396,Core_0,0,T,NW[46],0,preempt,
+1112411,Core_0,0,T,NC[40],0,resume,
+1112437,Core_1,0,T,NW[41],0,preempt,
+1112452,Core_1,0,T,NW[42],0,resume,
+1112471,Core_1,0,STI,interval_stop,0,trigger,4 tid:42
+1112490,Core_1,0,STI,interval_start,0,trigger,4 tid:42
+1112523,Core_1,0,T,NW[42],0,preempt,
+1112538,Core_1,0,T,NW[43],0,resume,
+1112557,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1112576,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1112627,Core_0,0,T,NC[40],0,preempt,
+1112642,Core_0,0,T,NW[44],0,resume,
+1112652,Core_1,0,T,NW[43],0,preempt,
+1112667,Core_1,0,T,NW[45],0,resume,
+1112678,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1112689,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1112699,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1112709,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1112734,Core_0,0,T,NW[44],0,preempt,
+1112749,Core_0,0,T,NW[46],0,resume,
+1112760,Core_1,0,T,NW[45],0,preempt,
+1112774,Core_1,0,T,NW[41],0,resume,
+1112786,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1112796,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1112806,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1112817,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1112842,Core_0,0,T,NW[46],0,preempt,
+1112857,Core_0,0,T,NW[42],0,resume,
+1112867,Core_1,0,T,NW[41],0,preempt,
+1112882,Core_1,0,T,NC[40],0,resume,
+1112893,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1112912,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1112945,Core_0,0,T,NW[42],0,preempt,
+1112960,Core_0,0,T,NW[43],0,resume,
+1112979,Core_0,0,STI,interval_stop,0,trigger,4 tid:43
+1112998,Core_0,0,STI,interval_start,0,trigger,4 tid:43
+1113044,Core_0,0,T,NW[43],0,preempt,
+1113059,Core_0,0,T,NW[44],0,resume,
+1113078,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1113116,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1113125,Core_1,0,T,NC[40],0,preempt,
+1113137,Core_1,0,T,NW[45],0,resume,
+1113162,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1113172,Core_0,0,T,NW[44],0,preempt,
+1113187,Core_0,0,T,NW[46],0,resume,
+1113198,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1113208,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1113226,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1113236,Core_1,0,T,NW[45],0,preempt,
+1113250,Core_1,0,T,NW[41],0,resume,
+1113270,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1113279,Core_0,0,T,NW[46],0,preempt,
+1113294,Core_0,0,T,NW[42],0,resume,
+1113305,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1113315,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1113333,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1113343,Core_1,0,T,NW[41],0,preempt,
+1113358,Core_1,0,T,NW[43],0,resume,
+1113377,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1113387,Core_0,0,STI,TICK,0,trigger,99
+1113393,Core_0,0,STI,tag0_event,0,trigger,35104
+1113404,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1113413,Core_0,0,T,NW[42],0,preempt,
+1113428,Core_0,0,T,NC[40],0,resume,
+1113454,Core_1,0,T,NW[43],0,preempt,
+1113469,Core_1,0,T,NW[44],0,resume,
+1113488,Core_1,0,STI,interval_stop,0,trigger,4 tid:44
+1113507,Core_1,0,STI,interval_start,0,trigger,4 tid:44
+1113540,Core_1,0,T,NW[44],0,preempt,
+1113555,Core_1,0,T,NW[45],0,resume,
+1113574,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1113593,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1113644,Core_0,0,T,NC[40],0,preempt,
+1113659,Core_0,0,T,NW[46],0,resume,
+1113669,Core_1,0,T,NW[45],0,preempt,
+1113684,Core_1,0,T,NW[41],0,resume,
+1113695,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1113705,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1113716,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1113726,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1113751,Core_0,0,T,NW[46],0,preempt,
+1113766,Core_0,0,T,NW[42],0,resume,
+1113777,Core_1,0,T,NW[41],0,preempt,
+1113791,Core_1,0,T,NW[43],0,resume,
+1113803,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1113813,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1113823,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1113833,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1113859,Core_0,0,T,NW[42],0,preempt,
+1113874,Core_0,0,T,NW[44],0,resume,
+1113884,Core_1,0,T,NW[43],0,preempt,
+1113899,Core_1,0,T,NC[40],0,resume,
+1113910,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1113928,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1113962,Core_0,0,T,NW[44],0,preempt,
+1113977,Core_0,0,T,NW[45],0,resume,
+1113996,Core_0,0,STI,interval_stop,0,trigger,4 tid:45
+1114014,Core_0,0,STI,interval_start,0,trigger,4 tid:45
+1114061,Core_0,0,T,NW[45],0,preempt,
+1114076,Core_0,0,T,NW[46],0,resume,
+1114095,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1114133,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1114142,Core_1,0,T,NC[40],0,preempt,
+1114153,Core_1,0,T,NW[41],0,resume,
+1114179,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1114189,Core_0,0,T,NW[46],0,preempt,
+1114203,Core_0,0,T,NW[42],0,resume,
+1114215,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1114225,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1114243,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1114252,Core_1,0,T,NW[41],0,preempt,
+1114267,Core_1,0,T,NW[43],0,resume,
+1114286,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1114296,Core_0,0,T,NW[42],0,preempt,
+1114311,Core_0,0,T,NW[44],0,resume,
+1114322,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1114332,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1114350,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1114360,Core_1,0,T,NW[43],0,preempt,
+1114374,Core_1,0,T,NW[45],0,resume,
+1114386,Core_0,0,STI,TICK,0,trigger,100
+1114392,Core_0,0,STI,tag0_event,0,trigger,35104
+1114402,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1114420,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1114430,Core_0,0,T,NW[44],0,preempt,
+1114445,Core_0,0,T,NC[40],0,resume,
+1114471,Core_1,0,T,NW[45],0,preempt,
+1114486,Core_1,0,T,NW[46],0,resume,
+1114505,Core_1,0,STI,interval_stop,0,trigger,4 tid:46
+1114524,Core_1,0,STI,interval_start,0,trigger,4 tid:46
+1114557,Core_1,0,T,NW[46],0,preempt,
+1114572,Core_1,0,T,NW[41],0,resume,
+1114591,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1114610,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1114661,Core_0,0,T,NC[40],0,preempt,
+1114676,Core_0,0,T,NW[42],0,resume,
+1114686,Core_1,0,T,NW[41],0,preempt,
+1114701,Core_1,0,T,NW[43],0,resume,
+1114712,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1114722,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1114733,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1114743,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1114768,Core_0,0,T,NW[42],0,preempt,
+1114783,Core_0,0,T,NW[44],0,resume,
+1114794,Core_1,0,T,NW[43],0,preempt,
+1114808,Core_1,0,T,NW[45],0,resume,
+1114820,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1114830,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1114840,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1114850,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1114876,Core_0,0,T,NW[44],0,preempt,
+1114890,Core_0,0,T,NW[46],0,resume,
+1114901,Core_1,0,T,NW[45],0,preempt,
+1114916,Core_1,0,T,NC[40],0,resume,
+1114927,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1114945,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1114979,Core_0,0,T,NW[46],0,preempt,
+1114994,Core_0,0,T,NW[41],0,resume,
+1115013,Core_0,0,STI,interval_stop,0,trigger,4 tid:41
+1115031,Core_0,0,STI,interval_start,0,trigger,4 tid:41
+1115078,Core_0,0,T,NW[41],0,preempt,
+1115093,Core_0,0,T,NW[42],0,resume,
+1115112,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1115149,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1115159,Core_1,0,T,NC[40],0,preempt,
+1115170,Core_1,0,T,NW[43],0,resume,
+1115196,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1115206,Core_0,0,T,NW[42],0,preempt,
+1115220,Core_0,0,T,NW[44],0,resume,
+1115231,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1115242,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1115260,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1115269,Core_1,0,T,NW[43],0,preempt,
+1115284,Core_1,0,T,NW[45],0,resume,
+1115303,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1115313,Core_0,0,T,NW[44],0,preempt,
+1115328,Core_0,0,T,NW[46],0,resume,
+1115339,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1115349,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1115367,Core_0,0,STI,TICK,0,trigger,101
+1115373,Core_0,0,STI,tag0_event,0,trigger,35104
+1115383,Core_1,0,T,NW[45],0,preempt,
+1115398,Core_1,0,T,NW[41],0,resume,
+1115409,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1115419,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1115438,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1115447,Core_0,0,T,NW[46],0,preempt,
+1115462,Core_0,0,T,NC[40],0,resume,
+1115488,Core_1,0,T,NW[41],0,preempt,
+1115503,Core_1,0,T,NW[42],0,resume,
+1115522,Core_1,0,STI,interval_stop,0,trigger,4 tid:42
+1115541,Core_1,0,STI,interval_start,0,trigger,4 tid:42
+1115574,Core_1,0,T,NW[42],0,preempt,
+1115589,Core_1,0,T,NW[43],0,resume,
+1115608,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1115627,Core_1,0,STI,interval_start,0,trigger,4 tid:43
+1115678,Core_0,0,T,NC[40],0,preempt,
+1115693,Core_0,0,T,NW[44],0,resume,
+1115703,Core_1,0,T,NW[43],0,preempt,
+1115718,Core_1,0,T,NW[45],0,resume,
+1115729,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1115739,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1115750,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1115760,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1115785,Core_0,0,T,NW[44],0,preempt,
+1115800,Core_0,0,T,NW[46],0,resume,
+1115811,Core_1,0,T,NW[45],0,preempt,
+1115825,Core_1,0,T,NW[41],0,resume,
+1115837,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1115847,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1115857,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1115867,Core_1,0,STI,interval_start,0,trigger,4 tid:41
+1115893,Core_0,0,T,NW[46],0,preempt,
+1115908,Core_0,0,T,NW[42],0,resume,
+1115918,Core_1,0,T,NW[41],0,preempt,
+1115933,Core_1,0,T,NC[40],0,resume,
+1115944,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1115962,Core_0,0,STI,interval_start,0,trigger,4 tid:42
+1115996,Core_0,0,T,NW[42],0,preempt,
+1116011,Core_0,0,T,NW[43],0,resume,
+1116030,Core_0,0,STI,interval_stop,0,trigger,4 tid:43
+1116048,Core_0,0,STI,interval_start,0,trigger,4 tid:43
+1116095,Core_0,0,T,NW[43],0,preempt,
+1116110,Core_0,0,T,NW[44],0,resume,
+1116129,Core_0,0,STI,interval_stop,0,trigger,4 tid:44
+1116166,Core_0,0,STI,interval_start,0,trigger,4 tid:44
+1116176,Core_1,0,T,NC[40],0,preempt,
+1116187,Core_1,0,T,NW[45],0,resume,
+1116213,Core_1,0,STI,interval_stop,0,trigger,4 tid:45
+1116223,Core_0,0,T,NW[44],0,preempt,
+1116237,Core_0,0,T,NW[46],0,resume,
+1116249,Core_1,0,STI,interval_start,0,trigger,4 tid:45
+1116259,Core_0,0,STI,interval_stop,0,trigger,4 tid:46
+1116277,Core_0,0,STI,interval_start,0,trigger,4 tid:46
+1116286,Core_1,0,T,NW[45],0,preempt,
+1116301,Core_1,0,T,NW[41],0,resume,
+1116320,Core_1,0,STI,interval_stop,0,trigger,4 tid:41
+1116330,Core_0,0,T,NW[46],0,preempt,
+1116345,Core_0,0,T,NW[42],0,resume,
+1116363,Core_0,0,STI,TICK,0,trigger,102
+1116369,Core_0,0,STI,tag0_event,0,trigger,35104
+1116379,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1116409,Core_1,0,T,NW[41],0,preempt,
+1116423,Core_1,0,T,Runner[1],0,resume,
+1116434,Core_0,0,T,NW[42],0,preempt,
+1116449,Core_0,0,T,IDLE0[2],0,resume,
+1116461,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1116587,Core_1,0,T,Runner[1],0,preempt,
+1116601,Core_1,0,T,NW[43],0,resume,
+1116616,Core_1,0,STI,interval_stop,0,trigger,4 tid:43
+1116626,Core_0,0,T,IDLE0[2],0,preempt,
+1116640,Core_0,0,T,NC[40],0,resume,
+1116666,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1116696,Core_1,0,T,NW[43],0,preempt,
+1116710,Core_1,0,T,Runner[1],0,resume,
+1116721,Core_0,0,T,NC[40],0,preempt,
+1116736,Core_0,0,T,IDLE1[3],0,resume,
+1116748,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1116844,Core_1,0,T,Runner[1],0,preempt,
+1116858,Core_1,0,T,NW[44],0,resume,
+1116868,Core_0,0,T,IDLE1[3],0,preempt,
+1116883,Core_0,0,T,NW[45],0,resume,
+1116894,Core_1,0,STI,interval_stop,0,trigger,4 tid:44
+1116905,Core_0,0,STI,interval_stop,0,trigger,4 tid:45
+1116928,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1116958,Core_1,0,T,NW[44],0,preempt,
+1116972,Core_1,0,T,Runner[1],0,resume,
+1116983,Core_0,0,T,NW[45],0,preempt,
+1116998,Core_0,0,T,IDLE0[2],0,resume,
+1117010,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1117137,Core_1,0,T,Runner[1],0,preempt,
+1117151,Core_1,0,T,NW[46],0,resume,
+1117165,Core_1,0,STI,interval_stop,0,trigger,4 tid:46
+1117175,Core_0,0,T,IDLE0[2],0,preempt,
+1117190,Core_0,0,T,NW[41],0,resume,
+1117211,Core_0,0,STI,task,0,trigger,delete NW[41]
+1117224,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1117245,Core_0,0,T,NW[41],0,preempt,
+1117256,Core_0,0,T,Runner[1],0,resume,
+1117267,Core_1,0,T,NW[46],0,preempt,
+1117282,Core_1,0,T,IDLE1[3],0,resume,
+1117294,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1117357,Core_0,0,STI,TICK,0,trigger,103
+1117362,Core_0,0,STI,tag0_event,0,trigger,31584
+1117401,Core_0,0,STI,TICK,0,trigger,103
+1117419,Core_0,0,T,Runner[1],0,preempt,
+1117433,Core_0,0,T,NW[42],0,resume,
+1117444,Core_1,0,T,IDLE1[3],0,preempt,
+1117458,Core_1,0,T,NW[43],0,resume,
+1117468,Core_0,0,STI,interval_stop,0,trigger,4 tid:42
+1117481,Core_1,0,STI,task,0,trigger,delete NW[43]
+1117501,Core_1,0,T,NW[43],0,preempt,
+1117512,Core_1,0,T,NC[40],0,resume,
+1117524,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1117552,Core_0,0,T,NW[42],0,preempt,
+1117566,Core_0,0,T,Runner[1],0,resume,
+1117576,Core_1,0,T,NC[40],0,preempt,
+1117592,Core_1,0,T,IDLE0[2],0,resume,
+1117603,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1117731,Core_0,0,T,Runner[1],0,preempt,
+1117745,Core_0,0,T,NW[44],0,resume,
+1117764,Core_0,0,STI,task,0,trigger,delete NW[44]
+1117776,Core_1,0,T,IDLE0[2],0,preempt,
+1117790,Core_1,0,T,NW[45],0,resume,
+1117801,Core_0,0,T,NW[44],0,preempt,
+1117812,Core_0,0,T,NW[46],0,resume,
+1117822,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1117852,Core_1,0,T,NW[45],0,preempt,
+1117866,Core_1,0,T,Runner[1],0,resume,
+1117877,Core_0,0,T,NW[46],0,preempt,
+1117892,Core_0,0,T,IDLE1[3],0,resume,
+1117904,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1118000,Core_1,0,T,Runner[1],0,preempt,
+1118014,Core_1,0,T,NW[42],0,resume,
+1118024,Core_0,0,T,IDLE1[3],0,preempt,
+1118039,Core_0,0,T,NC[40],0,resume,
+1118053,Core_1,0,STI,task,0,trigger,delete NW[42]
+1118072,Core_1,0,T,NW[42],0,preempt,
+1118084,Core_1,0,T,NW[45],0,resume,
+1118106,Core_1,0,STI,task,0,trigger,delete NW[45]
+1118125,Core_1,0,T,NW[45],0,preempt,
+1118137,Core_1,0,T,NW[46],0,resume,
+1118148,Core_0,0,STI,sem,0,trigger,give 0x80019f80
+1118176,Core_0,0,T,NC[40],0,preempt,
+1118190,Core_0,0,T,Runner[1],0,resume,
+1118201,Core_1,0,T,NW[46],0,preempt,
+1118216,Core_1,0,T,IDLE0[2],0,resume,
+1118228,Core_0,0,STI,sem,0,trigger,take 0x80019f80
+1118256,Core_0,0,STI,sem,0,trigger,delete 0x80019ed0
+1118291,Core_0,0,STI,sem,0,trigger,delete 0x80019f80
+1118349,Core_0,0,STI,interval_stop,0,trigger,0 tid:1
+1118367,Core_0,0,STI,TICK,0,trigger,104
+1118373,Core_0,0,STI,tag0_event,0,trigger,27504
+1118438,Core_0,0,T,Runner[1],0,preempt,
+1118451,Core_0,0,T,Runner[1],0,resume,
+1118478,Core_0,0,T,Runner[1],0,preempt,
+1118491,Core_0,0,T,Runner[1],0,resume,
+1118611,Core_0,0,STI,interval_start,0,trigger,0 tid:1
+1118763,Core_0,0,T,EV[53],0,preempt,create pri:3
+1118863,Core_0,0,T,EV[54],0,preempt,create pri:3
+1118964,Core_0,0,T,EV[55],0,preempt,create pri:3
+1119064,Core_0,0,T,EV[56],0,preempt,create pri:3
+1119165,Core_0,0,T,EV[57],0,preempt,create pri:3
+1119264,Core_0,0,T,EV[58],0,preempt,create pri:3
+1119319,Core_0,0,T,Runner[1],0,preempt,
+1119333,Core_0,0,T,NC[40],0,resume,
+1119343,Core_1,0,T,IDLE0[2],0,preempt,
+1119358,Core_1,0,T,NW[46],0,resume,
+1119372,Core_0,0,STI,task,0,trigger,delete NC[40]
+1119387,Core_1,0,STI,task,0,trigger,delete NW[46]
+1119399,Core_0,0,STI,TICK,0,trigger,105
+1119405,Core_0,0,STI,tag0_event,0,trigger,20576
+1119417,Core_1,0,T,NW[46],0,preempt,
+1119428,Core_1,0,T,EV[53],0,resume,
+1119439,Core_0,0,T,NC[40],0,preempt,

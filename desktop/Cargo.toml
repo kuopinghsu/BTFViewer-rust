@@ -1,0 +1,32 @@
+[package]
+name = "btfviewer"
+version.workspace = true
+edition.workspace = true
+# Slint 1.18 needs Rust 1.92; the core crates keep the workspace's 1.75.
+rust-version = "1.92"
+license.workspace = true
+publish.workspace = true
+description = "BTFViewer V2 — GUI and headless CLI in one executable."
+
+[[bin]]
+name = "btfviewer"
+path = "src/main.rs"
+
+[dependencies]
+btf-core = { path = "../crates/btf-core" }
+btf-analysis = { path = "../crates/btf-analysis" }
+btf-report = { path = "../crates/btf-report" }
+btf-ai = { path = "../crates/btf-ai" }
+# GUI only — the CLI paths never create a Slint window. Added 2026-09-29
+# once the parser/analysis parity suites passed (TODO §12 gate).
+# `unstable-winit-030` exposes winit window events (files dropped on the
+# window); winit is already Slint's backend, so this adds no crate.
+slint = { version = "1.18.1", features = ["unstable-winit-030"] }
+rfd = "0.17.2"
+# Find's Regex mode (the core crates stay dependency-free).
+regex = "1"
+
+[build-dependencies]
+slint-build = "1.18.1"
+
+[dev-dependencies]

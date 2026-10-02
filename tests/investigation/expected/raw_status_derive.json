@@ -1,0 +1,22 @@
+{
+  "analysis_range": null,
+  "bookmarks": [
+    {
+      "id": "hypothesis-h",
+      "note": "",
+      "refs": [],
+      "seq": 1,
+      "title": "h",
+      "type": "hypothesis"
+    }
+  ],
+  "conclusion": "",
+  "links": [],
+  "next_seq": 1,
+  "schema": "btf-viewer-investigation/2",
+  "status": "needs_evidence",
+  "title": "",
+  "trace_identity": {},
+  "unresolved_questions": [],
+  "updated_at": ""
+}

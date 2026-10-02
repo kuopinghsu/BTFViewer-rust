@@ -1,0 +1,37 @@
+[
+  {
+    "id": "load_imbalance",
+    "rule_id": "load_imbalance",
+    "severity": "warning",
+    "text": "Load Balance Score 68% (\u03c3=0.5%, G=0.320). Uneven core placement \u2014 check Core Affinity and Core Migrations.",
+    "title": "Load imbalance across cores"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: TL[109] (1.2%), SF[100] (0.1%), Med[93] (0.1%), SF[99] (0.1%), Low[92] (0.1%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: SF[100] (Max 73.000 \u00b5s), Med[93] (Max 67.000 \u00b5s), SF[99] (Max 64.000 \u00b5s), TL[109] (Max 52.000 \u00b5s), Low[92] (Max 35.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: TL[109] (n=27, Max 19.961 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "sync_issues",
+    "rule_id": "sync_issues",
+    "severity": "warning",
+    "text": "1 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+    "title": "Sync pairing issues"
+  }
+]

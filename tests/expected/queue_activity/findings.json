@@ -1,0 +1,51 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 98% (\u03c3=3.7%, G=0.021) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: QP[66] (31.5%), QC[70] (31.0%), QP[67] (28.5%), QP[65] (28.1%), QC[68] (20.9%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: QP[66] (Max 1.406 ms), QC[70] (Max 1.212 ms), QP[65] (Max 1.165 ms), QP[67] (Max 1.127 ms), Runner[1] (Max 873.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "info",
+    "text": "Tasks with the most off-CPU gaps: QC[70] (n=17, Max 1.575 ms), QP[66] (n=16, Max 1.637 ms), QC[68] (n=14, Max 2.617 ms), QP[67] (n=13, Max 1.654 ms), QC[69] (n=11, Max 1.619 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "priority_inversion",
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "text": "Tasks with L/M/H pattern: PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "title": "Priority inversion (L/M/H) suspected"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: QC[68] (Migr=12, Rate=3515.97/s \u00b7 1.200/tick, Dwell=228 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  }
+]

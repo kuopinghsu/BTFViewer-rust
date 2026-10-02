@@ -1,0 +1,142 @@
+[
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "off-CPU gap count and Max vs peers",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "blocking",
+    "limitations": [
+      "Confidence: Medium \u2014 measured gaps, mixed causes"
+    ],
+    "measured_values": [
+      {
+        "name": "n",
+        "unit": "",
+        "value": 28
+      },
+      {
+        "name": "Max",
+        "unit": "ms",
+        "value": 1.143
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 26
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 551
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 777
+      },
+      {
+        "name": "n",
+        "unit": "",
+        "value": 25
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 757
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 573
+      }
+    ],
+    "observation": "Tasks with the most off-CPU gaps: MX[20] (n=28, Max 1.143 ms), MX[18] (n=26, Max 551.000 \u00b5s), MX[21] (n=26, Max 777.000 \u00b5s), MX[16] (n=25, Max 757.000 \u00b5s), MX[17] (n=25, Max 573.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "rank_score": 0.4975,
+    "rule_id": "blocking",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "observed slice maxima (not proven WCET)",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "exec_max",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 915
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 240
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 239
+      },
+      {
+        "name": "Max",
+        "unit": "\u00b5s",
+        "value": 220
+      }
+    ],
+    "observation": "Longest observed slices: Runner[1] (Max 915.000 \u00b5s), MX[20] (Max 240.000 \u00b5s), MX[16] (Max 240.000 \u00b5s), MX[18] (Max 239.000 \u00b5s), MX[21] (Max 220.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "rank_score": 0.2575,
+    "rule_id": "exec_max",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "load",
+    "comparison_basis": "Gini of per-core utilization vs even distribution",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "load_balance_ok",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Score",
+        "unit": "%",
+        "value": 98
+      },
+      {
+        "name": "\u03c3",
+        "unit": "%",
+        "value": 4.1
+      },
+      {
+        "name": "G",
+        "unit": "",
+        "value": 0.024
+      }
+    ],
+    "observation": "Load Balance Score 98% (\u03c3=4.1%, G=0.024) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "rank_score": 0.2575,
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "share of active CPU time in scope",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "top_cpu",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Largest share of active CPU time: MX[20] (27.1%), MX[21] (26.6%), MX[18] (26.4%), MX[17] (26.3%), MX[16] (26.0%). High CPU share is not the same as a long worst-case slice.",
+    "rank_score": 0.2575,
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "status": "new"
+  }
+]

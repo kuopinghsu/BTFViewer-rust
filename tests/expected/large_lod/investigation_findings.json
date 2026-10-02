@@ -1,0 +1,107 @@
+[
+  {
+    "affected_range": null,
+    "category": "blocking",
+    "comparison_basis": "off-CPU gap count and Max vs peers",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "blocking",
+    "limitations": [
+      "Confidence: Medium \u2014 measured gaps, mixed causes"
+    ],
+    "measured_values": [
+      {
+        "name": "n",
+        "unit": "",
+        "value": 9999
+      },
+      {
+        "name": "Max",
+        "unit": "ns",
+        "value": 474
+      },
+      {
+        "name": "Max",
+        "unit": "ns",
+        "value": 470
+      },
+      {
+        "name": "Max",
+        "unit": "ns",
+        "value": 473
+      }
+    ],
+    "observation": "Tasks with the most off-CPU gaps: Dense0[1] (n=9999, Max 474.000 ns), Dense1[2] (n=9999, Max 470.000 ns), Dense2[3] (n=9999, Max 474.000 ns), Dense3[4] (n=9999, Max 473.000 ns). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "rank_score": 0.4975,
+    "rule_id": "blocking",
+    "severity": "warning",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "observed slice maxima (not proven WCET)",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "exec_max",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Max",
+        "unit": "ns",
+        "value": 399
+      }
+    ],
+    "observation": "Longest observed slices: Dense1[2] (Max 399.000 ns), Dense3[4] (Max 399.000 ns), Dense0[1] (Max 399.000 ns), Dense2[3] (Max 399.000 ns). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "rank_score": 0.2575,
+    "rule_id": "exec_max",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "load",
+    "comparison_basis": "Gini of per-core utilization vs even distribution",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "load_balance_ok",
+    "limitations": [],
+    "measured_values": [
+      {
+        "name": "Score",
+        "unit": "%",
+        "value": 100
+      },
+      {
+        "name": "\u03c3",
+        "unit": "%",
+        "value": 0.2
+      },
+      {
+        "name": "G",
+        "unit": "",
+        "value": 0.001
+      }
+    ],
+    "observation": "Load Balance Score 100% (\u03c3=0.2%, G=0.001) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "rank_score": 0.2575,
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "status": "new"
+  },
+  {
+    "affected_range": null,
+    "category": "execution",
+    "comparison_basis": "share of active CPU time in scope",
+    "entities": [],
+    "evidence_refs": [],
+    "id": "top_cpu",
+    "limitations": [],
+    "measured_values": [],
+    "observation": "Largest share of active CPU time: Dense1[2] (45.5%), Dense3[4] (45.3%), Dense0[1] (45.0%), Dense2[3] (44.8%). High CPU share is not the same as a long worst-case slice.",
+    "rank_score": 0.2575,
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "status": "new"
+  }
+]

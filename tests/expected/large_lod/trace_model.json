@@ -1,0 +1,46 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1"
+  ],
+  "file": "tests/traces/large_lod.btf.gz",
+  "instrumentation": {
+    "intervals": false,
+    "priority": false,
+    "sync_objects": false,
+    "tags": false
+  },
+  "meta": {
+    "creator": "gen_large_lod.py",
+    "timeScale": "ns",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "4.642 ms",
+  "span_ns": 4642293,
+  "summary": {
+    "context_switches": 39998,
+    "core_gap_avg": "22.000 ns",
+    "core_gap_max": "39.000 ns",
+    "migrated_tasks": 0,
+    "migrations": 0,
+    "segments": 40000,
+    "sti_events": 0,
+    "tasks": 4
+  },
+  "tick_health": {
+    "avg_period": 0,
+    "health": "unknown",
+    "is_tickless": false,
+    "large_gaps": [],
+    "max_gap": 0,
+    "missed_estimate": 0,
+    "tick_count": 0,
+    "tick_cv": 0.0,
+    "tick_deltas": []
+  },
+  "time_max": 4642433,
+  "time_min": 140,
+  "time_scale": "ns"
+}

@@ -1,0 +1,76 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1",
+    "Core_2",
+    "Core_3"
+  ],
+  "file": "tests/traces/migration_ping_pong.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": false,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:14:55Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1014540-1040000",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "25.292 ms",
+  "span_ns": 25292,
+  "summary": {
+    "context_switches": 425,
+    "core_gap_avg": "16.000 \u00b5s",
+    "core_gap_max": "18.000 \u00b5s",
+    "migrated_tasks": 10,
+    "migrations": 254,
+    "segments": 429,
+    "sti_events": 359,
+    "tasks": 12
+  },
+  "tick_health": {
+    "avg_period": 1001,
+    "health": "good",
+    "is_tickless": true,
+    "large_gaps": [],
+    "max_gap": 1192,
+    "missed_estimate": 0,
+    "tick_count": 27,
+    "tick_cv": 0.09116014130857084,
+    "tick_deltas": [
+      1096,
+      930,
+      1077,
+      957,
+      1149,
+      892,
+      1036,
+      865,
+      1015,
+      1192,
+      861,
+      983,
+      948,
+      1189,
+      864,
+      991,
+      1083,
+      1017,
+      986,
+      913,
+      1041,
+      980,
+      1026,
+      966,
+      977
+    ]
+  },
+  "time_max": 1039997,
+  "time_min": 1014705,
+  "time_scale": "us"
+}

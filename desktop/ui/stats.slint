@@ -1,0 +1,436 @@
+// Statistics panel pieces — the V1 desktop layout (btf_viewer_pkg/stats.py):
+// category chips, collapsible section cards with a coloured category
+// badge, help tooltip and pin, and a sortable row table per card.
+
+import { ListView } from "std-widgets.slint";
+import { TimelineTheme } from "timeline.slint";
+import { Tip } from "chrome.slint";
+
+export struct StatsRow {
+    cells: [string],
+    // The row has samples, so its percentile cells jump to one.
+    jump: bool,
+    // Fraction 0..1 drawn as a utilisation bar under the row; < 0: none.
+    bar: float,
+}
+
+export struct StatsCard {
+    index: int, // section index (callbacks name sections by it)
+    title: string,
+    group: string,
+    badge: string,
+    // "Heuristic" / "Configured" sections are flagged on the card.
+    quality: string,
+    tip: string,
+    expanded: bool,
+    pinned: bool,
+    columns: [string],
+    numeric: [bool],
+    // Percentile columns (p50/p95/p99): a click jumps to that sample.
+    links: [bool],
+    sort-col: int, // -1: unsorted
+    sort-desc: bool,
+    rows: [StatsRow],
+    // Set when only the first rows (in the current order) are listed.
+    note: string,
+}
+
+export struct StatsChip {
+    group: string,
+    count: int,
+    on: bool,
+}
+
+// V1 `STATS_CATEGORY_BADGE_COLORS` (bg, fg, border) per theme.
+export global Badge {
+    public pure function bg(g: string) -> color {
+        if (g == "Overview") { return TimelineTheme.dark ? #26313B : #E8EDF2; }
+        if (g == "Timing") { return TimelineTheme.dark ? #243449 : #E3EDF9; }
+        if (g == "Scheduling") { return TimelineTheme.dark ? #302C44 : #ECE8F7; }
+        if (g == "Sync") { return TimelineTheme.dark ? #203A38 : #E2F1EF; }
+        return TimelineTheme.dark ? #303337 : #ECEDEF;
+    }
+    public pure function fg(g: string) -> color {
+        if (g == "Overview") { return TimelineTheme.dark ? #C3CED8 : #536475; }
+        if (g == "Timing") { return TimelineTheme.dark ? #A9C5E8 : #426A9E; }
+        if (g == "Scheduling") { return TimelineTheme.dark ? #C1B7E3 : #665A98; }
+        if (g == "Sync") { return TimelineTheme.dark ? #9DD0CA : #39746F; }
+        return TimelineTheme.dark ? #C0C4C9 : #656B72;
+    }
+    public pure function border(g: string) -> color {
+        if (g == "Overview") { return TimelineTheme.dark ? #4A5966 : #B8C4CF; }
+        if (g == "Timing") { return TimelineTheme.dark ? #47658A : #AFC7E5; }
+        if (g == "Scheduling") { return TimelineTheme.dark ? #5D557B : #C5BCE0; }
+        if (g == "Sync") { return TimelineTheme.dark ? #426C68 : #ADD2CD; }
+        return TimelineTheme.dark ? #565B61 : #C8CBD0;
+    }
+}
+
+// Category filter pill: "Overview 3"; off = hidden sections, dimmed.
+export component ChipBtn inherits Rectangle {
+    in property <StatsChip> chip;
+    callback clicked();
+    height: 24px;
+    min-width: label.preferred-width + 18px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: root.chip.on ? Badge.border(root.chip.group) : TimelineTheme.line;
+    background: root.chip.on ? Badge.bg(root.chip.group) : transparent;
+    accessible-role: button;
+    accessible-label: root.chip.group;
+    accessible-checked: root.chip.on;
+    label := Text {
+        text: root.chip.group + "  " + root.chip.count;
+        font-size: 11px * TimelineTheme.text-scale;
+        color: root.chip.on ? Badge.fg(root.chip.group) : TimelineTheme.muted;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.text = root.chip.on ? "Hide " + root.chip.group + " sections" : "Show " + root.chip.group + " sections";
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height + 4px;
+                Tip.left-of-anchor = false;
+            } else {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+// Small square icon button for card headers and the scope row.
+export component MiniBtn inherits Rectangle {
+    in property <image> icon;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    in property <bool> active;
+    in property <length> size: 14px;
+    out property <bool> hovered: touch.has-hover;
+    callback clicked();
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: root.enabled && touch.has-hover ? TimelineTheme.highlight.with-alpha(0.55) : transparent;
+    accessible-role: button;
+    accessible-label: root.tip;
+    Image {
+        source: root.icon;
+        width: root.size;
+        height: root.size;
+        colorize: !root.enabled ? TimelineTheme.muted.with-alpha(0.35)
+            : root.active ? TimelineTheme.accent : TimelineTheme.muted;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? MouseCursor.pointer : MouseCursor.default;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) {
+                Tip.text = root.tip;
+                Tip.x = root.absolute-position.x;
+                Tip.y = root.absolute-position.y + root.height + 4px;
+                Tip.left-of-anchor = false;
+            } else if (Tip.text == root.tip) {
+                Tip.text = "";
+            }
+        }
+    }
+}
+
+// One collapsible Statistics section.
+export component StatsCardView inherits Rectangle {
+    in property <StatsCard> card;
+    in property <int> selected-row: -1;
+    // The panel has keyboard focus on this card (its header when
+    // `selected-row` is -1).
+    in property <bool> focused;
+    callback toggled();
+    callback pinned();
+    callback moved(bool); // up
+    callback sort(int, bool); // column, descending
+    callback row-clicked(int);
+    callback row-double-clicked(int);
+    callback cell-clicked(int, int); // row, column
+    callback add-evidence(int);
+    // Rows offer "Ask AI" next to "Add as evidence" when the assistant is on.
+    in property <bool> ai-enabled;
+    callback ask-ai(int);
+    property <bool> reorder-shown: header-touch.has-hover || up-btn.hovered || down-btn.hovered;
+    property <length> row-h: 22px;
+    property <int> max-rows: 12;
+    border-radius: 6px;
+    border-width: root.focused && root.selected-row < 0 ? 2px : 1px;
+    border-color: root.focused && root.selected-row < 0 ? TimelineTheme.accent : TimelineTheme.line;
+    background: TimelineTheme.dark ? TimelineTheme.panel.brighter(0.08) : TimelineTheme.panel;
+
+    VerticalLayout {
+        // Header: chevron · title · badge · ⓘ · pin.
+        header := Rectangle {
+            height: 32px;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 4px;
+                spacing: 6px;
+                Path {
+                    width: 10px;
+                    viewbox-width: 10;
+                    viewbox-height: 10;
+                    commands: root.card.expanded ? "M 2 3.5 L 5 6.5 L 8 3.5" : "M 3.5 2 L 6.5 5 L 3.5 8";
+                    stroke: TimelineTheme.muted;
+                    stroke-width: 1.4px;
+                    fill: transparent;
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    text: root.card.title;
+                    font-size: 12px * TimelineTheme.text-scale;
+                    font-weight: root.card.expanded ? 600 : 400;
+                    color: TimelineTheme.text;
+                    overflow: elide;
+                }
+                if root.card.quality != "": Rectangle {
+                    y: (parent.height - 18px) / 2;
+                    height: 18px;
+                    width: quality.preferred-width + 12px;
+                    border-radius: 9px;
+                    border-width: 1px;
+                    border-color: TimelineTheme.muted;
+                    accessible-role: text;
+                    accessible-label: "Evidence quality: " + root.card.quality;
+                    quality := Text {
+                        text: root.card.quality;
+                        font-size: 9px * TimelineTheme.text-scale;
+                        color: TimelineTheme.muted;
+                    }
+                }
+                Rectangle {
+                    y: (parent.height - 18px) / 2;
+                    height: 18px;
+                    width: badge.preferred-width + 14px;
+                    border-radius: 9px;
+                    border-width: 1px;
+                    border-color: Badge.border(root.card.group);
+                    background: Badge.bg(root.card.group);
+                    badge := Text {
+                        text: root.card.badge;
+                        font-size: 9px * TimelineTheme.text-scale;
+                        font-weight: 700;
+                        letter-spacing: 0.5px;
+                        color: Badge.fg(root.card.group);
+                    }
+                }
+                // Move up / down: shown while the header is hovered.
+                up-btn := MiniBtn {
+                    y: (parent.height - 24px) / 2;
+                    opacity: root.reorder-shown ? 1 : 0;
+                    icon: @image-url("icons/move-up.svg");
+                    tip: "Move section up";
+                    clicked => { root.moved(true); }
+                }
+                down-btn := MiniBtn {
+                    y: (parent.height - 24px) / 2;
+                    opacity: root.reorder-shown ? 1 : 0;
+                    icon: @image-url("icons/move-down.svg");
+                    tip: "Move section down";
+                    clicked => { root.moved(false); }
+                }
+                info := Rectangle {
+                    y: (parent.height - 24px) / 2;
+                    width: 24px;
+                    height: 24px;
+                    accessible-role: text;
+                    accessible-label: root.card.tip;
+                    Rectangle {
+                        width: 13px;
+                        height: 13px;
+                        border-radius: 6.5px;
+                        border-width: 1px;
+                        border-color: TimelineTheme.muted;
+                        Text { text: "i"; font-size: 9px * TimelineTheme.text-scale; font-weight: 700; color: TimelineTheme.muted; }
+                    }
+                    TouchArea {
+                        changed has-hover => {
+                            if (self.has-hover) {
+                                Tip.text = root.card.tip;
+                                Tip.x = info.absolute-position.x + info.width;
+                                Tip.y = info.absolute-position.y + info.height + 4px;
+                                Tip.left-of-anchor = true;
+                            } else if (Tip.text == root.card.tip) {
+                                Tip.text = "";
+                            }
+                        }
+                    }
+                }
+                MiniBtn {
+                    y: (parent.height - 24px) / 2;
+                    icon: root.card.pinned ? @image-url("icons/pin-filled.svg") : @image-url("icons/pin.svg");
+                    active: root.card.pinned;
+                    tip: root.card.pinned ? "Unpin section" : "Pin section to the top";
+                    clicked => { root.pinned(); }
+                }
+            }
+            header-touch := TouchArea {
+                // Leave the move, ⓘ and pin hit areas to their own handlers.
+                width: parent.width - 120px;
+                x: 0;
+                mouse-cursor: pointer;
+                clicked => { root.toggled(); }
+            }
+        }
+
+        if root.card.expanded: VerticalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-bottom: 8px;
+            spacing: 2px;
+            if root.card.rows.length == 0: Text {
+                text: "No rows for this scope.";
+                font-size: 11px * TimelineTheme.text-scale;
+                color: TimelineTheme.muted;
+            }
+            if root.card.note != "": Text {
+                text: root.card.note;
+                font-size: 11px * TimelineTheme.text-scale;
+                color: TimelineTheme.muted;
+                wrap: word-wrap;
+            }
+            // Column headers: click sorts (numeric columns start descending).
+            if root.card.rows.length > 0: HorizontalLayout {
+                height: 22px;
+                spacing: 6px;
+                for c[j] in root.card.columns: Rectangle {
+                    horizontal-stretch: j == 0 ? 2 : 1;
+                    min-width: 0;
+                    preferred-width: 0;
+                    HorizontalLayout {
+                        alignment: root.card.numeric[j] ? end : start;
+                        spacing: 3px;
+                        Text {
+                            vertical-alignment: center;
+                            text: c;
+                            font-size: 11px * TimelineTheme.text-scale;
+                            font-weight: 600;
+                            color: root.card.sort-col == j ? TimelineTheme.text : TimelineTheme.muted;
+                            overflow: elide;
+                        }
+                        if root.card.sort-col == j: Path {
+                            width: 8px;
+                            viewbox-width: 8;
+                            viewbox-height: 8;
+                            commands: root.card.sort-desc ? "M 1 2.5 L 4 5.5 L 7 2.5 Z" : "M 1 5.5 L 4 2.5 L 7 5.5 Z";
+                            fill: TimelineTheme.text;
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.sort(j, root.card.sort-col == j ? !root.card.sort-desc : root.card.numeric[j]);
+                        }
+                    }
+                }
+                Rectangle { width: root.ai-enabled ? 46px : 20px; }
+            }
+            if root.card.rows.length > 0: Rectangle { height: 1px; background: TimelineTheme.line; }
+            if root.card.rows.length > 0: ListView {
+                height: min(root.card.rows.length, root.max-rows) * root.row-h;
+                // Keep the selected row in view.
+                property <int> keep: root.selected-row;
+                changed keep => {
+                    if (self.keep >= 0) {
+                        self.content-y = clamp(self.content-y, -self.keep * root.row-h,
+                            self.visible-height - (self.keep + 1) * root.row-h);
+                    }
+                }
+                for r[i] in root.card.rows: Rectangle {
+                    height: root.row-h;
+                    background: i == root.selected-row ? TimelineTheme.accent.with-alpha(0.25)
+                        : row-touch.has-hover ? TimelineTheme.highlight.with-alpha(0.45) : transparent;
+                    row-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.row-clicked(i); }
+                        double-clicked => { root.row-double-clicked(i); }
+                    }
+                    if r.bar >= 0: Rectangle {
+                        x: 0;
+                        y: parent.height - 4px;
+                        height: 3px;
+                        width: (parent.width - 26px) * clamp(r.bar, 0, 1);
+                        border-radius: 1.5px;
+                        background: #4CAF50;
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        for t[j] in r.cells: Rectangle {
+                            property <bool> link: r.jump && root.card.links[j];
+                            horizontal-stretch: j == 0 ? 2 : 1;
+                            min-width: 0;
+                            preferred-width: 0;
+                            Text {
+                                width: 100%;
+                                height: 100%;
+                                vertical-alignment: center;
+                                horizontal-alignment: root.card.numeric[j] ? right : left;
+                                text: t;
+                                font-size: 11px * TimelineTheme.text-scale;
+                                color: link ? TimelineTheme.accent : TimelineTheme.text;
+                                overflow: elide;
+                            }
+                            if link: TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.cell-clicked(i, j); }
+                            }
+                        }
+                        Rectangle {
+                            width: 20px;
+                            if row-touch.has-hover || plus-touch.has-hover || i == root.selected-row: Text {
+                                text: "+";
+                                font-size: 14px * TimelineTheme.text-scale;
+                                color: plus-touch.has-hover ? TimelineTheme.accent : TimelineTheme.muted;
+                            }
+                            plus-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.add-evidence(i); }
+                                changed has-hover => {
+                                    if (self.has-hover) {
+                                        Tip.text = "Add as evidence";
+                                        Tip.x = self.absolute-position.x + self.width;
+                                        Tip.y = self.absolute-position.y + self.height + 2px;
+                                        Tip.left-of-anchor = true;
+                                    } else if (Tip.text == "Add as evidence") {
+                                        Tip.text = "";
+                                    }
+                                }
+                            }
+                        }
+                        if root.ai-enabled: Rectangle {
+                            width: 20px;
+                            if row-touch.has-hover || ai-touch.has-hover || i == root.selected-row: Text {
+                                text: "AI";
+                                font-size: 10px * TimelineTheme.text-scale;
+                                font-weight: 600;
+                                color: ai-touch.has-hover ? TimelineTheme.accent : TimelineTheme.muted;
+                            }
+                            ai-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.ask-ai(i); }
+                                changed has-hover => {
+                                    if (self.has-hover) {
+                                        Tip.text = "Ask AI about this row";
+                                        Tip.x = self.absolute-position.x + self.width;
+                                        Tip.y = self.absolute-position.y + self.height + 2px;
+                                        Tip.left-of-anchor = true;
+                                    } else if (Tip.text == "Ask AI about this row") {
+                                        Tip.text = "";
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

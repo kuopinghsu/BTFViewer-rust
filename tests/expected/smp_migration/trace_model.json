@@ -1,0 +1,68 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1",
+    "Core_2",
+    "Core_3",
+    "Core_4",
+    "Core_5",
+    "Core_6",
+    "Core_7"
+  ],
+  "file": "tests/traces/smp_migration.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": false,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:16:05Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1015239-1030000",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "14.593 ms",
+  "span_ns": 14593,
+  "summary": {
+    "context_switches": 196,
+    "core_gap_avg": "18.000 \u00b5s",
+    "core_gap_max": "23.000 \u00b5s",
+    "migrated_tasks": 18,
+    "migrations": 121,
+    "segments": 204,
+    "sti_events": 140,
+    "tasks": 26
+  },
+  "tick_health": {
+    "avg_period": 1042,
+    "health": "good",
+    "is_tickless": true,
+    "large_gaps": [],
+    "max_gap": 1727,
+    "missed_estimate": 0,
+    "tick_count": 17,
+    "tick_cv": 0.2125950872157035,
+    "tick_deltas": [
+      1000,
+      1180,
+      964,
+      967,
+      1116,
+      964,
+      1122,
+      918,
+      888,
+      988,
+      805,
+      1727,
+      902
+    ]
+  },
+  "time_max": 1029995,
+  "time_min": 1015402,
+  "time_scale": "us"
+}

@@ -1,0 +1,53 @@
+{
+  "cores": [
+    "Core_0",
+    "Core_1"
+  ],
+  "file": "tests/traces/preemption.btf",
+  "instrumentation": {
+    "intervals": true,
+    "priority": true,
+    "sync_objects": true,
+    "tags": true
+  },
+  "meta": {
+    "creationDate": "2026-09-13T06:13:44Z",
+    "creator": "FreeRTOS trace logger",
+    "sliced": "1142698-1147825",
+    "timeScale": "us",
+    "version": "2.2.0"
+  },
+  "multi_core": true,
+  "scope": null,
+  "span": "4.538 ms",
+  "span_ns": 4538,
+  "summary": {
+    "context_switches": 90,
+    "core_gap_avg": "14.000 \u00b5s",
+    "core_gap_max": "16.000 \u00b5s",
+    "migrated_tasks": 7,
+    "migrations": 10,
+    "segments": 92,
+    "sti_events": 34,
+    "tasks": 13
+  },
+  "tick_health": {
+    "avg_period": 991,
+    "health": "good",
+    "is_tickless": false,
+    "large_gaps": [],
+    "max_gap": 1001,
+    "missed_estimate": 0,
+    "tick_count": 5,
+    "tick_cv": 0.016758859366460085,
+    "tick_deltas": [
+      1001,
+      1000,
+      962,
+      1000
+    ]
+  },
+  "time_max": 1147825,
+  "time_min": 1143287,
+  "time_scale": "us"
+}

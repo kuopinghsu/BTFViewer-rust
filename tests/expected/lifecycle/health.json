@@ -1,0 +1,55 @@
+{
+  "checks": [
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [
+        "delete_while_held @ 1247476",
+        "delete_while_held @ 1247510"
+      ],
+      "id": "sync_pairing_issues",
+      "metric_limitations": [
+        "Mutex / Semaphore",
+        "Mutex Blocking",
+        "Waiter \u00d7 Owner",
+        "Priority Inheritance"
+      ],
+      "severity": "warning",
+      "summary": "2 mutex/semaphore pairing issue(s) (orphan give, unmatched take, or lock held across a migration)."
+    },
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [],
+      "id": "unmatched_intervals",
+      "metric_limitations": [
+        "Interval Analysis",
+        "Period / Jitter"
+      ],
+      "severity": "warning",
+      "summary": "2 interval_start event(s) never received a matching interval_stop. Those spans are dropped from interval statistics."
+    },
+    {
+      "affected_entities": [],
+      "affected_range": null,
+      "evidence_refs": [],
+      "id": "metric_prerequisites",
+      "metric_limitations": [
+        "Priority Inheritance"
+      ],
+      "severity": "info",
+      "summary": "Some metrics need event types this trace does not contain: no priority (create pri:/set_priority) events."
+    }
+  ],
+  "issue_count": 2,
+  "metric_limitations": [
+    "Mutex / Semaphore",
+    "Mutex Blocking",
+    "Waiter \u00d7 Owner",
+    "Priority Inheritance",
+    "Interval Analysis",
+    "Period / Jitter"
+  ],
+  "scoped": false,
+  "status": "caution"
+}

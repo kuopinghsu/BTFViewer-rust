@@ -1,0 +1,6 @@
+Task,Migrations,Migr rate,Avg dwell,Core count,Primary core,Primary %,Ping-pong,STI near,Avg gap after,Avg gap other
+MX[18],2,475.96/s · 0.400/tick,156 µs,2,Core_1,95.1,0,2,356 µs,380 µs
+MX[20],2,463.61/s · 0.400/tick,149 µs,2,Core_1,97.7,0,2,480 µs,399 µs
+Runner[1],2,1076.43/s · 2.000/tick,232 µs,2,Core_1,84.0,0,2,201 µs,119 µs
+MX[17],1,238.66/s · 0.250/tick,161 µs,2,Core_0,96.2,0,1,573 µs,388 µs
+MX[19],1,244.02/s · 0.200/tick,158 µs,2,Core_0,96.4,0,1,659 µs,384 µs

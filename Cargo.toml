@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/btf-core",
+    "crates/btf-analysis",
+    "crates/btf-report",
+    "crates/btf-ai",
+    "desktop",
+]
+
+# Dependency direction:
+#   Slint UI -> Desktop View Models -> Rust Core / Analysis
+# btf-core and btf-analysis must never depend on Slint or on `desktop`.
+
+[workspace.package]
+version = "0.9.0"
+edition = "2021"
+rust-version = "1.75"
+license = "Apache-2.0"     # placeholder — confirm against the project's actual license before release
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true           # smaller single executable (TODO §23)

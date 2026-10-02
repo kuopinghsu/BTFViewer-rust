@@ -1,0 +1,9 @@
+{"schema_version":1,"rules":[
+ {"metric":"load_balance_score","min":70,"severity":"error"},
+ {"metric":"migrations","max":500,"severity":"warning"},
+ {"metric":"gap_max_us","max":50},
+ {"metric":"trace_health","expect_one_of":["pass","caution"]},
+ {"metric":"tick_health","expect_one_of":["good"]},
+ {"metric":"migration_rate_per_s","max":1000,"label":"Rate"},
+ {"metric":"span_ns","minimum_ms":1}
+]}

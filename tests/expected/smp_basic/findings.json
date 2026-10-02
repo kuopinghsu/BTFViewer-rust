@@ -1,0 +1,58 @@
+[
+  {
+    "id": "load_balance_ok",
+    "rule_id": "load_balance_ok",
+    "severity": "info",
+    "text": "Load Balance Score 86% (\u03c3=15.2%, G=0.140) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+    "title": "Core Utilization balance"
+  },
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Med[93] (17.8%), Low[92] (9.8%), Runner[1] (8.0%), CS[7] (5.0%), CS[6] (5.0%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: QP[66] (Max 1.406 ms), Runner[1] (Max 1.402 ms), QC[70] (Max 1.212 ms), QP[65] (Max 1.165 ms), QP[67] (Max 1.127 ms). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: Med[93] (n=444, Max 9.135 ms), Low[92] (n=225, Max 16.200 ms), CS[10] (n=174, Max 1.515 ms), CS[7] (n=172, Max 1.276 ms), CS[5] (n=169, Max 1.464 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "priority_inversion",
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "text": "Tasks with L/M/H pattern: Low[92], PS[78]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "title": "Priority inversion (L/M/H) suspected"
+  },
+  {
+    "id": "thrashing",
+    "rule_id": "thrashing",
+    "severity": "warning",
+    "text": "High migration rate, short dwell, and/or ping-pong detected: CS[6] (Migr=61, Rate=4121.62/s \u00b7 3.050/tick, Dwell=87 \u00b5s, Ping=0); CS[8] (Migr=60, Rate=4436.56/s \u00b7 5.000/tick, Dwell=83 \u00b5s, Ping=0); CS[7] (Migr=59, Rate=3930.97/s \u00b7 2.565/tick, Dwell=87 \u00b5s, Ping=0); CS[9] (Migr=59, Rate=4251.03/s \u00b7 2.950/tick, Dwell=85 \u00b5s, Ping=0); CS[5] (Migr=56, Rate=3837.19/s \u00b7 3.294/tick, Dwell=86 \u00b5s, Ping=0). See Core Migrations and Core-Pair Migration Summary.",
+    "title": "Excessive core migration"
+  },
+  {
+    "id": "sync_bounce",
+    "rule_id": "sync_bounce",
+    "severity": "warning",
+    "text": "11 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+    "title": "Mutex / semaphore core-boundary bounces"
+  },
+  {
+    "id": "wcet_anomaly",
+    "rule_id": "wcet_anomaly",
+    "severity": "warning",
+    "text": "Execution Max is much larger than Avg \u2014 multimodal or bursty slices: Runner[1] (Max/Avg=6.7\u00d7, n=113). Open Execution Time and jump to Max.",
+    "title": "Anomaly: WCET spike vs typical execution"
+  }
+]

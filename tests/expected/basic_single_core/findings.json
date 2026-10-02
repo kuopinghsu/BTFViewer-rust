@@ -1,0 +1,44 @@
+[
+  {
+    "id": "top_cpu",
+    "rule_id": "top_cpu",
+    "severity": "info",
+    "text": "Largest share of active CPU time: Med[64] (20.0%), Low[63] (10.2%), Runner[1] (5.7%), CS[5] (1.2%), CS[6] (1.0%). High CPU share is not the same as a long worst-case slice.",
+    "title": "Highest CPU consumers"
+  },
+  {
+    "id": "exec_max",
+    "rule_id": "exec_max",
+    "severity": "info",
+    "text": "Longest observed slices: Runner[1] (Max 839.000 \u00b5s), Med[64] (Max 128.000 \u00b5s), Low[63] (Max 125.000 \u00b5s), QP[45] (Max 69.000 \u00b5s), QP[46] (Max 66.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+    "title": "Largest execution-time maxima"
+  },
+  {
+    "id": "blocking",
+    "rule_id": "blocking",
+    "severity": "warning",
+    "text": "Tasks with the most off-CPU gaps: Med[64] (n=228, Max 3.591 ms), Low[63] (n=117, Max 6.969 ms), CS[5] (n=95, Max 618.000 \u00b5s), CS[6] (n=83, Max 399.000 \u00b5s), CS[7] (n=77, Max 390.000 \u00b5s). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+    "title": "Off-CPU / scheduling-delay candidates"
+  },
+  {
+    "id": "priority_inversion",
+    "rule_id": "priority_inversion",
+    "severity": "warning",
+    "text": "Tasks with L/M/H pattern: Low[63], PS[52]. Inspect Priority Inheritance boost episodes and the holding mutex.",
+    "title": "Priority inversion (L/M/H) suspected"
+  },
+  {
+    "id": "sync_issues",
+    "rule_id": "sync_issues",
+    "severity": "warning",
+    "text": "6 mutex/semaphore pairing issue(s) in scope (orphan give, unmatched take, etc.).",
+    "title": "Sync pairing issues"
+  },
+  {
+    "id": "wcet_anomaly",
+    "rule_id": "wcet_anomaly",
+    "severity": "warning",
+    "text": "Execution Max is much larger than Avg \u2014 multimodal or bursty slices: Runner[1] (Max/Avg=8.6\u00d7, n=70). Open Execution Time and jump to Max.",
+    "title": "Anomaly: WCET spike vs typical execution"
+  }
+]

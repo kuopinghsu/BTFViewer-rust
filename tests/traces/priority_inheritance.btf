@@ -1,0 +1,2166 @@
+#sliced 1147171-1251145
+#version 2.2.0
+#creator FreeRTOS trace logger
+#creationDate 2026-09-13T06:13:44Z
+#timeScale us
+1013196,Core_0,0,C,Core_0,0,set_frequency,20000000
+1013196,Core_1,0,C,Core_1,0,set_frequency,20000000
+1147171,Core_0,0,T,Low[92],0,preempt,create pri:2
+1147274,Core_0,0,T,Med[93],0,preempt,create pri:3
+1147353,Core_0,0,STI,TICK,0,trigger,133
+1147359,Core_0,0,STI,tag0_event,0,trigger,15568
+1147395,Core_0,0,T,High[94],0,preempt,create pri:4
+1147415,Core_0,0,STI,interval_start,0,trigger,8 tid:1
+1147509,Core_0,0,T,Runner[1],0,preempt,
+1147520,Core_0,0,T,High[94],0,resume,
+1147618,Core_0,0,T,High[94],0,preempt,
+1147632,Core_0,0,T,Med[93],0,resume,
+1147642,Core_1,0,T,IDLE0[2],0,preempt,
+1147658,Core_1,0,T,IDLE1[3],0,resume,
+1147750,Core_0,0,T,Med[93],0,preempt,
+1147764,Core_0,0,T,PS[78],0,resume,
+1147775,Core_1,0,T,IDLE1[3],0,preempt,
+1147791,Core_1,0,T,IDLE0[2],0,resume,
+1147805,Core_0,0,STI,task,0,trigger,delete PS[78]
+1147825,Core_0,0,T,PS[78],0,preempt,
+1147836,Core_0,0,T,Low[92],0,resume,
+1147864,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1147918,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1147944,Core_0,0,T,Low[92],0,preempt,
+1147958,Core_0,0,T,Runner[1],0,resume,
+1147973,Core_0,0,STI,sem,0,trigger,take 0x8001a030
+1147998,Core_0,0,STI,sem,0,trigger,give 0x8001a0e0
+1148099,Core_0,0,T,Runner[1],0,preempt,
+1148113,Core_0,0,T,Med[93],0,resume,
+1148123,Core_1,0,T,IDLE0[2],0,preempt,
+1148139,Core_1,0,T,IDLE1[3],0,resume,
+1148150,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1148174,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1148291,Core_0,0,T,Med[93],0,preempt,
+1148304,Core_0,0,T,Med[93],0,resume,
+1148353,Core_0,0,STI,TICK,0,trigger,134
+1148359,Core_0,0,STI,tag0_event,0,trigger,13600
+1148444,Core_0,0,T,Med[93],0,preempt,
+1148457,Core_0,0,T,Med[93],0,resume,
+1148574,Core_0,0,T,Med[93],0,preempt,
+1148587,Core_0,0,T,Med[93],0,resume,
+1148704,Core_0,0,T,Med[93],0,preempt,
+1148717,Core_0,0,T,Med[93],0,resume,
+1148834,Core_0,0,T,Med[93],0,preempt,
+1148847,Core_0,0,T,Med[93],0,resume,
+1148964,Core_0,0,T,Med[93],0,preempt,
+1148977,Core_0,0,T,Med[93],0,resume,
+1149094,Core_0,0,T,Med[93],0,preempt,
+1149108,Core_0,0,T,Med[93],0,resume,
+1149224,Core_0,0,T,Med[93],0,preempt,
+1149238,Core_0,0,T,Med[93],0,resume,
+1149353,Core_0,0,STI,TICK,0,trigger,135
+1149359,Core_0,0,STI,tag0_event,0,trigger,13600
+1149378,Core_0,0,T,Med[93],0,preempt,
+1149391,Core_0,0,T,Med[93],0,resume,
+1149508,Core_0,0,T,Med[93],0,preempt,
+1149521,Core_0,0,T,Med[93],0,resume,
+1149638,Core_0,0,T,Med[93],0,preempt,
+1149651,Core_0,0,T,Med[93],0,resume,
+1149768,Core_0,0,T,Med[93],0,preempt,
+1149781,Core_0,0,T,Med[93],0,resume,
+1149898,Core_0,0,T,Med[93],0,preempt,
+1149911,Core_0,0,T,Med[93],0,resume,
+1150028,Core_0,0,T,Med[93],0,preempt,
+1150041,Core_0,0,T,Med[93],0,resume,
+1150158,Core_0,0,T,Med[93],0,preempt,
+1150171,Core_0,0,T,Med[93],0,resume,
+1150288,Core_0,0,T,Med[93],0,preempt,
+1150301,Core_0,0,T,Med[93],0,resume,
+1150353,Core_0,0,STI,TICK,0,trigger,136
+1150359,Core_0,0,STI,tag0_event,0,trigger,13600
+1150442,Core_0,0,T,Med[93],0,preempt,
+1150455,Core_0,0,T,Med[93],0,resume,
+1150572,Core_0,0,T,Med[93],0,preempt,
+1150585,Core_0,0,T,Med[93],0,resume,
+1150702,Core_0,0,T,Med[93],0,preempt,
+1150715,Core_0,0,T,Med[93],0,resume,
+1150832,Core_0,0,T,Med[93],0,preempt,
+1150845,Core_0,0,T,Med[93],0,resume,
+1150962,Core_0,0,T,Med[93],0,preempt,
+1150975,Core_0,0,T,Med[93],0,resume,
+1151092,Core_0,0,T,Med[93],0,preempt,
+1151105,Core_0,0,T,Med[93],0,resume,
+1151222,Core_0,0,T,Med[93],0,preempt,
+1151235,Core_0,0,T,Med[93],0,resume,
+1151261,Core_0,0,STI,sem,0,trigger,give 0x8001a190
+1151287,Core_0,0,T,Med[93],0,preempt,
+1151301,Core_0,0,T,Runner[1],0,resume,
+1151316,Core_0,0,STI,sem,0,trigger,take 0x8001a190
+1151341,Core_0,0,STI,sem,0,trigger,give 0x8001a2f0
+1151366,Core_0,0,STI,TICK,0,trigger,137
+1151372,Core_0,0,STI,tag0_event,0,trigger,13600
+1151469,Core_0,0,T,Runner[1],0,preempt,
+1151480,Core_0,0,T,High[94],0,resume,
+1151495,Core_0,0,STI,sem,0,trigger,take 0x8001a2f0
+1151565,Core_0,0,STI,task,0,trigger,priority_inherit Low[92] pri:4
+1151613,Core_0,0,T,High[94],0,preempt,
+1151624,Core_0,0,T,Low[92],0,resume,
+1151752,Core_0,0,T,Low[92],0,preempt,
+1151765,Core_0,0,T,Low[92],0,resume,
+1151891,Core_0,0,T,Low[92],0,preempt,
+1151904,Core_0,0,T,Low[92],0,resume,
+1152031,Core_0,0,T,Low[92],0,preempt,
+1152044,Core_0,0,T,Low[92],0,resume,
+1152170,Core_0,0,T,Low[92],0,preempt,
+1152183,Core_0,0,T,Low[92],0,resume,
+1152310,Core_0,0,T,Low[92],0,preempt,
+1152323,Core_0,0,T,Low[92],0,resume,
+1152353,Core_0,0,STI,TICK,0,trigger,138
+1152359,Core_0,0,STI,tag0_event,0,trigger,13600
+1152472,Core_0,0,T,Low[92],0,preempt,
+1152486,Core_0,0,T,Low[92],0,resume,
+1152612,Core_0,0,T,Low[92],0,preempt,
+1152625,Core_0,0,T,Low[92],0,resume,
+1152751,Core_0,0,T,Low[92],0,preempt,
+1152765,Core_0,0,T,Low[92],0,resume,
+1152891,Core_0,0,T,Low[92],0,preempt,
+1152904,Core_0,0,T,Low[92],0,resume,
+1153030,Core_0,0,T,Low[92],0,preempt,
+1153044,Core_0,0,T,Low[92],0,resume,
+1153170,Core_0,0,T,Low[92],0,preempt,
+1153183,Core_0,0,T,Low[92],0,resume,
+1153309,Core_0,0,T,Low[92],0,preempt,
+1153323,Core_0,0,T,Low[92],0,resume,
+1153353,Core_0,0,STI,TICK,0,trigger,139
+1153359,Core_0,0,STI,tag0_event,0,trigger,13600
+1153472,Core_0,0,T,Low[92],0,preempt,
+1153485,Core_0,0,T,Low[92],0,resume,
+1153612,Core_0,0,T,Low[92],0,preempt,
+1153625,Core_0,0,T,Low[92],0,resume,
+1153751,Core_0,0,T,Low[92],0,preempt,
+1153764,Core_0,0,T,Low[92],0,resume,
+1153891,Core_0,0,T,Low[92],0,preempt,
+1153904,Core_0,0,T,Low[92],0,resume,
+1154030,Core_0,0,T,Low[92],0,preempt,
+1154043,Core_0,0,T,Low[92],0,resume,
+1154170,Core_0,0,T,Low[92],0,preempt,
+1154183,Core_0,0,T,Low[92],0,resume,
+1154309,Core_0,0,T,Low[92],0,preempt,
+1154322,Core_0,0,T,Low[92],0,resume,
+1154353,Core_0,0,STI,TICK,0,trigger,140
+1154359,Core_0,0,STI,tag0_event,0,trigger,13600
+1154472,Core_0,0,T,Low[92],0,preempt,
+1154485,Core_0,0,T,Low[92],0,resume,
+1154612,Core_0,0,T,Low[92],0,preempt,
+1154625,Core_0,0,T,Low[92],0,resume,
+1154751,Core_0,0,T,Low[92],0,preempt,
+1154764,Core_0,0,T,Low[92],0,resume,
+1154891,Core_0,0,T,Low[92],0,preempt,
+1154904,Core_0,0,T,Low[92],0,resume,
+1155030,Core_0,0,T,Low[92],0,preempt,
+1155043,Core_0,0,T,Low[92],0,resume,
+1155170,Core_0,0,T,Low[92],0,preempt,
+1155183,Core_0,0,T,Low[92],0,resume,
+1155309,Core_0,0,T,Low[92],0,preempt,
+1155322,Core_0,0,T,Low[92],0,resume,
+1155353,Core_0,0,STI,TICK,0,trigger,141
+1155359,Core_0,0,STI,tag0_event,0,trigger,13600
+1155472,Core_0,0,T,Low[92],0,preempt,
+1155485,Core_0,0,T,Low[92],0,resume,
+1155611,Core_0,0,T,Low[92],0,preempt,
+1155625,Core_0,0,T,Low[92],0,resume,
+1155751,Core_0,0,T,Low[92],0,preempt,
+1155764,Core_0,0,T,Low[92],0,resume,
+1155890,Core_0,0,T,Low[92],0,preempt,
+1155904,Core_0,0,T,Low[92],0,resume,
+1156030,Core_0,0,T,Low[92],0,preempt,
+1156043,Core_0,0,T,Low[92],0,resume,
+1156169,Core_0,0,T,Low[92],0,preempt,
+1156183,Core_0,0,T,Low[92],0,resume,
+1156309,Core_0,0,T,Low[92],0,preempt,
+1156322,Core_0,0,T,Low[92],0,resume,
+1156353,Core_0,0,STI,TICK,0,trigger,142
+1156359,Core_0,0,STI,tag0_event,0,trigger,13600
+1156472,Core_0,0,T,Low[92],0,preempt,
+1156485,Core_0,0,T,Low[92],0,resume,
+1156611,Core_0,0,T,Low[92],0,preempt,
+1156625,Core_0,0,T,Low[92],0,resume,
+1156751,Core_0,0,T,Low[92],0,preempt,
+1156764,Core_0,0,T,Low[92],0,resume,
+1156890,Core_0,0,T,Low[92],0,preempt,
+1156904,Core_0,0,T,Low[92],0,resume,
+1157030,Core_0,0,T,Low[92],0,preempt,
+1157043,Core_0,0,T,Low[92],0,resume,
+1157169,Core_0,0,T,Low[92],0,preempt,
+1157183,Core_0,0,T,Low[92],0,resume,
+1157309,Core_0,0,T,Low[92],0,preempt,
+1157322,Core_0,0,T,Low[92],0,resume,
+1157353,Core_0,0,STI,TICK,0,trigger,143
+1157359,Core_0,0,STI,tag0_event,0,trigger,13600
+1157472,Core_0,0,T,Low[92],0,preempt,
+1157485,Core_0,0,T,Low[92],0,resume,
+1157611,Core_0,0,T,Low[92],0,preempt,
+1157624,Core_0,0,T,Low[92],0,resume,
+1157751,Core_0,0,T,Low[92],0,preempt,
+1157764,Core_0,0,T,Low[92],0,resume,
+1157890,Core_0,0,T,Low[92],0,preempt,
+1157903,Core_0,0,T,Low[92],0,resume,
+1158030,Core_0,0,T,Low[92],0,preempt,
+1158043,Core_0,0,T,Low[92],0,resume,
+1158169,Core_0,0,T,Low[92],0,preempt,
+1158182,Core_0,0,T,Low[92],0,resume,
+1158309,Core_0,0,T,Low[92],0,preempt,
+1158322,Core_0,0,T,Low[92],0,resume,
+1158353,Core_0,0,STI,TICK,0,trigger,144
+1158359,Core_0,0,STI,tag0_event,0,trigger,13600
+1158472,Core_0,0,T,Low[92],0,preempt,
+1158485,Core_0,0,T,Low[92],0,resume,
+1158611,Core_0,0,T,Low[92],0,preempt,
+1158624,Core_0,0,T,Low[92],0,resume,
+1158751,Core_0,0,T,Low[92],0,preempt,
+1158764,Core_0,0,T,Low[92],0,resume,
+1158890,Core_0,0,T,Low[92],0,preempt,
+1158903,Core_0,0,T,Low[92],0,resume,
+1159030,Core_0,0,T,Low[92],0,preempt,
+1159043,Core_0,0,T,Low[92],0,resume,
+1159169,Core_0,0,T,Low[92],0,preempt,
+1159182,Core_0,0,T,Low[92],0,resume,
+1159309,Core_0,0,T,Low[92],0,preempt,
+1159322,Core_0,0,T,Low[92],0,resume,
+1159353,Core_0,0,STI,TICK,0,trigger,145
+1159359,Core_0,0,STI,tag0_event,0,trigger,13600
+1159471,Core_0,0,T,Low[92],0,preempt,
+1159485,Core_0,0,T,Low[92],0,resume,
+1159611,Core_0,0,T,Low[92],0,preempt,
+1159624,Core_0,0,T,Low[92],0,resume,
+1159750,Core_0,0,T,Low[92],0,preempt,
+1159764,Core_0,0,T,Low[92],0,resume,
+1159890,Core_0,0,T,Low[92],0,preempt,
+1159903,Core_0,0,T,Low[92],0,resume,
+1160029,Core_0,0,T,Low[92],0,preempt,
+1160043,Core_0,0,T,Low[92],0,resume,
+1160169,Core_0,0,T,Low[92],0,preempt,
+1160182,Core_0,0,T,Low[92],0,resume,
+1160208,Core_0,0,STI,sem,0,trigger,give 0x8001a500
+1160229,Core_1,0,T,IDLE1[3],0,preempt,
+1160244,Core_1,0,T,Runner[1],0,resume,
+1160262,Core_1,0,STI,sem,0,trigger,take 0x8001a500
+1160325,Core_0,0,STI,task,0,trigger,priority_inherit Med[93] pri:4
+1160356,Core_0,0,STI,TICK,0,trigger,146
+1160361,Core_0,0,STI,tag0_event,0,trigger,13600
+1160384,Core_0,0,STI,TICK,0,trigger,146
+1160398,Core_1,0,STI,sem,0,trigger,give 0x8001a5b0
+1160410,Core_0,0,T,Low[92],0,preempt,
+1160422,Core_0,0,T,Med[93],0,resume,
+1160514,Core_1,0,T,Runner[1],0,preempt,
+1160526,Core_1,0,T,IDLE0[2],0,resume,
+1160539,Core_0,0,T,Med[93],0,preempt,
+1160552,Core_0,0,T,Med[93],0,resume,
+1160669,Core_0,0,T,Med[93],0,preempt,
+1160682,Core_0,0,T,Med[93],0,resume,
+1160799,Core_0,0,T,Med[93],0,preempt,
+1160812,Core_0,0,T,Med[93],0,resume,
+1160929,Core_0,0,T,Med[93],0,preempt,
+1160942,Core_0,0,T,Med[93],0,resume,
+1161059,Core_0,0,T,Med[93],0,preempt,
+1161072,Core_0,0,T,Med[93],0,resume,
+1161189,Core_0,0,T,Med[93],0,preempt,
+1161202,Core_0,0,T,Med[93],0,resume,
+1161319,Core_0,0,T,Med[93],0,preempt,
+1161332,Core_0,0,T,Med[93],0,resume,
+1161353,Core_0,0,STI,TICK,0,trigger,147
+1161359,Core_0,0,STI,tag0_event,0,trigger,13600
+1161472,Core_0,0,T,Med[93],0,preempt,
+1161485,Core_0,0,T,Med[93],0,resume,
+1161602,Core_0,0,T,Med[93],0,preempt,
+1161616,Core_0,0,T,Med[93],0,resume,
+1161732,Core_0,0,T,Med[93],0,preempt,
+1161746,Core_0,0,T,Med[93],0,resume,
+1161862,Core_0,0,T,Med[93],0,preempt,
+1161876,Core_0,0,T,Med[93],0,resume,
+1161992,Core_0,0,T,Med[93],0,preempt,
+1162006,Core_0,0,T,Med[93],0,resume,
+1162123,Core_0,0,T,Med[93],0,preempt,
+1162136,Core_0,0,T,Med[93],0,resume,
+1162253,Core_0,0,T,Med[93],0,preempt,
+1162266,Core_0,0,T,Med[93],0,resume,
+1162353,Core_0,0,STI,TICK,0,trigger,148
+1162359,Core_0,0,STI,tag0_event,0,trigger,13600
+1162406,Core_0,0,T,Med[93],0,preempt,
+1162419,Core_0,0,T,Med[93],0,resume,
+1162536,Core_0,0,T,Med[93],0,preempt,
+1162549,Core_0,0,T,Med[93],0,resume,
+1162666,Core_0,0,T,Med[93],0,preempt,
+1162679,Core_0,0,T,Med[93],0,resume,
+1162796,Core_0,0,T,Med[93],0,preempt,
+1162809,Core_0,0,T,Med[93],0,resume,
+1162926,Core_0,0,T,Med[93],0,preempt,
+1162939,Core_0,0,T,Med[93],0,resume,
+1163056,Core_0,0,T,Med[93],0,preempt,
+1163069,Core_0,0,T,Med[93],0,resume,
+1163186,Core_0,0,T,Med[93],0,preempt,
+1163199,Core_0,0,T,Med[93],0,resume,
+1163316,Core_0,0,T,Med[93],0,preempt,
+1163330,Core_0,0,T,Med[93],0,resume,
+1163353,Core_0,0,STI,TICK,0,trigger,149
+1163359,Core_0,0,STI,tag0_event,0,trigger,13600
+1163470,Core_0,0,T,Med[93],0,preempt,
+1163483,Core_0,0,T,Med[93],0,resume,
+1163600,Core_0,0,T,Med[93],0,preempt,
+1163613,Core_0,0,T,Med[93],0,resume,
+1163730,Core_0,0,T,Med[93],0,preempt,
+1163743,Core_0,0,T,Med[93],0,resume,
+1163860,Core_0,0,T,Med[93],0,preempt,
+1163873,Core_0,0,T,Med[93],0,resume,
+1163990,Core_0,0,T,Med[93],0,preempt,
+1164003,Core_0,0,T,Med[93],0,resume,
+1164120,Core_0,0,T,Med[93],0,preempt,
+1164133,Core_0,0,T,Med[93],0,resume,
+1164250,Core_0,0,T,Med[93],0,preempt,
+1164263,Core_0,0,T,Med[93],0,resume,
+1164353,Core_0,0,STI,TICK,0,trigger,150
+1164359,Core_0,0,STI,tag0_event,0,trigger,13600
+1164403,Core_0,0,T,Med[93],0,preempt,
+1164417,Core_0,0,T,Med[93],0,resume,
+1164533,Core_0,0,T,Med[93],0,preempt,
+1164547,Core_0,0,T,Med[93],0,resume,
+1164664,Core_0,0,T,Med[93],0,preempt,
+1164677,Core_0,0,T,Med[93],0,resume,
+1164794,Core_0,0,T,Med[93],0,preempt,
+1164807,Core_0,0,T,Med[93],0,resume,
+1164924,Core_0,0,T,Med[93],0,preempt,
+1164937,Core_0,0,T,Med[93],0,resume,
+1165054,Core_0,0,T,Med[93],0,preempt,
+1165067,Core_0,0,T,Med[93],0,resume,
+1165184,Core_0,0,T,Med[93],0,preempt,
+1165197,Core_0,0,T,Med[93],0,resume,
+1165314,Core_0,0,T,Med[93],0,preempt,
+1165327,Core_0,0,T,Med[93],0,resume,
+1165353,Core_0,0,STI,TICK,0,trigger,151
+1165359,Core_0,0,STI,tag0_event,0,trigger,13600
+1165467,Core_0,0,T,Med[93],0,preempt,
+1165480,Core_0,0,T,Med[93],0,resume,
+1165597,Core_0,0,T,Med[93],0,preempt,
+1165610,Core_0,0,T,Med[93],0,resume,
+1165727,Core_0,0,T,Med[93],0,preempt,
+1165740,Core_0,0,T,Med[93],0,resume,
+1165857,Core_0,0,T,Med[93],0,preempt,
+1165871,Core_0,0,T,Med[93],0,resume,
+1165987,Core_0,0,T,Med[93],0,preempt,
+1166001,Core_0,0,T,Med[93],0,resume,
+1166117,Core_0,0,T,Med[93],0,preempt,
+1166131,Core_0,0,T,Med[93],0,resume,
+1166247,Core_0,0,T,Med[93],0,preempt,
+1166261,Core_0,0,T,Med[93],0,resume,
+1166353,Core_0,0,STI,TICK,0,trigger,152
+1166359,Core_0,0,STI,tag0_event,0,trigger,13600
+1166401,Core_0,0,T,Med[93],0,preempt,
+1166414,Core_0,0,T,Med[93],0,resume,
+1166531,Core_0,0,T,Med[93],0,preempt,
+1166544,Core_0,0,T,Med[93],0,resume,
+1166661,Core_0,0,T,Med[93],0,preempt,
+1166674,Core_0,0,T,Med[93],0,resume,
+1166791,Core_0,0,T,Med[93],0,preempt,
+1166804,Core_0,0,T,Med[93],0,resume,
+1166921,Core_0,0,T,Med[93],0,preempt,
+1166934,Core_0,0,T,Med[93],0,resume,
+1167051,Core_0,0,T,Med[93],0,preempt,
+1167064,Core_0,0,T,Med[93],0,resume,
+1167181,Core_0,0,T,Med[93],0,preempt,
+1167194,Core_0,0,T,Med[93],0,resume,
+1167311,Core_0,0,T,Med[93],0,preempt,
+1167324,Core_0,0,T,Med[93],0,resume,
+1167353,Core_0,0,STI,TICK,0,trigger,153
+1167359,Core_0,0,STI,tag0_event,0,trigger,13600
+1167465,Core_0,0,T,Med[93],0,preempt,
+1167478,Core_0,0,T,Med[93],0,resume,
+1167595,Core_0,0,T,Med[93],0,preempt,
+1167608,Core_0,0,T,Med[93],0,resume,
+1167725,Core_0,0,T,Med[93],0,preempt,
+1167738,Core_0,0,T,Med[93],0,resume,
+1167855,Core_0,0,T,Med[93],0,preempt,
+1167868,Core_0,0,T,Med[93],0,resume,
+1167985,Core_0,0,T,Med[93],0,preempt,
+1167998,Core_0,0,T,Med[93],0,resume,
+1168115,Core_0,0,T,Med[93],0,preempt,
+1168128,Core_0,0,T,Med[93],0,resume,
+1168245,Core_0,0,T,Med[93],0,preempt,
+1168258,Core_0,0,T,Med[93],0,resume,
+1168353,Core_0,0,STI,TICK,0,trigger,154
+1168359,Core_0,0,STI,tag0_event,0,trigger,13600
+1168398,Core_0,0,T,Med[93],0,preempt,
+1168412,Core_0,0,T,Med[93],0,resume,
+1168528,Core_0,0,T,Med[93],0,preempt,
+1168542,Core_0,0,T,Med[93],0,resume,
+1168658,Core_0,0,T,Med[93],0,preempt,
+1168672,Core_0,0,T,Med[93],0,resume,
+1168788,Core_0,0,T,Med[93],0,preempt,
+1168802,Core_0,0,T,Med[93],0,resume,
+1168919,Core_0,0,T,Med[93],0,preempt,
+1168932,Core_0,0,T,Med[93],0,resume,
+1169049,Core_0,0,T,Med[93],0,preempt,
+1169062,Core_0,0,T,Med[93],0,resume,
+1169179,Core_0,0,T,Med[93],0,preempt,
+1169192,Core_0,0,T,Med[93],0,resume,
+1169309,Core_0,0,T,Med[93],0,preempt,
+1169322,Core_0,0,T,Med[93],0,resume,
+1169353,Core_0,0,STI,TICK,0,trigger,155
+1169359,Core_0,0,STI,tag0_event,0,trigger,13600
+1169462,Core_0,0,T,Med[93],0,preempt,
+1169475,Core_0,0,T,Med[93],0,resume,
+1169592,Core_0,0,T,Med[93],0,preempt,
+1169605,Core_0,0,T,Med[93],0,resume,
+1169722,Core_0,0,T,Med[93],0,preempt,
+1169735,Core_0,0,T,Med[93],0,resume,
+1169852,Core_0,0,T,Med[93],0,preempt,
+1169865,Core_0,0,T,Med[93],0,resume,
+1169982,Core_0,0,T,Med[93],0,preempt,
+1169995,Core_0,0,T,Med[93],0,resume,
+1170112,Core_0,0,T,Med[93],0,preempt,
+1170126,Core_0,0,T,Med[93],0,resume,
+1170150,Core_0,0,STI,sem,0,trigger,take 0x8001a5b0
+1170266,Core_0,0,T,Med[93],0,preempt,
+1170279,Core_0,0,T,Med[93],0,resume,
+1170353,Core_0,0,STI,TICK,0,trigger,156
+1170359,Core_0,0,STI,tag0_event,0,trigger,13600
+1170419,Core_0,0,T,Med[93],0,preempt,
+1170432,Core_0,0,T,Med[93],0,resume,
+1170548,Core_0,0,T,Med[93],0,preempt,
+1170562,Core_0,0,T,Med[93],0,resume,
+1170678,Core_0,0,T,Med[93],0,preempt,
+1170691,Core_0,0,T,Med[93],0,resume,
+1170808,Core_0,0,T,Med[93],0,preempt,
+1170821,Core_0,0,T,Med[93],0,resume,
+1170937,Core_0,0,T,Med[93],0,preempt,
+1170951,Core_0,0,T,Med[93],0,resume,
+1171067,Core_0,0,T,Med[93],0,preempt,
+1171080,Core_0,0,T,Med[93],0,resume,
+1171197,Core_0,0,T,Med[93],0,preempt,
+1171210,Core_0,0,T,Med[93],0,resume,
+1171326,Core_0,0,T,Med[93],0,preempt,
+1171339,Core_0,0,T,Med[93],0,resume,
+1171357,Core_0,0,STI,TICK,0,trigger,157
+1171363,Core_0,0,STI,tag0_event,0,trigger,13600
+1171479,Core_0,0,T,Med[93],0,preempt,
+1171492,Core_0,0,T,Med[93],0,resume,
+1171609,Core_0,0,T,Med[93],0,preempt,
+1171622,Core_0,0,T,Med[93],0,resume,
+1171739,Core_0,0,T,Med[93],0,preempt,
+1171752,Core_0,0,T,Med[93],0,resume,
+1171868,Core_0,0,T,Med[93],0,preempt,
+1171881,Core_0,0,T,Med[93],0,resume,
+1171998,Core_0,0,T,Med[93],0,preempt,
+1172011,Core_0,0,T,Med[93],0,resume,
+1172128,Core_0,0,T,Med[93],0,preempt,
+1172141,Core_0,0,T,Med[93],0,resume,
+1172257,Core_0,0,T,Med[93],0,preempt,
+1172270,Core_0,0,T,Med[93],0,resume,
+1172353,Core_0,0,STI,TICK,0,trigger,158
+1172359,Core_0,0,STI,tag0_event,0,trigger,13600
+1172410,Core_0,0,T,Med[93],0,preempt,
+1172423,Core_0,0,T,Med[93],0,resume,
+1172540,Core_0,0,T,Med[93],0,preempt,
+1172553,Core_0,0,T,Med[93],0,resume,
+1172669,Core_0,0,T,Med[93],0,preempt,
+1172683,Core_0,0,T,Med[93],0,resume,
+1172799,Core_0,0,T,Med[93],0,preempt,
+1172812,Core_0,0,T,Med[93],0,resume,
+1172929,Core_0,0,T,Med[93],0,preempt,
+1172942,Core_0,0,T,Med[93],0,resume,
+1173058,Core_0,0,T,Med[93],0,preempt,
+1173072,Core_0,0,T,Med[93],0,resume,
+1173188,Core_0,0,T,Med[93],0,preempt,
+1173201,Core_0,0,T,Med[93],0,resume,
+1173318,Core_0,0,T,Med[93],0,preempt,
+1173331,Core_0,0,T,Med[93],0,resume,
+1173353,Core_0,0,STI,TICK,0,trigger,159
+1173359,Core_0,0,STI,tag0_event,0,trigger,13600
+1173471,Core_0,0,T,Med[93],0,preempt,
+1173484,Core_0,0,T,Med[93],0,resume,
+1173600,Core_0,0,T,Med[93],0,preempt,
+1173614,Core_0,0,T,Med[93],0,resume,
+1173730,Core_0,0,T,Med[93],0,preempt,
+1173743,Core_0,0,T,Med[93],0,resume,
+1173860,Core_0,0,T,Med[93],0,preempt,
+1173873,Core_0,0,T,Med[93],0,resume,
+1173989,Core_0,0,T,Med[93],0,preempt,
+1174003,Core_0,0,T,Med[93],0,resume,
+1174119,Core_0,0,T,Med[93],0,preempt,
+1174132,Core_0,0,T,Med[93],0,resume,
+1174249,Core_0,0,T,Med[93],0,preempt,
+1174262,Core_0,0,T,Med[93],0,resume,
+1174353,Core_0,0,STI,TICK,0,trigger,160
+1174359,Core_0,0,STI,tag0_event,0,trigger,13600
+1174402,Core_0,0,T,Med[93],0,preempt,
+1174415,Core_0,0,T,Med[93],0,resume,
+1174531,Core_0,0,T,Med[93],0,preempt,
+1174544,Core_0,0,T,Med[93],0,resume,
+1174661,Core_0,0,T,Med[93],0,preempt,
+1174674,Core_0,0,T,Med[93],0,resume,
+1174791,Core_0,0,T,Med[93],0,preempt,
+1174804,Core_0,0,T,Med[93],0,resume,
+1174920,Core_0,0,T,Med[93],0,preempt,
+1174933,Core_0,0,T,Med[93],0,resume,
+1175050,Core_0,0,T,Med[93],0,preempt,
+1175063,Core_0,0,T,Med[93],0,resume,
+1175180,Core_0,0,T,Med[93],0,preempt,
+1175193,Core_0,0,T,Med[93],0,resume,
+1175309,Core_0,0,T,Med[93],0,preempt,
+1175322,Core_0,0,T,Med[93],0,resume,
+1175353,Core_0,0,STI,TICK,0,trigger,161
+1175359,Core_0,0,STI,tag0_event,0,trigger,13600
+1175462,Core_0,0,T,Med[93],0,preempt,
+1175475,Core_0,0,T,Med[93],0,resume,
+1175592,Core_0,0,T,Med[93],0,preempt,
+1175605,Core_0,0,T,Med[93],0,resume,
+1175721,Core_0,0,T,Med[93],0,preempt,
+1175735,Core_0,0,T,Med[93],0,resume,
+1175851,Core_0,0,T,Med[93],0,preempt,
+1175864,Core_0,0,T,Med[93],0,resume,
+1175981,Core_0,0,T,Med[93],0,preempt,
+1175994,Core_0,0,T,Med[93],0,resume,
+1176110,Core_0,0,T,Med[93],0,preempt,
+1176124,Core_0,0,T,Med[93],0,resume,
+1176240,Core_0,0,T,Med[93],0,preempt,
+1176253,Core_0,0,T,Med[93],0,resume,
+1176353,Core_0,0,STI,TICK,0,trigger,162
+1176359,Core_0,0,STI,tag0_event,0,trigger,13600
+1176393,Core_0,0,T,Med[93],0,preempt,
+1176406,Core_0,0,T,Med[93],0,resume,
+1176523,Core_0,0,T,Med[93],0,preempt,
+1176536,Core_0,0,T,Med[93],0,resume,
+1176561,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1176569,Core_0,0,STI,task,0,trigger,priority_disinherit Med[93] pri:3
+1176596,Core_0,0,T,Med[93],0,preempt,
+1176610,Core_0,0,T,Low[92],0,resume,
+1176625,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1176751,Core_0,0,T,Low[92],0,preempt,
+1176765,Core_0,0,T,Low[92],0,resume,
+1176881,Core_0,0,T,Low[92],0,preempt,
+1176894,Core_0,0,T,Low[92],0,resume,
+1177011,Core_0,0,T,Low[92],0,preempt,
+1177024,Core_0,0,T,Low[92],0,resume,
+1177140,Core_0,0,T,Low[92],0,preempt,
+1177153,Core_0,0,T,Low[92],0,resume,
+1177270,Core_0,0,T,Low[92],0,preempt,
+1177283,Core_0,0,T,Low[92],0,resume,
+1177353,Core_0,0,STI,TICK,0,trigger,163
+1177359,Core_0,0,STI,tag0_event,0,trigger,13600
+1177423,Core_0,0,T,Low[92],0,preempt,
+1177436,Core_0,0,T,Low[92],0,resume,
+1177553,Core_0,0,T,Low[92],0,preempt,
+1177566,Core_0,0,T,Low[92],0,resume,
+1177682,Core_0,0,T,Low[92],0,preempt,
+1177695,Core_0,0,T,Low[92],0,resume,
+1177812,Core_0,0,T,Low[92],0,preempt,
+1177825,Core_0,0,T,Low[92],0,resume,
+1177942,Core_0,0,T,Low[92],0,preempt,
+1177955,Core_0,0,T,Low[92],0,resume,
+1178071,Core_0,0,T,Low[92],0,preempt,
+1178084,Core_0,0,T,Low[92],0,resume,
+1178201,Core_0,0,T,Low[92],0,preempt,
+1178214,Core_0,0,T,Low[92],0,resume,
+1178239,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1178266,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1178274,Core_0,0,STI,task,0,trigger,priority_disinherit Low[92] pri:2
+1178301,Core_0,0,T,Low[92],0,preempt,
+1178315,Core_0,0,T,High[94],0,resume,
+1178330,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1178357,Core_0,0,STI,TICK,0,trigger,164
+1178363,Core_0,0,STI,tag0_event,0,trigger,13600
+1178379,Core_0,0,STI,sem,0,trigger,give 0x8001a3a0
+1178400,Core_1,0,T,IDLE0[2],0,preempt,
+1178415,Core_1,0,T,Runner[1],0,resume,
+1178433,Core_1,0,STI,sem,0,trigger,take 0x8001a3a0
+1178445,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1178605,Core_1,0,T,Runner[1],0,preempt,
+1178619,Core_1,0,T,IDLE1[3],0,resume,
+1178629,Core_0,0,T,High[94],0,preempt,
+1178640,Core_0,0,T,Med[93],0,resume,
+1178666,Core_0,0,STI,sem,0,trigger,give 0x8001a240
+1178692,Core_0,0,T,Med[93],0,preempt,
+1178706,Core_0,0,T,Runner[1],0,resume,
+1178721,Core_0,0,STI,sem,0,trigger,take 0x8001a240
+1178746,Core_0,0,STI,sem,0,trigger,give 0x8001a450
+1178843,Core_0,0,T,Runner[1],0,preempt,
+1178857,Core_0,0,T,Med[93],0,resume,
+1178867,Core_1,0,T,IDLE1[3],0,preempt,
+1178883,Core_1,0,T,IDLE0[2],0,resume,
+1178975,Core_0,0,T,Med[93],0,preempt,
+1178989,Core_0,0,T,Low[92],0,resume,
+1179000,Core_1,0,T,IDLE0[2],0,preempt,
+1179015,Core_1,0,T,IDLE1[3],0,resume,
+1179036,Core_0,0,STI,sem,0,trigger,take 0x8001a450
+1179059,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1179085,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1179111,Core_0,0,T,Low[92],0,preempt,
+1179125,Core_0,0,T,Runner[1],0,resume,
+1179140,Core_0,0,STI,sem,0,trigger,take 0x8001a030
+1179165,Core_0,0,STI,sem,0,trigger,give 0x8001a0e0
+1179266,Core_0,0,T,Runner[1],0,preempt,
+1179280,Core_0,0,T,Med[93],0,resume,
+1179290,Core_1,0,T,IDLE1[3],0,preempt,
+1179306,Core_1,0,T,IDLE0[2],0,resume,
+1179317,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1179341,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1179358,Core_0,0,STI,TICK,0,trigger,165
+1179364,Core_0,0,STI,tag0_event,0,trigger,13600
+1179481,Core_0,0,T,Med[93],0,preempt,
+1179494,Core_0,0,T,Med[93],0,resume,
+1179611,Core_0,0,T,Med[93],0,preempt,
+1179624,Core_0,0,T,Med[93],0,resume,
+1179741,Core_0,0,T,Med[93],0,preempt,
+1179754,Core_0,0,T,Med[93],0,resume,
+1179871,Core_0,0,T,Med[93],0,preempt,
+1179884,Core_0,0,T,Med[93],0,resume,
+1180001,Core_0,0,T,Med[93],0,preempt,
+1180014,Core_0,0,T,Med[93],0,resume,
+1180131,Core_0,0,T,Med[93],0,preempt,
+1180145,Core_0,0,T,Med[93],0,resume,
+1180261,Core_0,0,T,Med[93],0,preempt,
+1180275,Core_0,0,T,Med[93],0,resume,
+1180353,Core_0,0,STI,TICK,0,trigger,166
+1180359,Core_0,0,STI,tag0_event,0,trigger,13600
+1180415,Core_0,0,T,Med[93],0,preempt,
+1180428,Core_0,0,T,Med[93],0,resume,
+1180545,Core_0,0,T,Med[93],0,preempt,
+1180558,Core_0,0,T,Med[93],0,resume,
+1180675,Core_0,0,T,Med[93],0,preempt,
+1180688,Core_0,0,T,Med[93],0,resume,
+1180805,Core_0,0,T,Med[93],0,preempt,
+1180818,Core_0,0,T,Med[93],0,resume,
+1180935,Core_0,0,T,Med[93],0,preempt,
+1180948,Core_0,0,T,Med[93],0,resume,
+1181065,Core_0,0,T,Med[93],0,preempt,
+1181078,Core_0,0,T,Med[93],0,resume,
+1181195,Core_0,0,T,Med[93],0,preempt,
+1181208,Core_0,0,T,Med[93],0,resume,
+1181325,Core_0,0,T,Med[93],0,preempt,
+1181338,Core_0,0,T,Med[93],0,resume,
+1181356,Core_0,0,STI,TICK,0,trigger,167
+1181362,Core_0,0,STI,tag0_event,0,trigger,13600
+1181479,Core_0,0,T,Med[93],0,preempt,
+1181492,Core_0,0,T,Med[93],0,resume,
+1181609,Core_0,0,T,Med[93],0,preempt,
+1181622,Core_0,0,T,Med[93],0,resume,
+1181739,Core_0,0,T,Med[93],0,preempt,
+1181752,Core_0,0,T,Med[93],0,resume,
+1181869,Core_0,0,T,Med[93],0,preempt,
+1181882,Core_0,0,T,Med[93],0,resume,
+1181999,Core_0,0,T,Med[93],0,preempt,
+1182012,Core_0,0,T,Med[93],0,resume,
+1182129,Core_0,0,T,Med[93],0,preempt,
+1182142,Core_0,0,T,Med[93],0,resume,
+1182259,Core_0,0,T,Med[93],0,preempt,
+1182272,Core_0,0,T,Med[93],0,resume,
+1182353,Core_0,0,STI,TICK,0,trigger,168
+1182359,Core_0,0,STI,tag0_event,0,trigger,13600
+1182412,Core_0,0,T,Med[93],0,preempt,
+1182425,Core_0,0,T,Med[93],0,resume,
+1182451,Core_0,0,STI,sem,0,trigger,give 0x8001a190
+1182477,Core_0,0,T,Med[93],0,preempt,
+1182492,Core_0,0,T,Runner[1],0,resume,
+1182507,Core_0,0,STI,sem,0,trigger,take 0x8001a190
+1182531,Core_0,0,STI,sem,0,trigger,give 0x8001a2f0
+1182636,Core_0,0,T,Runner[1],0,preempt,
+1182647,Core_0,0,T,High[94],0,resume,
+1182662,Core_0,0,STI,sem,0,trigger,take 0x8001a2f0
+1182732,Core_0,0,STI,task,0,trigger,priority_inherit Low[92] pri:4
+1182780,Core_0,0,T,High[94],0,preempt,
+1182791,Core_0,0,T,Low[92],0,resume,
+1182919,Core_0,0,T,Low[92],0,preempt,
+1182932,Core_0,0,T,Low[92],0,resume,
+1183058,Core_0,0,T,Low[92],0,preempt,
+1183071,Core_0,0,T,Low[92],0,resume,
+1183198,Core_0,0,T,Low[92],0,preempt,
+1183211,Core_0,0,T,Low[92],0,resume,
+1183337,Core_0,0,T,Low[92],0,preempt,
+1183350,Core_0,0,T,Low[92],0,resume,
+1183368,Core_0,0,STI,TICK,0,trigger,169
+1183374,Core_0,0,STI,tag0_event,0,trigger,13600
+1183500,Core_0,0,T,Low[92],0,preempt,
+1183513,Core_0,0,T,Low[92],0,resume,
+1183639,Core_0,0,T,Low[92],0,preempt,
+1183653,Core_0,0,T,Low[92],0,resume,
+1183779,Core_0,0,T,Low[92],0,preempt,
+1183792,Core_0,0,T,Low[92],0,resume,
+1183918,Core_0,0,T,Low[92],0,preempt,
+1183932,Core_0,0,T,Low[92],0,resume,
+1184058,Core_0,0,T,Low[92],0,preempt,
+1184071,Core_0,0,T,Low[92],0,resume,
+1184197,Core_0,0,T,Low[92],0,preempt,
+1184211,Core_0,0,T,Low[92],0,resume,
+1184337,Core_0,0,T,Low[92],0,preempt,
+1184350,Core_0,0,T,Low[92],0,resume,
+1184368,Core_0,0,STI,TICK,0,trigger,170
+1184374,Core_0,0,STI,tag0_event,0,trigger,13600
+1184500,Core_0,0,T,Low[92],0,preempt,
+1184513,Core_0,0,T,Low[92],0,resume,
+1184639,Core_0,0,T,Low[92],0,preempt,
+1184653,Core_0,0,T,Low[92],0,resume,
+1184779,Core_0,0,T,Low[92],0,preempt,
+1184792,Core_0,0,T,Low[92],0,resume,
+1184918,Core_0,0,T,Low[92],0,preempt,
+1184932,Core_0,0,T,Low[92],0,resume,
+1185058,Core_0,0,T,Low[92],0,preempt,
+1185071,Core_0,0,T,Low[92],0,resume,
+1185197,Core_0,0,T,Low[92],0,preempt,
+1185211,Core_0,0,T,Low[92],0,resume,
+1185337,Core_0,0,T,Low[92],0,preempt,
+1185350,Core_0,0,T,Low[92],0,resume,
+1185368,Core_0,0,STI,TICK,0,trigger,171
+1185374,Core_0,0,STI,tag0_event,0,trigger,13600
+1185500,Core_0,0,T,Low[92],0,preempt,
+1185513,Core_0,0,T,Low[92],0,resume,
+1185639,Core_0,0,T,Low[92],0,preempt,
+1185652,Core_0,0,T,Low[92],0,resume,
+1185779,Core_0,0,T,Low[92],0,preempt,
+1185792,Core_0,0,T,Low[92],0,resume,
+1185918,Core_0,0,T,Low[92],0,preempt,
+1185931,Core_0,0,T,Low[92],0,resume,
+1186058,Core_0,0,T,Low[92],0,preempt,
+1186071,Core_0,0,T,Low[92],0,resume,
+1186197,Core_0,0,T,Low[92],0,preempt,
+1186210,Core_0,0,T,Low[92],0,resume,
+1186337,Core_0,0,T,Low[92],0,preempt,
+1186350,Core_0,0,T,Low[92],0,resume,
+1186368,Core_0,0,STI,TICK,0,trigger,172
+1186373,Core_0,0,STI,tag0_event,0,trigger,13600
+1186500,Core_0,0,T,Low[92],0,preempt,
+1186513,Core_0,0,T,Low[92],0,resume,
+1186639,Core_0,0,T,Low[92],0,preempt,
+1186652,Core_0,0,T,Low[92],0,resume,
+1186779,Core_0,0,T,Low[92],0,preempt,
+1186792,Core_0,0,T,Low[92],0,resume,
+1186918,Core_0,0,T,Low[92],0,preempt,
+1186931,Core_0,0,T,Low[92],0,resume,
+1187058,Core_0,0,T,Low[92],0,preempt,
+1187071,Core_0,0,T,Low[92],0,resume,
+1187197,Core_0,0,T,Low[92],0,preempt,
+1187210,Core_0,0,T,Low[92],0,resume,
+1187337,Core_0,0,T,Low[92],0,preempt,
+1187350,Core_0,0,T,Low[92],0,resume,
+1187367,Core_0,0,STI,TICK,0,trigger,173
+1187373,Core_0,0,STI,tag0_event,0,trigger,13600
+1187499,Core_0,0,T,Low[92],0,preempt,
+1187513,Core_0,0,T,Low[92],0,resume,
+1187639,Core_0,0,T,Low[92],0,preempt,
+1187652,Core_0,0,T,Low[92],0,resume,
+1187778,Core_0,0,T,Low[92],0,preempt,
+1187792,Core_0,0,T,Low[92],0,resume,
+1187918,Core_0,0,T,Low[92],0,preempt,
+1187931,Core_0,0,T,Low[92],0,resume,
+1188057,Core_0,0,T,Low[92],0,preempt,
+1188071,Core_0,0,T,Low[92],0,resume,
+1188197,Core_0,0,T,Low[92],0,preempt,
+1188210,Core_0,0,T,Low[92],0,resume,
+1188336,Core_0,0,T,Low[92],0,preempt,
+1188350,Core_0,0,T,Low[92],0,resume,
+1188367,Core_0,0,STI,TICK,0,trigger,174
+1188373,Core_0,0,STI,tag0_event,0,trigger,13600
+1188499,Core_0,0,T,Low[92],0,preempt,
+1188512,Core_0,0,T,Low[92],0,resume,
+1188639,Core_0,0,T,Low[92],0,preempt,
+1188652,Core_0,0,T,Low[92],0,resume,
+1188778,Core_0,0,T,Low[92],0,preempt,
+1188791,Core_0,0,T,Low[92],0,resume,
+1188918,Core_0,0,T,Low[92],0,preempt,
+1188931,Core_0,0,T,Low[92],0,resume,
+1189057,Core_0,0,T,Low[92],0,preempt,
+1189070,Core_0,0,T,Low[92],0,resume,
+1189197,Core_0,0,T,Low[92],0,preempt,
+1189210,Core_0,0,T,Low[92],0,resume,
+1189336,Core_0,0,T,Low[92],0,preempt,
+1189349,Core_0,0,T,Low[92],0,resume,
+1189367,Core_0,0,STI,TICK,0,trigger,175
+1189373,Core_0,0,STI,tag0_event,0,trigger,13600
+1189499,Core_0,0,T,Low[92],0,preempt,
+1189512,Core_0,0,T,Low[92],0,resume,
+1189639,Core_0,0,T,Low[92],0,preempt,
+1189652,Core_0,0,T,Low[92],0,resume,
+1189778,Core_0,0,T,Low[92],0,preempt,
+1189791,Core_0,0,T,Low[92],0,resume,
+1189918,Core_0,0,T,Low[92],0,preempt,
+1189931,Core_0,0,T,Low[92],0,resume,
+1190057,Core_0,0,T,Low[92],0,preempt,
+1190070,Core_0,0,T,Low[92],0,resume,
+1190197,Core_0,0,T,Low[92],0,preempt,
+1190210,Core_0,0,T,Low[92],0,resume,
+1190336,Core_0,0,T,Low[92],0,preempt,
+1190349,Core_0,0,T,Low[92],0,resume,
+1190367,Core_0,0,STI,TICK,0,trigger,176
+1190373,Core_0,0,STI,tag0_event,0,trigger,13600
+1190499,Core_0,0,T,Low[92],0,preempt,
+1190512,Core_0,0,T,Low[92],0,resume,
+1190638,Core_0,0,T,Low[92],0,preempt,
+1190652,Core_0,0,T,Low[92],0,resume,
+1190778,Core_0,0,T,Low[92],0,preempt,
+1190791,Core_0,0,T,Low[92],0,resume,
+1190917,Core_0,0,T,Low[92],0,preempt,
+1190931,Core_0,0,T,Low[92],0,resume,
+1191057,Core_0,0,T,Low[92],0,preempt,
+1191070,Core_0,0,T,Low[92],0,resume,
+1191196,Core_0,0,T,Low[92],0,preempt,
+1191210,Core_0,0,T,Low[92],0,resume,
+1191336,Core_0,0,T,Low[92],0,preempt,
+1191349,Core_0,0,T,Low[92],0,resume,
+1191367,Core_0,0,STI,TICK,0,trigger,177
+1191373,Core_0,0,STI,tag0_event,0,trigger,13600
+1191398,Core_0,0,STI,sem,0,trigger,give 0x8001a500
+1191420,Core_1,0,T,IDLE0[2],0,preempt,
+1191434,Core_1,0,T,Runner[1],0,resume,
+1191453,Core_1,0,STI,sem,0,trigger,take 0x8001a500
+1191515,Core_0,0,STI,task,0,trigger,priority_inherit Med[93] pri:4
+1191559,Core_1,0,STI,sem,0,trigger,give 0x8001a5b0
+1191571,Core_0,0,T,Low[92],0,preempt,
+1191583,Core_0,0,T,Med[93],0,resume,
+1191675,Core_1,0,T,Runner[1],0,preempt,
+1191687,Core_1,0,T,IDLE1[3],0,resume,
+1191700,Core_0,0,T,Med[93],0,preempt,
+1191713,Core_0,0,T,Med[93],0,resume,
+1191830,Core_0,0,T,Med[93],0,preempt,
+1191843,Core_0,0,T,Med[93],0,resume,
+1191960,Core_0,0,T,Med[93],0,preempt,
+1191973,Core_0,0,T,Med[93],0,resume,
+1192090,Core_0,0,T,Med[93],0,preempt,
+1192103,Core_0,0,T,Med[93],0,resume,
+1192220,Core_0,0,T,Med[93],0,preempt,
+1192233,Core_0,0,T,Med[93],0,resume,
+1192350,Core_0,0,T,Med[93],0,preempt,
+1192363,Core_0,0,T,Med[93],0,resume,
+1192381,Core_0,0,STI,TICK,0,trigger,178
+1192387,Core_0,0,STI,tag0_event,0,trigger,13600
+1192503,Core_0,0,T,Med[93],0,preempt,
+1192517,Core_0,0,T,Med[93],0,resume,
+1192633,Core_0,0,T,Med[93],0,preempt,
+1192647,Core_0,0,T,Med[93],0,resume,
+1192763,Core_0,0,T,Med[93],0,preempt,
+1192777,Core_0,0,T,Med[93],0,resume,
+1192894,Core_0,0,T,Med[93],0,preempt,
+1192907,Core_0,0,T,Med[93],0,resume,
+1193024,Core_0,0,T,Med[93],0,preempt,
+1193037,Core_0,0,T,Med[93],0,resume,
+1193154,Core_0,0,T,Med[93],0,preempt,
+1193167,Core_0,0,T,Med[93],0,resume,
+1193284,Core_0,0,T,Med[93],0,preempt,
+1193297,Core_0,0,T,Med[93],0,resume,
+1193353,Core_0,0,STI,TICK,0,trigger,179
+1193359,Core_0,0,STI,tag0_event,0,trigger,13600
+1193437,Core_0,0,T,Med[93],0,preempt,
+1193450,Core_0,0,T,Med[93],0,resume,
+1193567,Core_0,0,T,Med[93],0,preempt,
+1193580,Core_0,0,T,Med[93],0,resume,
+1193697,Core_0,0,T,Med[93],0,preempt,
+1193710,Core_0,0,T,Med[93],0,resume,
+1193827,Core_0,0,T,Med[93],0,preempt,
+1193840,Core_0,0,T,Med[93],0,resume,
+1193957,Core_0,0,T,Med[93],0,preempt,
+1193970,Core_0,0,T,Med[93],0,resume,
+1194087,Core_0,0,T,Med[93],0,preempt,
+1194101,Core_0,0,T,Med[93],0,resume,
+1194217,Core_0,0,T,Med[93],0,preempt,
+1194231,Core_0,0,T,Med[93],0,resume,
+1194347,Core_0,0,T,Med[93],0,preempt,
+1194361,Core_0,0,T,Med[93],0,resume,
+1194378,Core_0,0,STI,TICK,0,trigger,180
+1194384,Core_0,0,STI,tag0_event,0,trigger,13600
+1194501,Core_0,0,T,Med[93],0,preempt,
+1194514,Core_0,0,T,Med[93],0,resume,
+1194631,Core_0,0,T,Med[93],0,preempt,
+1194644,Core_0,0,T,Med[93],0,resume,
+1194761,Core_0,0,T,Med[93],0,preempt,
+1194774,Core_0,0,T,Med[93],0,resume,
+1194891,Core_0,0,T,Med[93],0,preempt,
+1194904,Core_0,0,T,Med[93],0,resume,
+1195021,Core_0,0,T,Med[93],0,preempt,
+1195034,Core_0,0,T,Med[93],0,resume,
+1195151,Core_0,0,T,Med[93],0,preempt,
+1195164,Core_0,0,T,Med[93],0,resume,
+1195281,Core_0,0,T,Med[93],0,preempt,
+1195294,Core_0,0,T,Med[93],0,resume,
+1195353,Core_0,0,STI,TICK,0,trigger,181
+1195359,Core_0,0,STI,tag0_event,0,trigger,13600
+1195435,Core_0,0,T,Med[93],0,preempt,
+1195448,Core_0,0,T,Med[93],0,resume,
+1195565,Core_0,0,T,Med[93],0,preempt,
+1195578,Core_0,0,T,Med[93],0,resume,
+1195695,Core_0,0,T,Med[93],0,preempt,
+1195708,Core_0,0,T,Med[93],0,resume,
+1195825,Core_0,0,T,Med[93],0,preempt,
+1195838,Core_0,0,T,Med[93],0,resume,
+1195955,Core_0,0,T,Med[93],0,preempt,
+1195968,Core_0,0,T,Med[93],0,resume,
+1196085,Core_0,0,T,Med[93],0,preempt,
+1196098,Core_0,0,T,Med[93],0,resume,
+1196215,Core_0,0,T,Med[93],0,preempt,
+1196228,Core_0,0,T,Med[93],0,resume,
+1196345,Core_0,0,T,Med[93],0,preempt,
+1196358,Core_0,0,T,Med[93],0,resume,
+1196376,Core_0,0,STI,TICK,0,trigger,182
+1196382,Core_0,0,STI,tag0_event,0,trigger,13600
+1196498,Core_0,0,T,Med[93],0,preempt,
+1196511,Core_0,0,T,Med[93],0,resume,
+1196628,Core_0,0,T,Med[93],0,preempt,
+1196642,Core_0,0,T,Med[93],0,resume,
+1196758,Core_0,0,T,Med[93],0,preempt,
+1196772,Core_0,0,T,Med[93],0,resume,
+1196888,Core_0,0,T,Med[93],0,preempt,
+1196902,Core_0,0,T,Med[93],0,resume,
+1197018,Core_0,0,T,Med[93],0,preempt,
+1197032,Core_0,0,T,Med[93],0,resume,
+1197149,Core_0,0,T,Med[93],0,preempt,
+1197162,Core_0,0,T,Med[93],0,resume,
+1197279,Core_0,0,T,Med[93],0,preempt,
+1197292,Core_0,0,T,Med[93],0,resume,
+1197353,Core_0,0,STI,TICK,0,trigger,183
+1197359,Core_0,0,STI,tag0_event,0,trigger,13600
+1197432,Core_0,0,T,Med[93],0,preempt,
+1197445,Core_0,0,T,Med[93],0,resume,
+1197562,Core_0,0,T,Med[93],0,preempt,
+1197575,Core_0,0,T,Med[93],0,resume,
+1197692,Core_0,0,T,Med[93],0,preempt,
+1197705,Core_0,0,T,Med[93],0,resume,
+1197822,Core_0,0,T,Med[93],0,preempt,
+1197835,Core_0,0,T,Med[93],0,resume,
+1197952,Core_0,0,T,Med[93],0,preempt,
+1197965,Core_0,0,T,Med[93],0,resume,
+1198082,Core_0,0,T,Med[93],0,preempt,
+1198095,Core_0,0,T,Med[93],0,resume,
+1198212,Core_0,0,T,Med[93],0,preempt,
+1198225,Core_0,0,T,Med[93],0,resume,
+1198342,Core_0,0,T,Med[93],0,preempt,
+1198356,Core_0,0,T,Med[93],0,resume,
+1198373,Core_0,0,STI,TICK,0,trigger,184
+1198379,Core_0,0,STI,tag0_event,0,trigger,13600
+1198496,Core_0,0,T,Med[93],0,preempt,
+1198509,Core_0,0,T,Med[93],0,resume,
+1198626,Core_0,0,T,Med[93],0,preempt,
+1198639,Core_0,0,T,Med[93],0,resume,
+1198756,Core_0,0,T,Med[93],0,preempt,
+1198769,Core_0,0,T,Med[93],0,resume,
+1198886,Core_0,0,T,Med[93],0,preempt,
+1198899,Core_0,0,T,Med[93],0,resume,
+1199016,Core_0,0,T,Med[93],0,preempt,
+1199029,Core_0,0,T,Med[93],0,resume,
+1199146,Core_0,0,T,Med[93],0,preempt,
+1199159,Core_0,0,T,Med[93],0,resume,
+1199276,Core_0,0,T,Med[93],0,preempt,
+1199289,Core_0,0,T,Med[93],0,resume,
+1199353,Core_0,0,STI,TICK,0,trigger,185
+1199359,Core_0,0,STI,tag0_event,0,trigger,13600
+1199429,Core_0,0,T,Med[93],0,preempt,
+1199443,Core_0,0,T,Med[93],0,resume,
+1199559,Core_0,0,T,Med[93],0,preempt,
+1199573,Core_0,0,T,Med[93],0,resume,
+1199690,Core_0,0,T,Med[93],0,preempt,
+1199703,Core_0,0,T,Med[93],0,resume,
+1199820,Core_0,0,T,Med[93],0,preempt,
+1199833,Core_0,0,T,Med[93],0,resume,
+1199950,Core_0,0,T,Med[93],0,preempt,
+1199963,Core_0,0,T,Med[93],0,resume,
+1200080,Core_0,0,T,Med[93],0,preempt,
+1200093,Core_0,0,T,Med[93],0,resume,
+1200210,Core_0,0,T,Med[93],0,preempt,
+1200223,Core_0,0,T,Med[93],0,resume,
+1200340,Core_0,0,T,Med[93],0,preempt,
+1200353,Core_0,0,T,Med[93],0,resume,
+1200371,Core_0,0,STI,TICK,0,trigger,186
+1200377,Core_0,0,STI,tag0_event,0,trigger,13600
+1200493,Core_0,0,T,Med[93],0,preempt,
+1200506,Core_0,0,T,Med[93],0,resume,
+1200623,Core_0,0,T,Med[93],0,preempt,
+1200636,Core_0,0,T,Med[93],0,resume,
+1200753,Core_0,0,T,Med[93],0,preempt,
+1200766,Core_0,0,T,Med[93],0,resume,
+1200883,Core_0,0,T,Med[93],0,preempt,
+1200897,Core_0,0,T,Med[93],0,resume,
+1201013,Core_0,0,T,Med[93],0,preempt,
+1201027,Core_0,0,T,Med[93],0,resume,
+1201143,Core_0,0,T,Med[93],0,preempt,
+1201157,Core_0,0,T,Med[93],0,resume,
+1201273,Core_0,0,T,Med[93],0,preempt,
+1201287,Core_0,0,T,Med[93],0,resume,
+1201311,Core_0,0,STI,sem,0,trigger,take 0x8001a5b0
+1201353,Core_0,0,STI,TICK,0,trigger,187
+1201359,Core_0,0,STI,tag0_event,0,trigger,13600
+1201450,Core_0,0,T,Med[93],0,preempt,
+1201463,Core_0,0,T,Med[93],0,resume,
+1201580,Core_0,0,T,Med[93],0,preempt,
+1201593,Core_0,0,T,Med[93],0,resume,
+1201710,Core_0,0,T,Med[93],0,preempt,
+1201723,Core_0,0,T,Med[93],0,resume,
+1201839,Core_0,0,T,Med[93],0,preempt,
+1201852,Core_0,0,T,Med[93],0,resume,
+1201969,Core_0,0,T,Med[93],0,preempt,
+1201982,Core_0,0,T,Med[93],0,resume,
+1202098,Core_0,0,T,Med[93],0,preempt,
+1202112,Core_0,0,T,Med[93],0,resume,
+1202228,Core_0,0,T,Med[93],0,preempt,
+1202241,Core_0,0,T,Med[93],0,resume,
+1202353,Core_0,0,STI,TICK,0,trigger,188
+1202359,Core_0,0,STI,tag0_event,0,trigger,13600
+1202381,Core_0,0,T,Med[93],0,preempt,
+1202394,Core_0,0,T,Med[93],0,resume,
+1202511,Core_0,0,T,Med[93],0,preempt,
+1202524,Core_0,0,T,Med[93],0,resume,
+1202640,Core_0,0,T,Med[93],0,preempt,
+1202654,Core_0,0,T,Med[93],0,resume,
+1202770,Core_0,0,T,Med[93],0,preempt,
+1202783,Core_0,0,T,Med[93],0,resume,
+1202900,Core_0,0,T,Med[93],0,preempt,
+1202913,Core_0,0,T,Med[93],0,resume,
+1203029,Core_0,0,T,Med[93],0,preempt,
+1203043,Core_0,0,T,Med[93],0,resume,
+1203159,Core_0,0,T,Med[93],0,preempt,
+1203172,Core_0,0,T,Med[93],0,resume,
+1203289,Core_0,0,T,Med[93],0,preempt,
+1203302,Core_0,0,T,Med[93],0,resume,
+1203353,Core_0,0,STI,TICK,0,trigger,189
+1203359,Core_0,0,STI,tag0_event,0,trigger,13600
+1203442,Core_0,0,T,Med[93],0,preempt,
+1203455,Core_0,0,T,Med[93],0,resume,
+1203571,Core_0,0,T,Med[93],0,preempt,
+1203585,Core_0,0,T,Med[93],0,resume,
+1203701,Core_0,0,T,Med[93],0,preempt,
+1203714,Core_0,0,T,Med[93],0,resume,
+1203831,Core_0,0,T,Med[93],0,preempt,
+1203844,Core_0,0,T,Med[93],0,resume,
+1203960,Core_0,0,T,Med[93],0,preempt,
+1203973,Core_0,0,T,Med[93],0,resume,
+1204090,Core_0,0,T,Med[93],0,preempt,
+1204103,Core_0,0,T,Med[93],0,resume,
+1204220,Core_0,0,T,Med[93],0,preempt,
+1204233,Core_0,0,T,Med[93],0,resume,
+1204349,Core_0,0,T,Med[93],0,preempt,
+1204362,Core_0,0,T,Med[93],0,resume,
+1204380,Core_0,0,STI,TICK,0,trigger,190
+1204386,Core_0,0,STI,tag0_event,0,trigger,13600
+1204502,Core_0,0,T,Med[93],0,preempt,
+1204515,Core_0,0,T,Med[93],0,resume,
+1204632,Core_0,0,T,Med[93],0,preempt,
+1204645,Core_0,0,T,Med[93],0,resume,
+1204762,Core_0,0,T,Med[93],0,preempt,
+1204775,Core_0,0,T,Med[93],0,resume,
+1204891,Core_0,0,T,Med[93],0,preempt,
+1204904,Core_0,0,T,Med[93],0,resume,
+1205021,Core_0,0,T,Med[93],0,preempt,
+1205034,Core_0,0,T,Med[93],0,resume,
+1205150,Core_0,0,T,Med[93],0,preempt,
+1205164,Core_0,0,T,Med[93],0,resume,
+1205280,Core_0,0,T,Med[93],0,preempt,
+1205293,Core_0,0,T,Med[93],0,resume,
+1205353,Core_0,0,STI,TICK,0,trigger,191
+1205359,Core_0,0,STI,tag0_event,0,trigger,13600
+1205433,Core_0,0,T,Med[93],0,preempt,
+1205446,Core_0,0,T,Med[93],0,resume,
+1205563,Core_0,0,T,Med[93],0,preempt,
+1205576,Core_0,0,T,Med[93],0,resume,
+1205692,Core_0,0,T,Med[93],0,preempt,
+1205706,Core_0,0,T,Med[93],0,resume,
+1205822,Core_0,0,T,Med[93],0,preempt,
+1205835,Core_0,0,T,Med[93],0,resume,
+1205952,Core_0,0,T,Med[93],0,preempt,
+1205965,Core_0,0,T,Med[93],0,resume,
+1206081,Core_0,0,T,Med[93],0,preempt,
+1206095,Core_0,0,T,Med[93],0,resume,
+1206211,Core_0,0,T,Med[93],0,preempt,
+1206224,Core_0,0,T,Med[93],0,resume,
+1206341,Core_0,0,T,Med[93],0,preempt,
+1206354,Core_0,0,T,Med[93],0,resume,
+1206372,Core_0,0,STI,TICK,0,trigger,192
+1206377,Core_0,0,STI,tag0_event,0,trigger,13600
+1206494,Core_0,0,T,Med[93],0,preempt,
+1206507,Core_0,0,T,Med[93],0,resume,
+1206623,Core_0,0,T,Med[93],0,preempt,
+1206637,Core_0,0,T,Med[93],0,resume,
+1206753,Core_0,0,T,Med[93],0,preempt,
+1206766,Core_0,0,T,Med[93],0,resume,
+1206883,Core_0,0,T,Med[93],0,preempt,
+1206896,Core_0,0,T,Med[93],0,resume,
+1207012,Core_0,0,T,Med[93],0,preempt,
+1207025,Core_0,0,T,Med[93],0,resume,
+1207142,Core_0,0,T,Med[93],0,preempt,
+1207155,Core_0,0,T,Med[93],0,resume,
+1207272,Core_0,0,T,Med[93],0,preempt,
+1207285,Core_0,0,T,Med[93],0,resume,
+1207353,Core_0,0,STI,TICK,0,trigger,193
+1207359,Core_0,0,STI,tag0_event,0,trigger,13600
+1207425,Core_0,0,T,Med[93],0,preempt,
+1207438,Core_0,0,T,Med[93],0,resume,
+1207554,Core_0,0,T,Med[93],0,preempt,
+1207567,Core_0,0,T,Med[93],0,resume,
+1207684,Core_0,0,T,Med[93],0,preempt,
+1207697,Core_0,0,T,Med[93],0,resume,
+1207723,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1207730,Core_0,0,STI,task,0,trigger,priority_disinherit Med[93] pri:3
+1207757,Core_0,0,T,Med[93],0,preempt,
+1207771,Core_0,0,T,Low[92],0,resume,
+1207786,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1207912,Core_0,0,T,Low[92],0,preempt,
+1207926,Core_0,0,T,Low[92],0,resume,
+1208042,Core_0,0,T,Low[92],0,preempt,
+1208055,Core_0,0,T,Low[92],0,resume,
+1208172,Core_0,0,T,Low[92],0,preempt,
+1208185,Core_0,0,T,Low[92],0,resume,
+1208301,Core_0,0,T,Low[92],0,preempt,
+1208315,Core_0,0,T,Low[92],0,resume,
+1208353,Core_0,0,STI,TICK,0,trigger,194
+1208359,Core_0,0,STI,tag0_event,0,trigger,13600
+1208454,Core_0,0,T,Low[92],0,preempt,
+1208468,Core_0,0,T,Low[92],0,resume,
+1208584,Core_0,0,T,Low[92],0,preempt,
+1208597,Core_0,0,T,Low[92],0,resume,
+1208714,Core_0,0,T,Low[92],0,preempt,
+1208727,Core_0,0,T,Low[92],0,resume,
+1208843,Core_0,0,T,Low[92],0,preempt,
+1208857,Core_0,0,T,Low[92],0,resume,
+1208973,Core_0,0,T,Low[92],0,preempt,
+1208986,Core_0,0,T,Low[92],0,resume,
+1209103,Core_0,0,T,Low[92],0,preempt,
+1209116,Core_0,0,T,Low[92],0,resume,
+1209232,Core_0,0,T,Low[92],0,preempt,
+1209246,Core_0,0,T,Low[92],0,resume,
+1209353,Core_0,0,STI,TICK,0,trigger,195
+1209359,Core_0,0,STI,tag0_event,0,trigger,13600
+1209385,Core_0,0,T,Low[92],0,preempt,
+1209399,Core_0,0,T,Low[92],0,resume,
+1209424,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1209451,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1209459,Core_0,0,STI,task,0,trigger,priority_disinherit Low[92] pri:2
+1209485,Core_0,0,T,Low[92],0,preempt,
+1209499,Core_0,0,T,High[94],0,resume,
+1209515,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1209540,Core_0,0,STI,sem,0,trigger,give 0x8001a3a0
+1209561,Core_1,0,T,IDLE1[3],0,preempt,
+1209576,Core_1,0,T,Runner[1],0,resume,
+1209595,Core_1,0,STI,sem,0,trigger,take 0x8001a3a0
+1209606,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1209766,Core_1,0,T,Runner[1],0,preempt,
+1209780,Core_1,0,T,IDLE0[2],0,resume,
+1209790,Core_0,0,T,High[94],0,preempt,
+1209801,Core_0,0,T,Med[93],0,resume,
+1209828,Core_0,0,STI,sem,0,trigger,give 0x8001a240
+1209853,Core_0,0,T,Med[93],0,preempt,
+1209867,Core_0,0,T,Runner[1],0,resume,
+1209882,Core_0,0,STI,sem,0,trigger,take 0x8001a240
+1209907,Core_0,0,STI,sem,0,trigger,give 0x8001a450
+1210004,Core_0,0,T,Runner[1],0,preempt,
+1210018,Core_0,0,T,Med[93],0,resume,
+1210028,Core_1,0,T,IDLE0[2],0,preempt,
+1210044,Core_1,0,T,IDLE1[3],0,resume,
+1210136,Core_0,0,T,Med[93],0,preempt,
+1210151,Core_0,0,T,Low[92],0,resume,
+1210161,Core_1,0,T,IDLE1[3],0,preempt,
+1210177,Core_1,0,T,IDLE0[2],0,resume,
+1210197,Core_0,0,STI,sem,0,trigger,take 0x8001a450
+1210221,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1210246,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1210272,Core_0,0,T,Low[92],0,preempt,
+1210286,Core_0,0,T,Runner[1],0,resume,
+1210301,Core_0,0,STI,sem,0,trigger,take 0x8001a030
+1210326,Core_0,0,STI,sem,0,trigger,give 0x8001a0e0
+1210357,Core_0,0,STI,TICK,0,trigger,196
+1210363,Core_0,0,STI,tag0_event,0,trigger,13600
+1210450,Core_0,0,T,Runner[1],0,preempt,
+1210464,Core_0,0,T,Med[93],0,resume,
+1210475,Core_1,0,T,IDLE0[2],0,preempt,
+1210490,Core_1,0,T,IDLE1[3],0,resume,
+1210502,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1210526,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1210642,Core_0,0,T,Med[93],0,preempt,
+1210655,Core_0,0,T,Med[93],0,resume,
+1210772,Core_0,0,T,Med[93],0,preempt,
+1210785,Core_0,0,T,Med[93],0,resume,
+1210902,Core_0,0,T,Med[93],0,preempt,
+1210916,Core_0,0,T,Med[93],0,resume,
+1211032,Core_0,0,T,Med[93],0,preempt,
+1211046,Core_0,0,T,Med[93],0,resume,
+1211162,Core_0,0,T,Med[93],0,preempt,
+1211176,Core_0,0,T,Med[93],0,resume,
+1211292,Core_0,0,T,Med[93],0,preempt,
+1211306,Core_0,0,T,Med[93],0,resume,
+1211353,Core_0,0,STI,TICK,0,trigger,197
+1211359,Core_0,0,STI,tag0_event,0,trigger,13600
+1211446,Core_0,0,T,Med[93],0,preempt,
+1211459,Core_0,0,T,Med[93],0,resume,
+1211576,Core_0,0,T,Med[93],0,preempt,
+1211589,Core_0,0,T,Med[93],0,resume,
+1211706,Core_0,0,T,Med[93],0,preempt,
+1211719,Core_0,0,T,Med[93],0,resume,
+1211836,Core_0,0,T,Med[93],0,preempt,
+1211849,Core_0,0,T,Med[93],0,resume,
+1211966,Core_0,0,T,Med[93],0,preempt,
+1211979,Core_0,0,T,Med[93],0,resume,
+1212096,Core_0,0,T,Med[93],0,preempt,
+1212109,Core_0,0,T,Med[93],0,resume,
+1212226,Core_0,0,T,Med[93],0,preempt,
+1212239,Core_0,0,T,Med[93],0,resume,
+1212353,Core_0,0,STI,TICK,0,trigger,198
+1212359,Core_0,0,STI,tag0_event,0,trigger,13600
+1212380,Core_0,0,T,Med[93],0,preempt,
+1212393,Core_0,0,T,Med[93],0,resume,
+1212510,Core_0,0,T,Med[93],0,preempt,
+1212523,Core_0,0,T,Med[93],0,resume,
+1212640,Core_0,0,T,Med[93],0,preempt,
+1212653,Core_0,0,T,Med[93],0,resume,
+1212770,Core_0,0,T,Med[93],0,preempt,
+1212783,Core_0,0,T,Med[93],0,resume,
+1212900,Core_0,0,T,Med[93],0,preempt,
+1212913,Core_0,0,T,Med[93],0,resume,
+1213030,Core_0,0,T,Med[93],0,preempt,
+1213043,Core_0,0,T,Med[93],0,resume,
+1213160,Core_0,0,T,Med[93],0,preempt,
+1213173,Core_0,0,T,Med[93],0,resume,
+1213290,Core_0,0,T,Med[93],0,preempt,
+1213303,Core_0,0,T,Med[93],0,resume,
+1213353,Core_0,0,STI,TICK,0,trigger,199
+1213359,Core_0,0,STI,tag0_event,0,trigger,13600
+1213443,Core_0,0,T,Med[93],0,preempt,
+1213457,Core_0,0,T,Med[93],0,resume,
+1213573,Core_0,0,T,Med[93],0,preempt,
+1213587,Core_0,0,T,Med[93],0,resume,
+1213612,Core_0,0,STI,sem,0,trigger,give 0x8001a190
+1213638,Core_0,0,T,Med[93],0,preempt,
+1213653,Core_0,0,T,Runner[1],0,resume,
+1213668,Core_0,0,STI,sem,0,trigger,take 0x8001a190
+1213692,Core_0,0,STI,sem,0,trigger,give 0x8001a2f0
+1213797,Core_0,0,T,Runner[1],0,preempt,
+1213808,Core_0,0,T,High[94],0,resume,
+1213824,Core_0,0,STI,sem,0,trigger,take 0x8001a2f0
+1213893,Core_0,0,STI,task,0,trigger,priority_inherit Low[92] pri:4
+1213941,Core_0,0,T,High[94],0,preempt,
+1213953,Core_0,0,T,Low[92],0,resume,
+1214080,Core_0,0,T,Low[92],0,preempt,
+1214093,Core_0,0,T,Low[92],0,resume,
+1214219,Core_0,0,T,Low[92],0,preempt,
+1214232,Core_0,0,T,Low[92],0,resume,
+1214353,Core_0,0,STI,TICK,0,trigger,200
+1214359,Core_0,0,STI,tag0_event,0,trigger,13600
+1214382,Core_0,0,T,Low[92],0,preempt,
+1214395,Core_0,0,T,Low[92],0,resume,
+1214522,Core_0,0,T,Low[92],0,preempt,
+1214535,Core_0,0,T,Low[92],0,resume,
+1214661,Core_0,0,T,Low[92],0,preempt,
+1214674,Core_0,0,T,Low[92],0,resume,
+1214801,Core_0,0,T,Low[92],0,preempt,
+1214814,Core_0,0,T,Low[92],0,resume,
+1214940,Core_0,0,T,Low[92],0,preempt,
+1214953,Core_0,0,T,Low[92],0,resume,
+1215080,Core_0,0,T,Low[92],0,preempt,
+1215093,Core_0,0,T,Low[92],0,resume,
+1215219,Core_0,0,T,Low[92],0,preempt,
+1215232,Core_0,0,T,Low[92],0,resume,
+1215353,Core_0,0,STI,TICK,0,trigger,201
+1215359,Core_0,0,STI,tag0_event,0,trigger,13600
+1215382,Core_0,0,T,Low[92],0,preempt,
+1215395,Core_0,0,T,Low[92],0,resume,
+1215521,Core_0,0,T,Low[92],0,preempt,
+1215535,Core_0,0,T,Low[92],0,resume,
+1215661,Core_0,0,T,Low[92],0,preempt,
+1215674,Core_0,0,T,Low[92],0,resume,
+1215800,Core_0,0,T,Low[92],0,preempt,
+1215814,Core_0,0,T,Low[92],0,resume,
+1215940,Core_0,0,T,Low[92],0,preempt,
+1215953,Core_0,0,T,Low[92],0,resume,
+1216079,Core_0,0,T,Low[92],0,preempt,
+1216093,Core_0,0,T,Low[92],0,resume,
+1216219,Core_0,0,T,Low[92],0,preempt,
+1216232,Core_0,0,T,Low[92],0,resume,
+1216353,Core_0,0,STI,TICK,0,trigger,202
+1216359,Core_0,0,STI,tag0_event,0,trigger,13600
+1216382,Core_0,0,T,Low[92],0,preempt,
+1216395,Core_0,0,T,Low[92],0,resume,
+1216521,Core_0,0,T,Low[92],0,preempt,
+1216535,Core_0,0,T,Low[92],0,resume,
+1216661,Core_0,0,T,Low[92],0,preempt,
+1216674,Core_0,0,T,Low[92],0,resume,
+1216800,Core_0,0,T,Low[92],0,preempt,
+1216814,Core_0,0,T,Low[92],0,resume,
+1216940,Core_0,0,T,Low[92],0,preempt,
+1216953,Core_0,0,T,Low[92],0,resume,
+1217079,Core_0,0,T,Low[92],0,preempt,
+1217093,Core_0,0,T,Low[92],0,resume,
+1217219,Core_0,0,T,Low[92],0,preempt,
+1217232,Core_0,0,T,Low[92],0,resume,
+1217353,Core_0,0,STI,TICK,0,trigger,203
+1217359,Core_0,0,STI,tag0_event,0,trigger,13600
+1217382,Core_0,0,T,Low[92],0,preempt,
+1217395,Core_0,0,T,Low[92],0,resume,
+1217521,Core_0,0,T,Low[92],0,preempt,
+1217534,Core_0,0,T,Low[92],0,resume,
+1217661,Core_0,0,T,Low[92],0,preempt,
+1217674,Core_0,0,T,Low[92],0,resume,
+1217800,Core_0,0,T,Low[92],0,preempt,
+1217813,Core_0,0,T,Low[92],0,resume,
+1217940,Core_0,0,T,Low[92],0,preempt,
+1217953,Core_0,0,T,Low[92],0,resume,
+1218079,Core_0,0,T,Low[92],0,preempt,
+1218092,Core_0,0,T,Low[92],0,resume,
+1218219,Core_0,0,T,Low[92],0,preempt,
+1218232,Core_0,0,T,Low[92],0,resume,
+1218353,Core_0,0,STI,TICK,0,trigger,204
+1218359,Core_0,0,STI,tag0_event,0,trigger,13600
+1218382,Core_0,0,T,Low[92],0,preempt,
+1218395,Core_0,0,T,Low[92],0,resume,
+1218521,Core_0,0,T,Low[92],0,preempt,
+1218534,Core_0,0,T,Low[92],0,resume,
+1218661,Core_0,0,T,Low[92],0,preempt,
+1218674,Core_0,0,T,Low[92],0,resume,
+1218800,Core_0,0,T,Low[92],0,preempt,
+1218813,Core_0,0,T,Low[92],0,resume,
+1218940,Core_0,0,T,Low[92],0,preempt,
+1218953,Core_0,0,T,Low[92],0,resume,
+1219079,Core_0,0,T,Low[92],0,preempt,
+1219092,Core_0,0,T,Low[92],0,resume,
+1219219,Core_0,0,T,Low[92],0,preempt,
+1219232,Core_0,0,T,Low[92],0,resume,
+1219353,Core_0,0,STI,TICK,0,trigger,205
+1219359,Core_0,0,STI,tag0_event,0,trigger,13600
+1219381,Core_0,0,T,Low[92],0,preempt,
+1219395,Core_0,0,T,Low[92],0,resume,
+1219521,Core_0,0,T,Low[92],0,preempt,
+1219534,Core_0,0,T,Low[92],0,resume,
+1219660,Core_0,0,T,Low[92],0,preempt,
+1219674,Core_0,0,T,Low[92],0,resume,
+1219800,Core_0,0,T,Low[92],0,preempt,
+1219813,Core_0,0,T,Low[92],0,resume,
+1219939,Core_0,0,T,Low[92],0,preempt,
+1219953,Core_0,0,T,Low[92],0,resume,
+1220079,Core_0,0,T,Low[92],0,preempt,
+1220092,Core_0,0,T,Low[92],0,resume,
+1220218,Core_0,0,T,Low[92],0,preempt,
+1220232,Core_0,0,T,Low[92],0,resume,
+1220353,Core_0,0,STI,TICK,0,trigger,206
+1220359,Core_0,0,STI,tag0_event,0,trigger,13600
+1220381,Core_0,0,T,Low[92],0,preempt,
+1220394,Core_0,0,T,Low[92],0,resume,
+1220521,Core_0,0,T,Low[92],0,preempt,
+1220534,Core_0,0,T,Low[92],0,resume,
+1220660,Core_0,0,T,Low[92],0,preempt,
+1220673,Core_0,0,T,Low[92],0,resume,
+1220800,Core_0,0,T,Low[92],0,preempt,
+1220813,Core_0,0,T,Low[92],0,resume,
+1220939,Core_0,0,T,Low[92],0,preempt,
+1220952,Core_0,0,T,Low[92],0,resume,
+1221079,Core_0,0,T,Low[92],0,preempt,
+1221092,Core_0,0,T,Low[92],0,resume,
+1221218,Core_0,0,T,Low[92],0,preempt,
+1221231,Core_0,0,T,Low[92],0,resume,
+1221353,Core_0,0,STI,TICK,0,trigger,207
+1221359,Core_0,0,STI,tag0_event,0,trigger,13600
+1221381,Core_0,0,T,Low[92],0,preempt,
+1221394,Core_0,0,T,Low[92],0,resume,
+1221521,Core_0,0,T,Low[92],0,preempt,
+1221534,Core_0,0,T,Low[92],0,resume,
+1221660,Core_0,0,T,Low[92],0,preempt,
+1221673,Core_0,0,T,Low[92],0,resume,
+1221800,Core_0,0,T,Low[92],0,preempt,
+1221813,Core_0,0,T,Low[92],0,resume,
+1221939,Core_0,0,T,Low[92],0,preempt,
+1221952,Core_0,0,T,Low[92],0,resume,
+1222079,Core_0,0,T,Low[92],0,preempt,
+1222092,Core_0,0,T,Low[92],0,resume,
+1222218,Core_0,0,T,Low[92],0,preempt,
+1222231,Core_0,0,T,Low[92],0,resume,
+1222353,Core_0,0,STI,TICK,0,trigger,208
+1222359,Core_0,0,STI,tag0_event,0,trigger,13600
+1222381,Core_0,0,T,Low[92],0,preempt,
+1222394,Core_0,0,T,Low[92],0,resume,
+1222520,Core_0,0,T,Low[92],0,preempt,
+1222534,Core_0,0,T,Low[92],0,resume,
+1222559,Core_0,0,STI,sem,0,trigger,give 0x8001a500
+1222581,Core_1,0,T,IDLE1[3],0,preempt,
+1222595,Core_1,0,T,Runner[1],0,resume,
+1222614,Core_1,0,STI,sem,0,trigger,take 0x8001a500
+1222676,Core_0,0,STI,task,0,trigger,priority_inherit Med[93] pri:4
+1222721,Core_1,0,STI,sem,0,trigger,give 0x8001a5b0
+1222732,Core_0,0,T,Low[92],0,preempt,
+1222744,Core_0,0,T,Med[93],0,resume,
+1222836,Core_1,0,T,Runner[1],0,preempt,
+1222849,Core_1,0,T,IDLE0[2],0,resume,
+1222861,Core_0,0,T,Med[93],0,preempt,
+1222874,Core_0,0,T,Med[93],0,resume,
+1222991,Core_0,0,T,Med[93],0,preempt,
+1223004,Core_0,0,T,Med[93],0,resume,
+1223121,Core_0,0,T,Med[93],0,preempt,
+1223134,Core_0,0,T,Med[93],0,resume,
+1223251,Core_0,0,T,Med[93],0,preempt,
+1223264,Core_0,0,T,Med[93],0,resume,
+1223353,Core_0,0,STI,TICK,0,trigger,209
+1223359,Core_0,0,STI,tag0_event,0,trigger,13600
+1223404,Core_0,0,T,Med[93],0,preempt,
+1223418,Core_0,0,T,Med[93],0,resume,
+1223534,Core_0,0,T,Med[93],0,preempt,
+1223548,Core_0,0,T,Med[93],0,resume,
+1223665,Core_0,0,T,Med[93],0,preempt,
+1223678,Core_0,0,T,Med[93],0,resume,
+1223795,Core_0,0,T,Med[93],0,preempt,
+1223808,Core_0,0,T,Med[93],0,resume,
+1223925,Core_0,0,T,Med[93],0,preempt,
+1223938,Core_0,0,T,Med[93],0,resume,
+1224055,Core_0,0,T,Med[93],0,preempt,
+1224068,Core_0,0,T,Med[93],0,resume,
+1224185,Core_0,0,T,Med[93],0,preempt,
+1224198,Core_0,0,T,Med[93],0,resume,
+1224315,Core_0,0,T,Med[93],0,preempt,
+1224328,Core_0,0,T,Med[93],0,resume,
+1224353,Core_0,0,STI,TICK,0,trigger,210
+1224359,Core_0,0,STI,tag0_event,0,trigger,13600
+1224468,Core_0,0,T,Med[93],0,preempt,
+1224481,Core_0,0,T,Med[93],0,resume,
+1224598,Core_0,0,T,Med[93],0,preempt,
+1224611,Core_0,0,T,Med[93],0,resume,
+1224728,Core_0,0,T,Med[93],0,preempt,
+1224741,Core_0,0,T,Med[93],0,resume,
+1224858,Core_0,0,T,Med[93],0,preempt,
+1224872,Core_0,0,T,Med[93],0,resume,
+1224988,Core_0,0,T,Med[93],0,preempt,
+1225002,Core_0,0,T,Med[93],0,resume,
+1225118,Core_0,0,T,Med[93],0,preempt,
+1225132,Core_0,0,T,Med[93],0,resume,
+1225248,Core_0,0,T,Med[93],0,preempt,
+1225262,Core_0,0,T,Med[93],0,resume,
+1225353,Core_0,0,STI,TICK,0,trigger,211
+1225359,Core_0,0,STI,tag0_event,0,trigger,13600
+1225402,Core_0,0,T,Med[93],0,preempt,
+1225415,Core_0,0,T,Med[93],0,resume,
+1225532,Core_0,0,T,Med[93],0,preempt,
+1225545,Core_0,0,T,Med[93],0,resume,
+1225662,Core_0,0,T,Med[93],0,preempt,
+1225675,Core_0,0,T,Med[93],0,resume,
+1225792,Core_0,0,T,Med[93],0,preempt,
+1225805,Core_0,0,T,Med[93],0,resume,
+1225922,Core_0,0,T,Med[93],0,preempt,
+1225935,Core_0,0,T,Med[93],0,resume,
+1226052,Core_0,0,T,Med[93],0,preempt,
+1226065,Core_0,0,T,Med[93],0,resume,
+1226182,Core_0,0,T,Med[93],0,preempt,
+1226195,Core_0,0,T,Med[93],0,resume,
+1226312,Core_0,0,T,Med[93],0,preempt,
+1226325,Core_0,0,T,Med[93],0,resume,
+1226353,Core_0,0,STI,TICK,0,trigger,212
+1226359,Core_0,0,STI,tag0_event,0,trigger,13600
+1226466,Core_0,0,T,Med[93],0,preempt,
+1226479,Core_0,0,T,Med[93],0,resume,
+1226596,Core_0,0,T,Med[93],0,preempt,
+1226609,Core_0,0,T,Med[93],0,resume,
+1226726,Core_0,0,T,Med[93],0,preempt,
+1226739,Core_0,0,T,Med[93],0,resume,
+1226856,Core_0,0,T,Med[93],0,preempt,
+1226869,Core_0,0,T,Med[93],0,resume,
+1226986,Core_0,0,T,Med[93],0,preempt,
+1226999,Core_0,0,T,Med[93],0,resume,
+1227116,Core_0,0,T,Med[93],0,preempt,
+1227129,Core_0,0,T,Med[93],0,resume,
+1227246,Core_0,0,T,Med[93],0,preempt,
+1227259,Core_0,0,T,Med[93],0,resume,
+1227353,Core_0,0,STI,TICK,0,trigger,213
+1227359,Core_0,0,STI,tag0_event,0,trigger,13600
+1227399,Core_0,0,T,Med[93],0,preempt,
+1227413,Core_0,0,T,Med[93],0,resume,
+1227529,Core_0,0,T,Med[93],0,preempt,
+1227543,Core_0,0,T,Med[93],0,resume,
+1227659,Core_0,0,T,Med[93],0,preempt,
+1227673,Core_0,0,T,Med[93],0,resume,
+1227789,Core_0,0,T,Med[93],0,preempt,
+1227803,Core_0,0,T,Med[93],0,resume,
+1227920,Core_0,0,T,Med[93],0,preempt,
+1227933,Core_0,0,T,Med[93],0,resume,
+1228050,Core_0,0,T,Med[93],0,preempt,
+1228063,Core_0,0,T,Med[93],0,resume,
+1228180,Core_0,0,T,Med[93],0,preempt,
+1228193,Core_0,0,T,Med[93],0,resume,
+1228310,Core_0,0,T,Med[93],0,preempt,
+1228323,Core_0,0,T,Med[93],0,resume,
+1228353,Core_0,0,STI,TICK,0,trigger,214
+1228359,Core_0,0,STI,tag0_event,0,trigger,13600
+1228463,Core_0,0,T,Med[93],0,preempt,
+1228476,Core_0,0,T,Med[93],0,resume,
+1228593,Core_0,0,T,Med[93],0,preempt,
+1228606,Core_0,0,T,Med[93],0,resume,
+1228723,Core_0,0,T,Med[93],0,preempt,
+1228736,Core_0,0,T,Med[93],0,resume,
+1228853,Core_0,0,T,Med[93],0,preempt,
+1228866,Core_0,0,T,Med[93],0,resume,
+1228983,Core_0,0,T,Med[93],0,preempt,
+1228996,Core_0,0,T,Med[93],0,resume,
+1229113,Core_0,0,T,Med[93],0,preempt,
+1229127,Core_0,0,T,Med[93],0,resume,
+1229243,Core_0,0,T,Med[93],0,preempt,
+1229257,Core_0,0,T,Med[93],0,resume,
+1229353,Core_0,0,STI,TICK,0,trigger,215
+1229359,Core_0,0,STI,tag0_event,0,trigger,13600
+1229397,Core_0,0,T,Med[93],0,preempt,
+1229410,Core_0,0,T,Med[93],0,resume,
+1229527,Core_0,0,T,Med[93],0,preempt,
+1229540,Core_0,0,T,Med[93],0,resume,
+1229657,Core_0,0,T,Med[93],0,preempt,
+1229670,Core_0,0,T,Med[93],0,resume,
+1229787,Core_0,0,T,Med[93],0,preempt,
+1229800,Core_0,0,T,Med[93],0,resume,
+1229917,Core_0,0,T,Med[93],0,preempt,
+1229930,Core_0,0,T,Med[93],0,resume,
+1230047,Core_0,0,T,Med[93],0,preempt,
+1230060,Core_0,0,T,Med[93],0,resume,
+1230177,Core_0,0,T,Med[93],0,preempt,
+1230190,Core_0,0,T,Med[93],0,resume,
+1230307,Core_0,0,T,Med[93],0,preempt,
+1230320,Core_0,0,T,Med[93],0,resume,
+1230353,Core_0,0,STI,TICK,0,trigger,216
+1230359,Core_0,0,STI,tag0_event,0,trigger,13600
+1230461,Core_0,0,T,Med[93],0,preempt,
+1230474,Core_0,0,T,Med[93],0,resume,
+1230591,Core_0,0,T,Med[93],0,preempt,
+1230604,Core_0,0,T,Med[93],0,resume,
+1230721,Core_0,0,T,Med[93],0,preempt,
+1230734,Core_0,0,T,Med[93],0,resume,
+1230851,Core_0,0,T,Med[93],0,preempt,
+1230864,Core_0,0,T,Med[93],0,resume,
+1230981,Core_0,0,T,Med[93],0,preempt,
+1230994,Core_0,0,T,Med[93],0,resume,
+1231111,Core_0,0,T,Med[93],0,preempt,
+1231124,Core_0,0,T,Med[93],0,resume,
+1231241,Core_0,0,T,Med[93],0,preempt,
+1231254,Core_0,0,T,Med[93],0,resume,
+1231353,Core_0,0,STI,TICK,0,trigger,217
+1231359,Core_0,0,STI,tag0_event,0,trigger,13600
+1231394,Core_0,0,T,Med[93],0,preempt,
+1231407,Core_0,0,T,Med[93],0,resume,
+1231524,Core_0,0,T,Med[93],0,preempt,
+1231537,Core_0,0,T,Med[93],0,resume,
+1231654,Core_0,0,T,Med[93],0,preempt,
+1231668,Core_0,0,T,Med[93],0,resume,
+1231784,Core_0,0,T,Med[93],0,preempt,
+1231798,Core_0,0,T,Med[93],0,resume,
+1231914,Core_0,0,T,Med[93],0,preempt,
+1231928,Core_0,0,T,Med[93],0,resume,
+1232044,Core_0,0,T,Med[93],0,preempt,
+1232058,Core_0,0,T,Med[93],0,resume,
+1232175,Core_0,0,T,Med[93],0,preempt,
+1232188,Core_0,0,T,Med[93],0,resume,
+1232305,Core_0,0,T,Med[93],0,preempt,
+1232318,Core_0,0,T,Med[93],0,resume,
+1232353,Core_0,0,STI,TICK,0,trigger,218
+1232359,Core_0,0,STI,tag0_event,0,trigger,13600
+1232458,Core_0,0,T,Med[93],0,preempt,
+1232471,Core_0,0,T,Med[93],0,resume,
+1232496,Core_0,0,STI,sem,0,trigger,take 0x8001a5b0
+1232611,Core_0,0,T,Med[93],0,preempt,
+1232625,Core_0,0,T,Med[93],0,resume,
+1232741,Core_0,0,T,Med[93],0,preempt,
+1232754,Core_0,0,T,Med[93],0,resume,
+1232871,Core_0,0,T,Med[93],0,preempt,
+1232884,Core_0,0,T,Med[93],0,resume,
+1233000,Core_0,0,T,Med[93],0,preempt,
+1233014,Core_0,0,T,Med[93],0,resume,
+1233130,Core_0,0,T,Med[93],0,preempt,
+1233143,Core_0,0,T,Med[93],0,resume,
+1233260,Core_0,0,T,Med[93],0,preempt,
+1233273,Core_0,0,T,Med[93],0,resume,
+1233353,Core_0,0,STI,TICK,0,trigger,219
+1233359,Core_0,0,STI,tag0_event,0,trigger,13600
+1233413,Core_0,0,T,Med[93],0,preempt,
+1233426,Core_0,0,T,Med[93],0,resume,
+1233542,Core_0,0,T,Med[93],0,preempt,
+1233555,Core_0,0,T,Med[93],0,resume,
+1233672,Core_0,0,T,Med[93],0,preempt,
+1233685,Core_0,0,T,Med[93],0,resume,
+1233802,Core_0,0,T,Med[93],0,preempt,
+1233815,Core_0,0,T,Med[93],0,resume,
+1233931,Core_0,0,T,Med[93],0,preempt,
+1233944,Core_0,0,T,Med[93],0,resume,
+1234061,Core_0,0,T,Med[93],0,preempt,
+1234074,Core_0,0,T,Med[93],0,resume,
+1234191,Core_0,0,T,Med[93],0,preempt,
+1234204,Core_0,0,T,Med[93],0,resume,
+1234320,Core_0,0,T,Med[93],0,preempt,
+1234333,Core_0,0,T,Med[93],0,resume,
+1234353,Core_0,0,STI,TICK,0,trigger,220
+1234359,Core_0,0,STI,tag0_event,0,trigger,13600
+1234473,Core_0,0,T,Med[93],0,preempt,
+1234486,Core_0,0,T,Med[93],0,resume,
+1234603,Core_0,0,T,Med[93],0,preempt,
+1234616,Core_0,0,T,Med[93],0,resume,
+1234732,Core_0,0,T,Med[93],0,preempt,
+1234746,Core_0,0,T,Med[93],0,resume,
+1234862,Core_0,0,T,Med[93],0,preempt,
+1234875,Core_0,0,T,Med[93],0,resume,
+1234992,Core_0,0,T,Med[93],0,preempt,
+1235005,Core_0,0,T,Med[93],0,resume,
+1235121,Core_0,0,T,Med[93],0,preempt,
+1235135,Core_0,0,T,Med[93],0,resume,
+1235251,Core_0,0,T,Med[93],0,preempt,
+1235264,Core_0,0,T,Med[93],0,resume,
+1235353,Core_0,0,STI,TICK,0,trigger,221
+1235359,Core_0,0,STI,tag0_event,0,trigger,13600
+1235404,Core_0,0,T,Med[93],0,preempt,
+1235417,Core_0,0,T,Med[93],0,resume,
+1235534,Core_0,0,T,Med[93],0,preempt,
+1235547,Core_0,0,T,Med[93],0,resume,
+1235663,Core_0,0,T,Med[93],0,preempt,
+1235677,Core_0,0,T,Med[93],0,resume,
+1235793,Core_0,0,T,Med[93],0,preempt,
+1235806,Core_0,0,T,Med[93],0,resume,
+1235923,Core_0,0,T,Med[93],0,preempt,
+1235936,Core_0,0,T,Med[93],0,resume,
+1236052,Core_0,0,T,Med[93],0,preempt,
+1236066,Core_0,0,T,Med[93],0,resume,
+1236182,Core_0,0,T,Med[93],0,preempt,
+1236195,Core_0,0,T,Med[93],0,resume,
+1236312,Core_0,0,T,Med[93],0,preempt,
+1236325,Core_0,0,T,Med[93],0,resume,
+1236353,Core_0,0,STI,TICK,0,trigger,222
+1236359,Core_0,0,STI,tag0_event,0,trigger,13600
+1236465,Core_0,0,T,Med[93],0,preempt,
+1236478,Core_0,0,T,Med[93],0,resume,
+1236594,Core_0,0,T,Med[93],0,preempt,
+1236607,Core_0,0,T,Med[93],0,resume,
+1236724,Core_0,0,T,Med[93],0,preempt,
+1236737,Core_0,0,T,Med[93],0,resume,
+1236854,Core_0,0,T,Med[93],0,preempt,
+1236867,Core_0,0,T,Med[93],0,resume,
+1236983,Core_0,0,T,Med[93],0,preempt,
+1236996,Core_0,0,T,Med[93],0,resume,
+1237113,Core_0,0,T,Med[93],0,preempt,
+1237126,Core_0,0,T,Med[93],0,resume,
+1237243,Core_0,0,T,Med[93],0,preempt,
+1237256,Core_0,0,T,Med[93],0,resume,
+1237353,Core_0,0,STI,TICK,0,trigger,223
+1237359,Core_0,0,STI,tag0_event,0,trigger,13600
+1237396,Core_0,0,T,Med[93],0,preempt,
+1237409,Core_0,0,T,Med[93],0,resume,
+1237525,Core_0,0,T,Med[93],0,preempt,
+1237538,Core_0,0,T,Med[93],0,resume,
+1237655,Core_0,0,T,Med[93],0,preempt,
+1237668,Core_0,0,T,Med[93],0,resume,
+1237784,Core_0,0,T,Med[93],0,preempt,
+1237798,Core_0,0,T,Med[93],0,resume,
+1237914,Core_0,0,T,Med[93],0,preempt,
+1237927,Core_0,0,T,Med[93],0,resume,
+1238044,Core_0,0,T,Med[93],0,preempt,
+1238057,Core_0,0,T,Med[93],0,resume,
+1238173,Core_0,0,T,Med[93],0,preempt,
+1238187,Core_0,0,T,Med[93],0,resume,
+1238303,Core_0,0,T,Med[93],0,preempt,
+1238316,Core_0,0,T,Med[93],0,resume,
+1238353,Core_0,0,STI,TICK,0,trigger,224
+1238359,Core_0,0,STI,tag0_event,0,trigger,13600
+1238456,Core_0,0,T,Med[93],0,preempt,
+1238469,Core_0,0,T,Med[93],0,resume,
+1238586,Core_0,0,T,Med[93],0,preempt,
+1238599,Core_0,0,T,Med[93],0,resume,
+1238715,Core_0,0,T,Med[93],0,preempt,
+1238729,Core_0,0,T,Med[93],0,resume,
+1238845,Core_0,0,T,Med[93],0,preempt,
+1238858,Core_0,0,T,Med[93],0,resume,
+1238884,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1238891,Core_0,0,STI,task,0,trigger,priority_disinherit Med[93] pri:3
+1238918,Core_0,0,T,Med[93],0,preempt,
+1238932,Core_0,0,T,Low[92],0,resume,
+1238947,Core_0,0,STI,mutex,0,trigger,take 0x80019f80
+1239074,Core_0,0,T,Low[92],0,preempt,
+1239087,Core_0,0,T,Low[92],0,resume,
+1239203,Core_0,0,T,Low[92],0,preempt,
+1239216,Core_0,0,T,Low[92],0,resume,
+1239333,Core_0,0,T,Low[92],0,preempt,
+1239346,Core_0,0,T,Low[92],0,resume,
+1239364,Core_0,0,STI,TICK,0,trigger,225
+1239370,Core_0,0,STI,tag0_event,0,trigger,13600
+1239486,Core_0,0,T,Low[92],0,preempt,
+1239499,Core_0,0,T,Low[92],0,resume,
+1239616,Core_0,0,T,Low[92],0,preempt,
+1239629,Core_0,0,T,Low[92],0,resume,
+1239745,Core_0,0,T,Low[92],0,preempt,
+1239758,Core_0,0,T,Low[92],0,resume,
+1239875,Core_0,0,T,Low[92],0,preempt,
+1239888,Core_0,0,T,Low[92],0,resume,
+1240005,Core_0,0,T,Low[92],0,preempt,
+1240018,Core_0,0,T,Low[92],0,resume,
+1240134,Core_0,0,T,Low[92],0,preempt,
+1240147,Core_0,0,T,Low[92],0,resume,
+1240264,Core_0,0,T,Low[92],0,preempt,
+1240277,Core_0,0,T,Low[92],0,resume,
+1240353,Core_0,0,STI,TICK,0,trigger,226
+1240359,Core_0,0,STI,tag0_event,0,trigger,13600
+1240417,Core_0,0,T,Low[92],0,preempt,
+1240430,Core_0,0,T,Low[92],0,resume,
+1240546,Core_0,0,T,Low[92],0,preempt,
+1240560,Core_0,0,T,Low[92],0,resume,
+1240585,Core_0,0,STI,mutex,0,trigger,give 0x80019f80
+1240612,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1240620,Core_0,0,STI,task,0,trigger,priority_disinherit Low[92] pri:2
+1240646,Core_0,0,T,Low[92],0,preempt,
+1240661,Core_0,0,T,High[94],0,resume,
+1240676,Core_0,0,STI,mutex,0,trigger,take 0x80019ed0
+1240701,Core_0,0,STI,sem,0,trigger,give 0x8001a3a0
+1240723,Core_1,0,T,IDLE0[2],0,preempt,
+1240737,Core_1,0,T,Runner[1],0,resume,
+1240756,Core_1,0,STI,sem,0,trigger,take 0x8001a3a0
+1240768,Core_0,0,STI,mutex,0,trigger,give 0x80019ed0
+1240791,Core_0,0,STI,task,0,trigger,delete High[94]
+1240811,Core_0,0,T,High[94],0,preempt,
+1240824,Core_0,0,T,IDLE1[3],0,resume,
+1240898,Core_1,0,T,Runner[1],0,preempt,
+1240914,Core_1,0,T,IDLE0[2],0,resume,
+1240925,Core_0,0,T,IDLE1[3],0,preempt,
+1240940,Core_0,0,T,Med[93],0,resume,
+1240965,Core_1,0,T,IDLE0[2],0,preempt,
+1240981,Core_1,0,T,IDLE1[3],0,resume,
+1240992,Core_0,0,STI,sem,0,trigger,give 0x8001a240
+1241018,Core_0,0,T,Med[93],0,preempt,
+1241033,Core_0,0,T,Runner[1],0,resume,
+1241048,Core_0,0,STI,sem,0,trigger,take 0x8001a240
+1241062,Core_0,0,STI,interval_stop,0,trigger,8 tid:1
+1241073,Core_0,0,STI,mutex,0,trigger,delete 0x80019ed0
+1241106,Core_0,0,STI,mutex,0,trigger,delete 0x80019f80
+1241140,Core_0,0,STI,sem,0,trigger,delete 0x8001a030
+1241173,Core_0,0,STI,sem,0,trigger,delete 0x8001a0e0
+1241207,Core_0,0,STI,sem,0,trigger,delete 0x8001a190
+1241240,Core_0,0,STI,sem,0,trigger,delete 0x8001a240
+1241274,Core_0,0,STI,sem,0,trigger,delete 0x8001a2f0
+1241307,Core_0,0,STI,sem,0,trigger,delete 0x8001a3a0
+1241340,Core_0,0,STI,sem,0,trigger,delete 0x8001a450
+1241355,Core_0,0,STI,TICK,0,trigger,227
+1241361,Core_0,0,STI,tag0_event,0,trigger,12192
+1241397,Core_0,0,STI,sem,0,trigger,delete 0x8001a500
+1241431,Core_0,0,STI,sem,0,trigger,delete 0x8001a5b0
+1241466,Core_0,0,STI,interval_stop,0,trigger,0 tid:1
+1241526,Core_0,0,T,Runner[1],0,preempt,
+1241539,Core_0,0,T,Runner[1],0,resume,
+1241555,Core_0,0,T,Runner[1],0,preempt,
+1241568,Core_0,0,T,Runner[1],0,resume,
+1241689,Core_0,0,STI,interval_start,0,trigger,0 tid:1
+1241734,Core_0,0,STI,sem,0,trigger,create 0x80019ed0
+1241778,Core_0,0,STI,sem,0,trigger,create 0x80019f80
+1241821,Core_0,0,STI,sem,0,trigger,create 0x8001a030
+1241865,Core_0,0,STI,sem,0,trigger,create 0x8001a0e0
+1241982,Core_0,0,T,SR0[97],0,preempt,create pri:4
+1242034,Core_0,0,STI,sem,0,trigger,create 0x8001a260
+1242078,Core_0,0,STI,sem,0,trigger,create 0x8001a310
+1242121,Core_0,0,STI,sem,0,trigger,create 0x8001a3c0
+1242165,Core_0,0,STI,sem,0,trigger,create 0x8001a470
+1242283,Core_0,0,T,SR1[98],0,preempt,create pri:4
+1242301,Core_1,0,T,IDLE1[3],0,preempt,
+1242318,Core_1,0,T,SR1[98],0,resume,
+1242354,Core_0,0,STI,TICK,0,trigger,228
+1242360,Core_0,0,STI,tag0_event,0,trigger,18144
+1242371,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1242480,Core_0,0,T,SF[99],0,preempt,create pri:3
+1242493,Core_1,0,T,SR1[98],0,preempt,
+1242506,Core_1,0,T,IDLE0[2],0,resume,
+1242599,Core_0,0,T,SF[100],0,preempt,create pri:3
+1242614,Core_0,0,STI,interval_start,0,trigger,9 tid:1
+1242709,Core_0,0,T,Runner[1],0,preempt,
+1242720,Core_0,0,T,SR0[97],0,resume,
+1242746,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1242768,Core_1,0,T,IDLE0[2],0,preempt,
+1242782,Core_1,0,T,Runner[1],0,resume,
+1242801,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1242886,Core_1,0,STI,sem,0,trigger,take 0x8001a260
+1242897,Core_0,0,T,SR0[97],0,preempt,
+1242909,Core_0,0,T,IDLE1[3],0,resume,
+1242920,Core_1,0,STI,task,0,trigger,suspend SR0[97]
+1242937,Core_1,0,STI,task,0,trigger,suspend SR1[98]
+1242965,Core_1,0,STI,sem,0,trigger,give 0x80019f80
+1242990,Core_1,0,STI,sem,0,trigger,give 0x8001a310
+1243006,Core_1,0,T,Runner[1],0,preempt,
+1243020,Core_1,0,T,Runner[1],0,resume,
+1243036,Core_1,0,T,Runner[1],0,preempt,
+1243049,Core_1,0,T,Runner[1],0,resume,
+1243065,Core_1,0,STI,task,0,trigger,resume SR0[97]
+1243084,Core_0,0,T,IDLE1[3],0,preempt,
+1243100,Core_0,0,T,SR0[97],0,resume,
+1243112,Core_1,0,STI,task,0,trigger,resume SR1[98]
+1243131,Core_0,0,STI,sem,0,trigger,take 0x80019f80
+1243164,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1243234,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1243319,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1243339,Core_0,0,T,SR0[97],0,preempt,
+1243353,Core_0,0,T,SR0[97],0,resume,
+1243371,Core_0,0,STI,TICK,0,trigger,229
+1243377,Core_0,0,STI,tag0_event,0,trigger,18352
+1243396,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1243472,Core_1,0,T,Runner[1],0,preempt,
+1243483,Core_1,0,T,SR1[98],0,resume,
+1243495,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1243507,Core_1,0,STI,sem,0,trigger,take 0x8001a310
+1243518,Core_0,0,T,SR0[97],0,preempt,
+1243532,Core_0,0,T,SR0[97],0,resume,
+1243552,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1243572,Core_0,0,T,SR0[97],0,preempt,
+1243587,Core_0,0,T,Runner[1],0,resume,
+1243605,Core_0,0,STI,sem,0,trigger,take 0x8001a3c0
+1243690,Core_0,0,STI,sem,0,trigger,give 0x8001a470
+1243710,Core_1,0,T,SR1[98],0,preempt,
+1243724,Core_1,0,T,SR1[98],0,resume,
+1243743,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1243755,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1243780,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1243793,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1243804,Core_1,0,T,SR1[98],0,preempt,
+1243818,Core_1,0,T,SR1[98],0,resume,
+1243828,Core_0,0,T,Runner[1],0,preempt,
+1243844,Core_0,0,T,SR0[97],0,resume,
+1243854,Core_1,0,T,SR1[98],0,preempt,
+1243869,Core_1,0,T,Runner[1],0,resume,
+1243879,Core_0,0,T,SR0[97],0,preempt,
+1243893,Core_0,0,T,SR0[97],0,resume,
+1243904,Core_1,0,T,Runner[1],0,preempt,
+1243919,Core_1,0,T,SR1[98],0,resume,
+1243930,Core_0,0,T,SR0[97],0,preempt,
+1243945,Core_0,0,T,Runner[1],0,resume,
+1243955,Core_1,0,T,SR1[98],0,preempt,
+1243969,Core_1,0,T,SR1[98],0,resume,
+1243980,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1243994,Core_1,0,T,SR1[98],0,preempt,
+1244007,Core_1,0,T,SR1[98],0,resume,
+1244019,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1244034,Core_1,0,T,SR1[98],0,preempt,
+1244046,Core_1,0,T,IDLE0[2],0,resume,
+1244057,Core_0,0,T,Runner[1],0,preempt,
+1244070,Core_0,0,T,Runner[1],0,resume,
+1244080,Core_1,0,T,IDLE0[2],0,preempt,
+1244096,Core_1,0,T,IDLE1[3],0,resume,
+1244107,Core_0,0,T,Runner[1],0,preempt,
+1244120,Core_0,0,T,Runner[1],0,resume,
+1244136,Core_0,0,T,Runner[1],0,preempt,
+1244150,Core_0,0,T,Runner[1],0,resume,
+1244166,Core_0,0,T,Runner[1],0,preempt,
+1244179,Core_0,0,T,Runner[1],0,resume,
+1244199,Core_0,0,T,Runner[1],0,preempt,
+1244212,Core_0,0,T,Runner[1],0,resume,
+1244228,Core_0,0,T,Runner[1],0,preempt,
+1244241,Core_0,0,T,Runner[1],0,resume,
+1244259,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1244278,Core_1,0,T,IDLE1[3],0,preempt,
+1244294,Core_1,0,T,SR1[98],0,resume,
+1244306,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1244338,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1244365,Core_0,0,STI,TICK,0,trigger,230
+1244371,Core_0,0,STI,tag0_event,0,trigger,18352
+1244506,Core_0,0,T,Runner[1],0,preempt,
+1244517,Core_0,0,T,SR0[97],0,resume,
+1244527,Core_1,0,T,SR1[98],0,preempt,
+1244540,Core_1,0,T,IDLE0[2],0,resume,
+1244560,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1244582,Core_1,0,T,IDLE0[2],0,preempt,
+1244596,Core_1,0,T,Runner[1],0,resume,
+1244615,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1244700,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1244711,Core_0,0,T,SR0[97],0,preempt,
+1244723,Core_0,0,T,IDLE1[3],0,resume,
+1244744,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1244765,Core_0,0,T,IDLE1[3],0,preempt,
+1244781,Core_0,0,T,SR0[97],0,resume,
+1244799,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1244811,Core_1,0,STI,sem,0,trigger,give 0x8001a470
+1244846,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1244858,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1245016,Core_0,0,T,SR0[97],0,preempt,
+1245028,Core_0,0,T,IDLE0[2],0,resume,
+1245039,Core_1,0,T,Runner[1],0,preempt,
+1245050,Core_1,0,T,SR1[98],0,resume,
+1245065,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1245089,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1245111,Core_0,0,T,IDLE0[2],0,preempt,
+1245126,Core_0,0,T,Runner[1],0,resume,
+1245144,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1245163,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1245237,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1245253,Core_1,0,T,SR1[98],0,preempt,
+1245265,Core_1,0,T,IDLE1[3],0,resume,
+1245283,Core_1,0,T,IDLE1[3],0,preempt,
+1245298,Core_1,0,T,IDLE0[2],0,resume,
+1245310,Core_0,0,STI,sem,0,trigger,give 0x80019f80
+1245335,Core_0,0,STI,sem,0,trigger,give 0x8001a310
+1245352,Core_0,0,T,Runner[1],0,preempt,
+1245365,Core_0,0,T,Runner[1],0,resume,
+1245382,Core_0,0,STI,TICK,0,trigger,231
+1245388,Core_0,0,STI,tag0_event,0,trigger,18352
+1245404,Core_0,0,T,Runner[1],0,preempt,
+1245418,Core_0,0,T,Runner[1],0,resume,
+1245434,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1245455,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1245474,Core_1,0,T,IDLE0[2],0,preempt,
+1245490,Core_1,0,T,SR1[98],0,resume,
+1245509,Core_1,0,STI,sem,0,trigger,take 0x8001a310
+1245594,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1245605,Core_0,0,T,Runner[1],0,preempt,
+1245616,Core_0,0,T,SR0[97],0,resume,
+1245635,Core_0,0,STI,sem,0,trigger,take 0x80019f80
+1245720,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1245740,Core_1,0,T,SR1[98],0,preempt,
+1245751,Core_1,0,T,Runner[1],0,resume,
+1245769,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1245854,Core_1,0,STI,sem,0,trigger,give 0x8001a0e0
+1245874,Core_0,0,T,SR0[97],0,preempt,
+1245888,Core_0,0,T,SR0[97],0,resume,
+1245906,Core_0,0,STI,sem,0,trigger,take 0x8001a0e0
+1245918,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1245944,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1245956,Core_1,0,STI,sem,0,trigger,give 0x8001a470
+1245976,Core_0,0,T,SR0[97],0,preempt,
+1245990,Core_0,0,T,SR0[97],0,resume,
+1246011,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1246022,Core_0,0,T,SR0[97],0,preempt,
+1246036,Core_0,0,T,SR0[97],0,resume,
+1246063,Core_0,0,T,SR0[97],0,preempt,
+1246077,Core_0,0,T,SR0[97],0,resume,
+1246146,Core_0,0,T,SR0[97],0,preempt,
+1246160,Core_0,0,T,SR0[97],0,resume,
+1246170,Core_1,0,T,Runner[1],0,preempt,
+1246181,Core_1,0,T,SR1[98],0,resume,
+1246192,Core_0,0,T,SR0[97],0,preempt,
+1246205,Core_0,0,T,SR0[97],0,resume,
+1246217,Core_1,0,STI,sem,0,trigger,take 0x8001a470
+1246228,Core_0,0,T,SR0[97],0,preempt,
+1246242,Core_0,0,T,SR0[97],0,resume,
+1246262,Core_1,0,STI,sem,0,trigger,give 0x8001a260
+1246282,Core_0,0,T,SR0[97],0,preempt,
+1246297,Core_0,0,T,Runner[1],0,resume,
+1246307,Core_1,0,T,SR1[98],0,preempt,
+1246321,Core_1,0,T,SR1[98],0,resume,
+1246333,Core_0,0,STI,sem,0,trigger,take 0x8001a260
+1246344,Core_1,0,T,SR1[98],0,preempt,
+1246358,Core_1,0,T,SR1[98],0,resume,
+1246369,Core_0,0,T,Runner[1],0,preempt,
+1246384,Core_0,0,T,SR0[97],0,resume,
+1246394,Core_1,0,T,SR1[98],0,preempt,
+1246409,Core_1,0,T,Runner[1],0,resume,
+1246420,Core_0,0,STI,TICK,0,trigger,232
+1246426,Core_0,0,STI,tag0_event,0,trigger,18352
+1246436,Core_1,0,T,Runner[1],0,preempt,
+1246452,Core_1,0,T,SR1[98],0,resume,
+1246463,Core_0,0,T,SR0[97],0,preempt,
+1246477,Core_0,0,T,Runner[1],0,resume,
+1246488,Core_1,0,T,SR1[98],0,preempt,
+1246502,Core_1,0,T,SR1[98],0,resume,
+1246513,Core_0,0,STI,task,0,trigger,suspend SR0[97]
+1246527,Core_1,0,T,SR1[98],0,preempt,
+1246540,Core_1,0,T,SR1[98],0,resume,
+1246551,Core_0,0,STI,task,0,trigger,suspend SR1[98]
+1246567,Core_1,0,T,SR1[98],0,preempt,
+1246579,Core_1,0,T,IDLE1[3],0,resume,
+1246590,Core_0,0,T,Runner[1],0,preempt,
+1246603,Core_0,0,T,Runner[1],0,resume,
+1246613,Core_1,0,T,IDLE1[3],0,preempt,
+1246629,Core_1,0,T,IDLE0[2],0,resume,
+1246639,Core_0,0,T,Runner[1],0,preempt,
+1246653,Core_0,0,T,Runner[1],0,resume,
+1246669,Core_0,0,T,Runner[1],0,preempt,
+1246682,Core_0,0,T,Runner[1],0,resume,
+1246699,Core_0,0,T,Runner[1],0,preempt,
+1246712,Core_0,0,T,Runner[1],0,resume,
+1246731,Core_0,0,T,Runner[1],0,preempt,
+1246745,Core_0,0,T,Runner[1],0,resume,
+1246761,Core_0,0,T,Runner[1],0,preempt,
+1246774,Core_0,0,T,Runner[1],0,resume,
+1246792,Core_0,0,STI,task,0,trigger,resume SR1[98]
+1246811,Core_1,0,T,IDLE0[2],0,preempt,
+1246827,Core_1,0,T,SR1[98],0,resume,
+1246839,Core_0,0,STI,task,0,trigger,resume SR0[97]
+1246871,Core_1,0,STI,sem,0,trigger,give 0x8001a3c0
+1246894,Core_1,0,STI,task,0,trigger,delete SR1[98]
+1246965,Core_1,0,T,SR1[98],0,preempt,
+1246977,Core_1,0,T,IDLE1[3],0,resume,
+1246988,Core_0,0,T,Runner[1],0,preempt,
+1246999,Core_0,0,T,SR0[97],0,resume,
+1247024,Core_0,0,STI,sem,0,trigger,give 0x8001a030
+1247046,Core_1,0,T,IDLE1[3],0,preempt,
+1247061,Core_1,0,T,Runner[1],0,resume,
+1247075,Core_0,0,STI,task,0,trigger,delete SR0[97]
+1247088,Core_1,0,STI,sem,0,trigger,take 0x8001a030
+1247099,Core_0,0,T,SR0[97],0,preempt,
+1247111,Core_0,0,T,IDLE0[2],0,resume,
+1247137,Core_1,0,STI,sem,0,trigger,take 0x8001a3c0
+1247152,Core_1,0,STI,interval_stop,0,trigger,9 tid:1
+1247178,Core_1,0,T,Runner[1],0,preempt,
+1247191,Core_1,0,T,Runner[1],0,resume,
+1247218,Core_1,0,T,Runner[1],0,preempt,
+1247231,Core_1,0,T,Runner[1],0,resume,
+1247249,Core_1,0,T,Runner[1],0,preempt,
+1247262,Core_1,0,T,Runner[1],0,resume,
+1247289,Core_1,0,T,Runner[1],0,preempt,
+1247303,Core_1,0,T,Runner[1],0,resume,
+1247328,Core_1,0,STI,sem,0,trigger,delete 0x80019ed0
+1247360,Core_0,0,STI,TICK,0,trigger,233
+1247366,Core_0,0,STI,tag0_event,0,trigger,14656
+1247375,Core_1,0,STI,sem,0,trigger,delete 0x80019f80
+1247409,Core_1,0,STI,sem,0,trigger,delete 0x8001a030
+1247442,Core_1,0,STI,sem,0,trigger,delete 0x8001a0e0
+1247476,Core_1,0,STI,sem,0,trigger,delete 0x8001a260
+1247510,Core_1,0,STI,sem,0,trigger,delete 0x8001a310
+1247543,Core_1,0,STI,sem,0,trigger,delete 0x8001a3c0
+1247577,Core_1,0,STI,sem,0,trigger,delete 0x8001a470
+1247613,Core_1,0,STI,interval_stop,0,trigger,0 tid:1
+1247672,Core_1,0,T,Runner[1],0,preempt,
+1247685,Core_1,0,T,Runner[1],0,resume,
+1247702,Core_1,0,T,Runner[1],0,preempt,
+1247715,Core_1,0,T,Runner[1],0,resume,
+1247835,Core_1,0,STI,interval_start,0,trigger,0 tid:1
+1247879,Core_1,0,STI,sem,0,trigger,create 0x80019ed0
+1247891,Core_1,0,STI,interval_start,0,trigger,10 tid:1
+1247979,Core_1,0,T,Aff[103],0,preempt,create pri:4
+1247997,Core_0,0,T,IDLE0[2],0,preempt,
+1248013,Core_0,0,T,Aff[103],0,resume,
+1248041,Core_0,0,STI,task,0,trigger,affinity_set Aff[103] 0x1
+1248089,Core_0,0,T,Aff[103],0,preempt,
+1248103,Core_0,0,T,Aff[103],0,resume,
+1248117,Core_1,0,T,Aff[104],0,preempt,create pri:4
+1248134,Core_0,0,T,Aff[103],0,preempt,
+1248148,Core_0,0,T,Aff[103],0,resume,
+1248177,Core_0,0,T,Aff[103],0,preempt,
+1248191,Core_0,0,T,Aff[103],0,resume,
+1248218,Core_0,0,T,Aff[103],0,preempt,
+1248232,Core_0,0,T,Aff[103],0,resume,
+1248249,Core_0,0,T,Aff[103],0,preempt,
+1248263,Core_0,0,T,Aff[103],0,resume,
+1248278,Core_1,0,T,AffM[105],0,preempt,create pri:4
+1248295,Core_0,0,T,Aff[103],0,preempt,
+1248310,Core_0,0,T,AffM[105],0,resume,
+1248327,Core_0,0,STI,task,0,trigger,affinity_set AffM[105] 0x1
+1248411,Core_0,0,STI,TICK,0,trigger,234
+1248417,Core_0,0,STI,tag0_event,0,trigger,18880
+1248427,Core_1,0,T,Runner[1],0,preempt,
+1248438,Core_1,0,T,Aff[104],0,resume,
+1248455,Core_1,0,STI,task,0,trigger,affinity_set Aff[104] 0x2
+1248464,Core_0,0,T,AffM[105],0,preempt,
+1248479,Core_0,0,T,Aff[103],0,resume,
+1248513,Core_0,0,STI,sem,0,trigger,give 0x80019ed0
+1248532,Core_1,0,T,Aff[104],0,preempt,
+1248548,Core_1,0,T,Runner[1],0,resume,
+1248562,Core_0,0,STI,task,0,trigger,delete Aff[103]
+1248575,Core_1,0,STI,sem,0,trigger,take 0x80019ed0
+1248586,Core_0,0,T,Aff[103],0,preempt,
+1248597,Core_0,0,T,AffM[105],0,resume,
+1248615,Core_0,0,T,AffM[105],0,preempt,
+1248629,Core_0,0,T,AffM[105],0,resume,
+1248647,Core_0,0,T,AffM[105],0,preempt,
+1248661,Core_0,0,T,AffM[105],0,resume,
+1248730,Core_0,0,T,AffM[105],0,preempt,
+1248744,Core_0,0,T,AffM[105],0,resume,
+1248754,Core_1,0,T,Runner[1],0,preempt,
+1248765,Core_1,0,T,Aff[104],0,resume,
+1248775,Core_0,0,STI,task,0,trigger,affinity_set AffM[105] 0x2
+1248785,Core_1,0,T,Aff[104],0,preempt,
+1248798,Core_1,0,T,Aff[104],0,resume,
+1248817,Core_1,0,T,Aff[104],0,preempt,
+1248831,Core_1,0,T,Aff[104],0,resume,
+1248841,Core_0,0,T,AffM[105],0,preempt,
+1248858,Core_0,0,T,IDLE1[3],0,resume,
+1248869,Core_1,0,T,Aff[104],0,preempt,
+1248883,Core_1,0,T,AffM[105],0,resume,
+1248909,Core_1,0,T,AffM[105],0,preempt,
+1248924,Core_1,0,T,Aff[104],0,resume,
+1248940,Core_1,0,T,Aff[104],0,preempt,
+1248954,Core_1,0,T,AffM[105],0,resume,
+1248971,Core_1,0,T,AffM[105],0,preempt,
+1248985,Core_1,0,T,Aff[104],0,resume,
+1249001,Core_1,0,T,Aff[104],0,preempt,
+1249016,Core_1,0,T,AffM[105],0,resume,
+1249032,Core_1,0,T,AffM[105],0,preempt,
+1249046,Core_1,0,T,Aff[104],0,resume,
+1249072,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1249093,Core_0,0,T,IDLE1[3],0,preempt,
+1249109,Core_0,0,T,Runner[1],0,resume,
+1249123,Core_1,0,STI,task,0,trigger,delete Aff[104]
+1249136,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1249147,Core_1,0,T,Aff[104],0,preempt,
+1249158,Core_1,0,T,AffM[105],0,resume,
+1249175,Core_1,0,T,AffM[105],0,preempt,
+1249189,Core_1,0,T,AffM[105],0,resume,
+1249207,Core_1,0,T,AffM[105],0,preempt,
+1249221,Core_1,0,T,AffM[105],0,resume,
+1249290,Core_1,0,T,AffM[105],0,preempt,
+1249303,Core_1,0,T,AffM[105],0,resume,
+1249314,Core_0,0,T,Runner[1],0,preempt,
+1249326,Core_0,0,T,IDLE0[2],0,resume,
+1249337,Core_1,0,T,AffM[105],0,preempt,
+1249350,Core_1,0,T,AffM[105],0,resume,
+1249368,Core_1,0,T,AffM[105],0,preempt,
+1249382,Core_1,0,T,AffM[105],0,resume,
+1249393,Core_0,0,STI,TICK,0,trigger,235
+1249399,Core_0,0,STI,tag0_event,0,trigger,18880
+1249419,Core_1,0,STI,sem,0,trigger,give 0x80019ed0
+1249447,Core_1,0,STI,task,0,trigger,delete AffM[105]
+1249459,Core_0,0,T,IDLE0[2],0,preempt,
+1249473,Core_0,0,T,Runner[1],0,resume,
+1249484,Core_1,0,T,AffM[105],0,preempt,
+1249496,Core_1,0,T,IDLE1[3],0,resume,
+1249508,Core_0,0,STI,sem,0,trigger,take 0x80019ed0
+1249522,Core_0,0,STI,interval_stop,0,trigger,10 tid:1
+1249533,Core_0,0,STI,sem,0,trigger,delete 0x80019ed0
+1249568,Core_0,0,STI,interval_stop,0,trigger,0 tid:1
+1249627,Core_0,0,T,Runner[1],0,preempt,
+1249640,Core_0,0,T,Runner[1],0,resume,
+1249657,Core_0,0,T,Runner[1],0,preempt,
+1249670,Core_0,0,T,Runner[1],0,resume,
+1249790,Core_0,0,STI,interval_start,0,trigger,0 tid:1
+1249834,Core_0,0,STI,sem,0,trigger,create 0x80019ed0
+1249846,Core_0,0,STI,interval_start,0,trigger,11 tid:1
+1249934,Core_0,0,T,TL[109],0,preempt,create pri:3
+1250032,Core_0,0,T,Runner[1],0,preempt,
+1250046,Core_0,0,T,Med[93],0,resume,
+1250056,Core_1,0,T,IDLE1[3],0,preempt,
+1250071,Core_1,0,T,SF[99],0,resume,
+1250085,Core_0,0,STI,task,0,trigger,delete Med[93]
+1250101,Core_1,0,STI,task,0,trigger,delete SF[99]
+1250113,Core_0,0,T,Med[93],0,preempt,
+1250124,Core_0,0,T,SF[100],0,resume,
+1250135,Core_1,0,T,SF[99],0,preempt,
+1250146,Core_1,0,T,TL[109],0,resume,
+1250161,Core_0,0,STI,task,0,trigger,delete SF[100]
+1250173,Core_1,0,T,TL[109],0,preempt,
+1250186,Core_1,0,T,TL[109],0,resume,
+1250197,Core_0,0,T,SF[100],0,preempt,
+1250209,Core_0,0,T,IDLE0[2],0,resume,
+1250219,Core_1,0,T,TL[109],0,preempt,
+1250233,Core_1,0,T,TL[109],0,resume,
+1250260,Core_1,0,T,TL[109],0,preempt,
+1250273,Core_1,0,T,TL[109],0,resume,
+1250299,Core_1,0,T,TL[109],0,preempt,
+1250312,Core_1,0,T,TL[109],0,resume,
+1250331,Core_1,0,T,TL[109],0,preempt,
+1250344,Core_1,0,T,TL[109],0,resume,
+1250355,Core_0,0,STI,TICK,0,trigger,236
+1250361,Core_0,0,STI,tag0_event,0,trigger,18880
+1250371,Core_1,0,T,TL[109],0,preempt,
+1250384,Core_1,0,T,TL[109],0,resume,
+1250411,Core_1,0,T,TL[109],0,preempt,
+1250424,Core_1,0,T,TL[109],0,resume,
+1250450,Core_1,0,T,TL[109],0,preempt,
+1250463,Core_1,0,T,TL[109],0,resume,
+1250482,Core_1,0,T,TL[109],0,preempt,
+1250495,Core_1,0,T,TL[109],0,resume,
+1250522,Core_1,0,T,TL[109],0,preempt,
+1250535,Core_1,0,T,TL[109],0,resume,
+1250561,Core_1,0,T,TL[109],0,preempt,
+1250575,Core_1,0,T,TL[109],0,resume,
+1250593,Core_1,0,T,TL[109],0,preempt,
+1250606,Core_1,0,T,TL[109],0,resume,
+1250633,Core_1,0,T,TL[109],0,preempt,
+1250647,Core_1,0,T,TL[109],0,resume,
+1250674,Core_1,0,T,TL[109],0,preempt,
+1250687,Core_1,0,T,TL[109],0,resume,
+1250705,Core_1,0,T,TL[109],0,preempt,
+1250718,Core_1,0,T,TL[109],0,resume,
+1250745,Core_1,0,T,TL[109],0,preempt,
+1250758,Core_1,0,T,TL[109],0,resume,
+1250785,Core_1,0,T,TL[109],0,preempt,
+1250798,Core_1,0,T,TL[109],0,resume,
+1250816,Core_1,0,T,TL[109],0,preempt,
+1250830,Core_1,0,T,TL[109],0,resume,
+1250857,Core_1,0,T,TL[109],0,preempt,
+1250870,Core_1,0,T,TL[109],0,resume,
+1250897,Core_1,0,T,TL[109],0,preempt,
+1250910,Core_1,0,T,TL[109],0,resume,
+1250927,Core_1,0,T,TL[109],0,preempt,
+1250940,Core_1,0,T,TL[109],0,resume,
+1250956,Core_1,0,T,TL[109],0,preempt,
+1250969,Core_1,0,T,TL[109],0,resume,
+1250986,Core_1,0,T,TL[109],0,preempt,
+1250999,Core_1,0,T,TL[109],0,resume,
+1251015,Core_1,0,T,TL[109],0,preempt,
+1251029,Core_1,0,T,TL[109],0,resume,
+1251067,Core_1,0,T,TL[109],0,preempt,
+1251084,Core_1,0,T,IDLE1[3],0,resume,
+1251094,Core_0,0,T,IDLE0[2],0,preempt,
+1251110,Core_0,0,T,Low[92],0,resume,
+1251129,Core_0,0,STI,task,0,trigger,delete Low[92]
+1251145,Core_0,0,T,Low[92],0,preempt,

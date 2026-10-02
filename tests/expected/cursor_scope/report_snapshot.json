@@ -1,0 +1,542 @@
+{
+  "blocking_max": [
+    {
+      "gaps": 9,
+      "max": "2.559 ms",
+      "task": "CS[14]"
+    },
+    {
+      "gaps": 18,
+      "max": "2.351 ms",
+      "task": "CS[13]"
+    },
+    {
+      "gaps": 13,
+      "max": "2.262 ms",
+      "task": "CS[12]"
+    },
+    {
+      "gaps": 16,
+      "max": "2.182 ms",
+      "task": "CS[7]"
+    },
+    {
+      "gaps": 19,
+      "max": "2.161 ms",
+      "task": "CS[8]"
+    },
+    {
+      "gaps": 11,
+      "max": "2.116 ms",
+      "task": "CS[11]"
+    },
+    {
+      "gaps": 13,
+      "max": "2.068 ms",
+      "task": "CS[9]"
+    },
+    {
+      "gaps": 12,
+      "max": "2.018 ms",
+      "task": "CS[10]"
+    },
+    {
+      "gaps": 21,
+      "max": "1.970 ms",
+      "task": "CS[15]"
+    },
+    {
+      "gaps": 26,
+      "max": "1.752 ms",
+      "task": "CS[16]"
+    }
+  ],
+  "core_utilisation": [
+    {
+      "core": "Core_0",
+      "pct": 92.82
+    },
+    {
+      "core": "Core_1",
+      "pct": 92.19
+    },
+    {
+      "core": "Core_2",
+      "pct": 92.9
+    },
+    {
+      "core": "Core_3",
+      "pct": 94.11
+    }
+  ],
+  "exec_slice_max": [
+    {
+      "max": "867.000 \u00b5s",
+      "runs": 22,
+      "task": "CS[15]"
+    },
+    {
+      "max": "860.000 \u00b5s",
+      "runs": 20,
+      "task": "CS[8]"
+    },
+    {
+      "max": "834.000 \u00b5s",
+      "runs": 12,
+      "task": "CS[11]"
+    },
+    {
+      "max": "833.000 \u00b5s",
+      "runs": 13,
+      "task": "CS[10]"
+    },
+    {
+      "max": "833.000 \u00b5s",
+      "runs": 14,
+      "task": "CS[9]"
+    },
+    {
+      "max": "829.000 \u00b5s",
+      "runs": 14,
+      "task": "CS[12]"
+    },
+    {
+      "max": "709.000 \u00b5s",
+      "runs": 17,
+      "task": "CS[7]"
+    },
+    {
+      "max": "569.000 \u00b5s",
+      "runs": 19,
+      "task": "CS[13]"
+    },
+    {
+      "max": "549.000 \u00b5s",
+      "runs": 10,
+      "task": "CS[14]"
+    },
+    {
+      "max": "522.000 \u00b5s",
+      "runs": 27,
+      "task": "CS[16]"
+    }
+  ],
+  "findings": [
+    {
+      "id": "load_balance_ok",
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "text": "Load Balance Score 100% (\u03c3=0.7%, G=0.004) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "title": "Core Utilization balance"
+    },
+    {
+      "id": "top_cpu",
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "text": "Largest share of active CPU time: CS[15] (57.9%), CS[16] (46.5%), CS[8] (43.2%), CS[13] (38.2%), CS[7] (34.5%). High CPU share is not the same as a long worst-case slice.",
+      "title": "Highest CPU consumers"
+    },
+    {
+      "id": "exec_max",
+      "rule_id": "exec_max",
+      "severity": "info",
+      "text": "Longest observed slices: CS[15] (Max 867.000 \u00b5s), CS[8] (Max 860.000 \u00b5s), CS[11] (Max 834.000 \u00b5s), CS[10] (Max 833.000 \u00b5s), CS[9] (Max 833.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "title": "Largest execution-time maxima"
+    },
+    {
+      "id": "blocking",
+      "rule_id": "blocking",
+      "severity": "warning",
+      "text": "Tasks with the most off-CPU gaps: CS[16] (n=26, Max 1.752 ms), CS[15] (n=21, Max 1.970 ms), CS[8] (n=19, Max 2.161 ms), CS[13] (n=18, Max 2.351 ms), CS[7] (n=16, Max 2.182 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "title": "Off-CPU / scheduling-delay candidates"
+    },
+    {
+      "id": "thrashing",
+      "rule_id": "thrashing",
+      "severity": "warning",
+      "text": "High migration rate, short dwell, and/or ping-pong detected: CS[16] (Migr=18, Rate=3542.61/s \u00b7 2.571/tick, Dwell=181 \u00b5s, Ping=0); CS[10] (Migr=12, Rate=3517.00/s \u00b7 4.000/tick, Dwell=262 \u00b5s, Ping=2); CS[13] (Migr=12, Rate=3051.11/s \u00b7 3.000/tick, Dwell=197 \u00b5s, Ping=0); CS[15] (Migr=11, Rate=1896.55/s \u00b7 1.571/tick, Dwell=252 \u00b5s, Ping=1); CS[7] (Migr=11, Rate=3181.03/s \u00b7 1.833/tick, Dwell=192 \u00b5s, Ping=1). See Core Migrations and Core-Pair Migration Summary.",
+      "title": "Excessive core migration"
+    },
+    {
+      "id": "sync_bounce",
+      "rule_id": "sync_bounce",
+      "severity": "warning",
+      "text": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+      "title": "Mutex / semaphore core-boundary bounces"
+    }
+  ],
+  "generated": "<normalized-for-golden-fixture>",
+  "generator": "BTFViewer 1.0.1",
+  "investigation_findings": [
+    {
+      "affected_range": null,
+      "category": "blocking",
+      "comparison_basis": "off-CPU gap count and Max vs peers",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "blocking",
+      "limitations": [
+        "Confidence: Medium \u2014 measured gaps, mixed causes"
+      ],
+      "measured_values": [
+        {
+          "name": "n",
+          "unit": "",
+          "value": 26
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.752
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 21
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 1.97
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 19
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 2.161
+        },
+        {
+          "name": "n",
+          "unit": "",
+          "value": 18
+        },
+        {
+          "name": "Max",
+          "unit": "ms",
+          "value": 2.351
+        }
+      ],
+      "observation": "Tasks with the most off-CPU gaps: CS[16] (n=26, Max 1.752 ms), CS[15] (n=21, Max 1.970 ms), CS[8] (n=19, Max 2.161 ms), CS[13] (n=18, Max 2.351 ms), CS[7] (n=16, Max 2.182 ms). Cross-check Preemption Chain and Mutex/Semaphore. Off-CPU time is not necessarily resource blocking.",
+      "rank_score": 0.4975,
+      "rule_id": "blocking",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "sync",
+      "comparison_basis": "sync-object core bounces vs zero",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "sync_bounce",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "1 sync object(s) with Core bounce > 0. Cross-check Core-Pair Migration Summary Bounce %.",
+      "rank_score": 0.4975,
+      "rule_id": "sync_bounce",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "migration",
+      "comparison_basis": "migration rate / dwell / ping-pong vs heuristic thresholds",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "thrashing",
+      "limitations": [
+        "Confidence: Medium \u2014 heuristic threshold"
+      ],
+      "measured_values": [
+        {
+          "name": "Migr",
+          "unit": "",
+          "value": 18
+        },
+        {
+          "name": "Rate",
+          "unit": "",
+          "value": 3542.61
+        },
+        {
+          "name": "Dwell",
+          "unit": "\u00b5s",
+          "value": 181
+        },
+        {
+          "name": "Ping",
+          "unit": "",
+          "value": 0
+        },
+        {
+          "name": "Migr",
+          "unit": "",
+          "value": 12
+        },
+        {
+          "name": "Rate",
+          "unit": "",
+          "value": 3517
+        },
+        {
+          "name": "Dwell",
+          "unit": "\u00b5s",
+          "value": 262
+        },
+        {
+          "name": "Ping",
+          "unit": "",
+          "value": 2
+        }
+      ],
+      "observation": "High migration rate, short dwell, and/or ping-pong detected: CS[16] (Migr=18, Rate=3542.61/s \u00b7 2.571/tick, Dwell=181 \u00b5s, Ping=0); CS[10] (Migr=12, Rate=3517.00/s \u00b7 4.000/tick, Dwell=262 \u00b5s, Ping=2); CS[13] (Migr=12, Rate=3051.11/s \u00b7 3.000/tick, Dwell=197 \u00b5s, Ping=0); CS[15] (Migr=11, Rate=1896.55/s \u00b7 1.571/tick, Dwell=252 \u00b5s, Ping=1); CS[7] (Migr=11, Rate=3181.03/s \u00b7 1.833/tick, Dwell=192 \u00b5s, Ping=1). See Core Migrations and Core-Pair Migration Summary.",
+      "rank_score": 0.4975,
+      "rule_id": "thrashing",
+      "severity": "warning",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "observed slice maxima (not proven WCET)",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "exec_max",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 867
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 860
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 834
+        },
+        {
+          "name": "Max",
+          "unit": "\u00b5s",
+          "value": 833
+        }
+      ],
+      "observation": "Longest observed slices: CS[15] (Max 867.000 \u00b5s), CS[8] (Max 860.000 \u00b5s), CS[11] (Max 834.000 \u00b5s), CS[10] (Max 833.000 \u00b5s), CS[9] (Max 833.000 \u00b5s). See Execution Time Per Slice for the maximum observed slice. These are observed maxima, not proven WCET.",
+      "rank_score": 0.2575,
+      "rule_id": "exec_max",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "load",
+      "comparison_basis": "Gini of per-core utilization vs even distribution",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "load_balance_ok",
+      "limitations": [],
+      "measured_values": [
+        {
+          "name": "Score",
+          "unit": "%",
+          "value": 100
+        },
+        {
+          "name": "\u03c3",
+          "unit": "%",
+          "value": 0.7
+        },
+        {
+          "name": "G",
+          "unit": "",
+          "value": 0.004
+        }
+      ],
+      "observation": "Load Balance Score 100% (\u03c3=0.7%, G=0.004) \u2014 cores look reasonably balanced. A high score means even distribution, not healthy utilization.",
+      "rank_score": 0.2575,
+      "rule_id": "load_balance_ok",
+      "severity": "info",
+      "status": "new"
+    },
+    {
+      "affected_range": null,
+      "category": "execution",
+      "comparison_basis": "share of active CPU time in scope",
+      "entities": [],
+      "evidence_refs": [],
+      "id": "top_cpu",
+      "limitations": [],
+      "measured_values": [],
+      "observation": "Largest share of active CPU time: CS[15] (57.9%), CS[16] (46.5%), CS[8] (43.2%), CS[13] (38.2%), CS[7] (34.5%). High CPU share is not the same as a long worst-case slice.",
+      "rank_score": 0.2575,
+      "rule_id": "top_cpu",
+      "severity": "info",
+      "status": "new"
+    }
+  ],
+  "migrations_top": [
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 18,
+      "task": "CS[16]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 12,
+      "task": "CS[10]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 12,
+      "task": "CS[13]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 11,
+      "task": "CS[15]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 11,
+      "task": "CS[7]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 11,
+      "task": "CS[8]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 10,
+      "task": "CS[11]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2, Core_3",
+      "migrations": 10,
+      "task": "CS[9]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_3",
+      "migrations": 9,
+      "task": "CS[12]"
+    },
+    {
+      "dwell": "Core_0, Core_1, Core_2",
+      "migrations": 4,
+      "task": "CS[14]"
+    }
+  ],
+  "schema": "btf-viewer-stats/2",
+  "scope": {
+    "hi": 1030000,
+    "lo": 1020000,
+    "type": "C1-C2"
+  },
+  "summary": {
+    "context_switches": 172,
+    "gap_avg_ns": 16,
+    "gap_max_ns": 18,
+    "load_balance_score": 99.60754798129132,
+    "load_balance_sigma": 0.6947121706145654,
+    "migrated_tasks": 10,
+    "migrations": 108,
+    "missed_ticks": 0,
+    "segments": 176,
+    "span_ns": 10000,
+    "sti_events": 143,
+    "tasks": 12,
+    "tick_count": 11,
+    "tick_health": "good",
+    "tick_mode": "TICKLESS",
+    "time_scale": "us"
+  },
+  "sync_objects": [
+    {
+      "bounce_pct": 64.3,
+      "bounces": 18,
+      "holds": 28,
+      "issues": 0,
+      "kind": "sem",
+      "max_nest": 4,
+      "object": "sem 0x8001c930",
+      "p95_hold": "1.924 ms",
+      "p99_hold": "2.001 ms",
+      "status": "warning",
+      "waiters": 10
+    },
+    {
+      "bounce_pct": 0.0,
+      "bounces": 0,
+      "holds": 24,
+      "issues": 0,
+      "kind": "mutex",
+      "max_nest": 1,
+      "object": "mutex 0x8001c9e0",
+      "p95_hold": "264.000 \u00b5s",
+      "p99_hold": "277.000 \u00b5s",
+      "status": "ok",
+      "waiters": 0
+    }
+  ],
+  "tick_health": {
+    "avg_period_ns": 995,
+    "cv": 0.1221540579360211,
+    "max_gap_ns": 1192,
+    "missed_estimate": 0,
+    "mode": "tickless",
+    "status": "good",
+    "tick_count": 11
+  },
+  "time_scale": "us",
+  "top_tasks_cpu": [
+    {
+      "pct": 58.0,
+      "task": "CS[15]"
+    },
+    {
+      "pct": 50.81,
+      "task": "CS[16]"
+    },
+    {
+      "pct": 43.16,
+      "task": "CS[8]"
+    },
+    {
+      "pct": 39.33,
+      "task": "CS[13]"
+    },
+    {
+      "pct": 34.58,
+      "task": "CS[7]"
+    },
+    {
+      "pct": 34.12,
+      "task": "CS[10]"
+    },
+    {
+      "pct": 31.99,
+      "task": "CS[12]"
+    },
+    {
+      "pct": 30.2,
+      "task": "CS[9]"
+    },
+    {
+      "pct": 27.46,
+      "task": "CS[11]"
+    },
+    {
+      "pct": 22.37,
+      "task": "CS[14]"
+    }
+  ],
+  "trace_file": "migration_ping_pong.btf"
+}
