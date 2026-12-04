@@ -1,0 +1,238 @@
+import { TimelineTheme, TimelinePinch } from "timeline.slint";
+import { IconBtn } from "chrome.slint";
+
+export struct CpuLoadRow {
+    core: int,
+    y: length,
+    height: length,
+    label: string,
+    percent: string,
+    hover-label: string,
+    swatch: color,
+    collapsed: bool,
+    image: image,
+}
+
+export component CpuLoadPane inherits Rectangle {
+    in property <[CpuLoadRow]> rows;
+    in property <length> content-height;
+    in property <length> label-width;
+    in property <bool> core-view;
+    in property <float> hover-fraction: -1;
+    in property <bool> has-multiple-cores;
+    in property <bool> all-expanded;
+    in property <length> plot-width;
+    out property <length> header-height: root.core-view && root.has-multiple-cores ? 23px : 0px;
+    out property <length> scroll-top: -scroll.content-y;
+    out property <length> scroll-height: scroll.height;
+    private property <length> scroll-range: max(0px, root.content-height - scroll.height);
+    callback toggle-row(int);
+    callback toggle-all();
+    callback time-wheel(float, length, bool);
+    callback pinch-zoom(float, float);
+    callback hover-time(float, length);
+
+    background: TimelineTheme.panel;
+    clip: true;
+    accessible-role: groupbox;
+    accessible-label: "CPU Load";
+
+    TouchArea { }
+    if root.header-height > 0px: Rectangle {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.header-height;
+        IconBtn {
+            x: 4px;
+            y: 0px;
+            width: 22px;
+            height: 22px;
+            icon: root.all-expanded ? @image-url("icons/sections-collapse.svg")
+                : @image-url("icons/sections-expand.svg");
+            tip: root.all-expanded ? "Collapse all CPU load rows" : "Expand all CPU load rows";
+            clicked => { root.toggle-all(); }
+        }
+        Rectangle {
+            x: 0px;
+            y: parent.height - 1px;
+            width: parent.width;
+            height: 1px;
+            background: TimelineTheme.line;
+        }
+    }
+    // A native ScrollView can inset or clip the chart at either edge.
+    // Keep scrolling on the row axis and put the scrollbar in the label column.
+    scroll := Flickable {
+        y: root.header-height;
+        width: parent.width;
+        height: max(0px, parent.height - self.y);
+        content-width: self.width;
+        content-height: max(self.height, root.content-height);
+        mouse-drag-pan-enabled: false;
+        changed content-height => {
+            self.content-y = clamp(self.content-y, -root.scroll-range, 0px);
+        }
+        changed height => {
+            self.content-y = clamp(self.content-y, -root.scroll-range, 0px);
+        }
+        for row in root.rows: Rectangle {
+            y: row.y;
+            width: root.width;
+            height: row.height;
+            clip: true;
+
+            if !row.collapsed: Image {
+                x: root.label-width;
+                width: root.plot-width;
+                height: parent.height;
+                source: row.image;
+                image-fit: fill;
+                image-rendering: pixelated;
+            }
+            for percent[i] in ["75", "50", "25", "0"]: Text {
+                visible: !row.collapsed;
+                x: root.label-width + 3px;
+                y: i * (parent.height - self.height) / 3;
+                height: 9px;
+                text: percent;
+                font-size: 8px * TimelineTheme.text-scale;
+                color: TimelineTheme.muted;
+            }
+            Text {
+                x: 3px;
+                height: parent.height;
+                vertical-alignment: center;
+                text: row.collapsed ? "▶" : "▼";
+                font-size: 9px * TimelineTheme.text-scale;
+                color: TimelineTheme.text;
+            }
+            Rectangle {
+                x: 19px;
+                y: (parent.height - self.height) / 2;
+                width: 9px;
+                height: 9px;
+                border-radius: 5px;
+                background: row.swatch;
+            }
+            percentage := Text {
+                width: self.preferred-width;
+                x: root.label-width - self.width - (root.scroll-range > 0px ? 14px : 5px);
+                height: parent.height;
+                vertical-alignment: center;
+                text: row.percent;
+                font-size: 9px * TimelineTheme.text-scale;
+                color: TimelineTheme.dark ? #77bb77 : #28742a;
+            }
+            Text {
+                x: 32px;
+                width: max(0px, percentage.x - self.x - 4px);
+                height: parent.height;
+                vertical-alignment: center;
+                text: row.label;
+                overflow: elide;
+                font-size: 11px * TimelineTheme.text-scale;
+                color: TimelineTheme.text;
+            }
+            if root.core-view && row.core >= 0: TouchArea {
+                width: root.label-width;
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: (row.collapsed ? "Expand " : "Collapse ") + row.label + " CPU load";
+                accessible-action-default => { root.toggle-row(row.core); }
+                clicked => { root.toggle-row(row.core); }
+            }
+            if !row.collapsed && root.hover-fraction >= 0: Rectangle {
+                x: root.label-width + root.hover-fraction * root.plot-width;
+                width: 1px;
+                height: parent.height;
+                background: TimelineTheme.muted.with-alpha(0.7);
+            }
+            if row.hover-label != "": Rectangle {
+                x: clamp(root.label-width + root.hover-fraction * root.plot-width - self.width / 2,
+                    root.label-width, max(root.label-width, root.width - self.width - 4px));
+                y: 2px;
+                height: 13px;
+                width: hover-text.preferred-width + 8px;
+                border-radius: 3px;
+                background: TimelineTheme.panel;
+                hover-text := Text {
+                    text: row.hover-label;
+                    font-size: 9px * TimelineTheme.text-scale;
+                    color: TimelineTheme.text;
+                    vertical-alignment: center;
+                    horizontal-alignment: center;
+                }
+            }
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: TimelineTheme.line;
+            }
+        }
+    }
+    if root.scroll-range > 0px && root.label-width >= 14px: Rectangle {
+        x: root.label-width - 10px;
+        y: scroll.y;
+        width: 8px;
+        height: scroll.height;
+        background: TimelineTheme.line;
+
+        thumb := Rectangle {
+            y: root.scroll-top / max(1px, root.scroll-range) * (parent.height - self.height);
+            height: min(parent.height, max(12px, parent.height * (parent.height / scroll.content-height)));
+            width: parent.width;
+            border-radius: 4px;
+            background: TimelineTheme.muted;
+        }
+        TouchArea {
+            property <length> drag-offset;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    self.drag-offset = self.mouse-y >= thumb.y && self.mouse-y <= thumb.y + thumb.height
+                        ? self.mouse-y - thumb.y : thumb.height / 2;
+                    self.move-thumb();
+                }
+            }
+            moved => { if (self.pressed) { self.move-thumb(); } }
+            function move-thumb() {
+                scroll.content-y = -root.scroll-range * clamp(
+                    (self.mouse-y - self.drag-offset) / max(1px, self.height - thumb.height), 0, 1);
+            }
+        }
+    }
+    TimelinePinch {
+        x: root.label-width;
+        y: scroll.y;
+        width: root.plot-width;
+        height: scroll.height;
+        zoom(center, factor) => { root.pinch-zoom(center.x / max(1px, self.width), factor); }
+    }
+    TouchArea {
+        x: root.label-width;
+        y: scroll.y;
+        width: root.plot-width;
+        height: scroll.height;
+        mouse-cursor: crosshair;
+        moved => {
+            root.hover-time(clamp(self.mouse-x / max(1px, root.plot-width), 0, 1),
+                self.mouse-y + root.scroll-top);
+        }
+        changed has-hover => { if (!self.has-hover) { root.hover-time(-1, -1px); } }
+        scroll-event(event) => {
+            if (event.modifiers.control || event.modifiers.meta || event.modifiers.shift
+                || abs(event.delta-x) > abs(event.delta-y)) {
+                root.time-wheel(self.mouse-x / max(1px, root.plot-width),
+                    abs(event.delta-x) > abs(event.delta-y) && !(event.modifiers.control || event.modifiers.meta)
+                        ? event.delta-x : event.delta-y,
+                    event.modifiers.control || event.modifiers.meta);
+                accept
+            } else if (root.scroll-range > 0px) {
+                scroll.content-y = clamp(scroll.content-y + event.delta-y, -root.scroll-range, 0px);
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+}

@@ -5,7 +5,7 @@
 export struct RowLabel {
     y: length,
     height: length,
-    // Row index in the view (for label clicks); -1 for the load strip.
+    // Row index in the view (for label clicks).
     row: int,
     text: string,
     highlight: bool,
@@ -80,6 +80,20 @@ component Pill inherits Rectangle {
     }
 }
 
+// Slint reports cumulative magnification; the viewport consumes incremental zoom.
+export component TimelinePinch inherits ScaleRotateGestureHandler {
+    private property <float> previous-scale: 1;
+    callback zoom(Point, float);
+
+    started => { self.previous-scale = 1; }
+    updated => {
+        if (self.scale > 0 && self.scale != self.previous-scale) {
+            root.zoom(self.center, self.previous-scale / self.scale);
+            self.previous-scale = self.scale;
+        }
+    }
+}
+
 export component Timeline inherits Rectangle {
     in property <image> image;
     in property <[RowLabel]> rows;
@@ -92,6 +106,8 @@ export component Timeline inherits Rectangle {
     // column and the row labels a header of rotated names. The Rust side
     // transposes the image and swaps x/y of canvas input.
     in property <bool> vertical;
+    in property <length> bottom-inset;
+    in property <float> cpu-load-hover: -1;
     in property <length> ruler-width: 72px;
     out property <length> canvas-x: canvas.x;
     out property <length> canvas-y: canvas.y;
@@ -100,6 +116,7 @@ export component Timeline inherits Rectangle {
 
     // Pointer / wheel input, in canvas coordinates. Raw events only: the
     // gesture rules live in Rust (desktop/src/state.rs).
+    callback pinch-zoom(float, float); // time-axis fraction, zoom factor
     callback wheel(length, length, length, length, bool, bool); // x, y, dx, dy, ctrl, shift
     callback press(length, length, int, bool);          // x, y, button (0 left, 1 middle, 2 other), ctrl
     callback context-menu(length, length, bool);        // x, y, shift
@@ -122,7 +139,7 @@ export component Timeline inherits Rectangle {
         x: root.vertical ? 0 : root.label-width;
         y: root.vertical ? root.label-width : 0;
         width: root.vertical ? root.ruler-width : root.width - root.label-width;
-        height: root.vertical ? root.height - root.label-width : root.ruler-height;
+        height: root.vertical ? max(0px, root.height - root.label-width - root.bottom-inset) : root.ruler-height;
         background: TimelineTheme.panel;
         clip: true;
         ruler-touch := TouchArea {
@@ -330,7 +347,7 @@ export component Timeline inherits Rectangle {
         x: root.vertical ? root.ruler-width : root.label-width;
         y: root.vertical ? root.label-width : root.ruler-height;
         width: root.width - self.x;
-        height: root.height - self.y;
+        height: max(0px, root.height - self.y - root.bottom-inset);
         clip: true;
         Image {
             width: parent.width;
@@ -338,6 +355,13 @@ export component Timeline inherits Rectangle {
             source: root.image;
             image-fit: fill;
             image-rendering: pixelated;
+        }
+        if root.cpu-load-hover >= 0: Rectangle {
+            x: root.vertical ? 0px : root.cpu-load-hover * parent.width;
+            y: root.vertical ? root.cpu-load-hover * parent.height : 0px;
+            width: root.vertical ? parent.width : 1px;
+            height: root.vertical ? 1px : parent.height;
+            background: TimelineTheme.muted;
         }
         for mark in root.marks: Rectangle {
             visible: mark.text != "";
@@ -352,6 +376,12 @@ export component Timeline inherits Rectangle {
                 font-size: 11px * TimelineTheme.text-scale;
                 color: #000000;
                 vertical-alignment: center;
+            }
+        }
+        TimelinePinch {
+            zoom(center, factor) => {
+                root.pinch-zoom(root.vertical
+                    ? center.y / max(1px, self.height) : center.x / max(1px, self.width), factor);
             }
         }
         touch := TouchArea {

@@ -9,6 +9,8 @@
 
 import { Button, CheckBox, LineEdit, ListView, ComboBox, ScrollView, Palette, SpinBox, TabWidget, TextEdit } from "std-widgets.slint";
 import { Timeline, TimelineTheme, RowLabel, TickLabel, MarkFlag } from "timeline.slint";
+import { CpuLoadPane, CpuLoadRow } from "cpu-load.slint";
+export { CpuLoadRow }
 import { Tip, IconBtn, ToolSep, RailBtn, TipBubble, DialogFrame } from "chrome.slint";
 import { StatsCard, StatsChip, StatsRow, ChipBtn, MiniBtn, StatsCardView } from "stats.slint";
 import { CompareRow, CompareTable, CompareColors, CompareTableView, ComparePage } from "compare.slint";
@@ -17,8 +19,25 @@ import { AssistantPanel, ChatTurnRow, TemplateChip, TemplateGroup } from "assist
 export struct HeatmapRow {
     label: string,
     total: int,
-    levels: [int], // 0 empty, 1–5 by count
+    levels: [int],
     counts: [int],
+    hatched: [bool],
+    metrics: [string],
+    task-detail: string,
+}
+
+export struct CorridorNode {
+    label: string,
+    x: float,
+    y: float,
+}
+
+export struct CorridorEdge {
+    commands: string,
+    x: float,
+    y: float,
+    weight: float,
+    row: int,
 }
 
 export struct FindingRow {
@@ -64,11 +83,35 @@ component ContextItem inherits Rectangle {
     }
 }
 
+component CorridorGrip inherits Rectangle {
+    callback resize(length, bool);
+    background: drag.has-hover || drag.pressed ? TimelineTheme.accent : TimelineTheme.line;
+    drag := TouchArea {
+        property <length> last-x;
+        mouse-cursor: ew-resize;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                self.last-x = self.absolute-position.x + self.mouse-x;
+            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.resize(0px, true);
+            }
+        }
+        moved => {
+            if (self.pressed) {
+                let x = self.absolute-position.x + self.mouse-x;
+                root.resize(x - self.last-x, false);
+                self.last-x = x;
+            }
+        }
+    }
+}
+
 export { RowLabel, TickLabel, MarkFlag, TimelineTheme, StatsCard, StatsChip, StatsRow, ChatTurnRow, TemplateChip, TemplateGroup }
 
 export component MainWindow inherits Window {
     title: root.trace-name == "" ? "BTFViewer" : root.trace-name + " — BTFViewer";
-    icon: @image-url("icon.png");
+    out property <image> app-icon: @image-url("icon.png");
+    icon: root.app-icon;
     preferred-width: 1280px;
     preferred-height: 800px;
     min-width: 640px;
@@ -227,8 +270,29 @@ export component MainWindow inherits Window {
     // V1 layout: time left → right (false) or top → bottom (true).
     in property <bool> vertical;
     callback orientation-changed(bool); // vertical
+    out property <length> canvas-left: timeline.absolute-position.x + timeline.canvas-x;
     out property <length> canvas-width: timeline.canvas-width;
     out property <length> canvas-height: timeline.canvas-height;
+    in property <bool> show-cpu-load: true;
+    in property <[CpuLoadRow]> cpu-load-rows;
+    in property <length> cpu-load-content-height;
+    in property <length> cpu-load-manual-height;
+    in property <bool> cpu-load-multiple-cores;
+    in property <bool> cpu-load-all-expanded: true;
+    in property <float> cpu-load-hover: -1;
+    in property <length> cpu-load-hover-y: -1px;
+    in property <float> cpu-load-hover-fraction: -1;
+    out property <length> cpu-load-inset: cpu-load.visible ? cpu-load.height + 6px : 0px;
+    out property <length> cpu-load-width: cpu-load.plot-width;
+    out property <length> cpu-load-scroll-top: cpu-load.scroll-top;
+    out property <length> cpu-load-scroll-height: cpu-load.scroll-height;
+    callback toggle-cpu-load();
+    callback cpu-load-toggle-row(int);
+    callback cpu-load-toggle-all();
+    callback cpu-load-time-wheel(float, length, bool);
+    callback cpu-load-hover-time(float, length);
+    callback cpu-load-resize(length);
+
 
     callback open-file();
     callback loaded(string, string, int, int); // name, time scale, segments, ms
@@ -238,6 +302,7 @@ export component MainWindow inherits Window {
     callback toggle-incident-overlay();
     callback zoom(float); // factor at canvas center
     callback view-changed(bool);
+    callback pinch-zoom(float, float);
     callback theme-changed(bool);
     callback canvas-changed();
     callback wheel(length, length, length, length, bool, bool);
@@ -286,14 +351,11 @@ export component MainWindow inherits Window {
     // Core Migration Heatmap (V1 Migration & Corridor Inspector): core
     // paths × time bins, or source × destination on many-core traces.
     in-out property <bool> heatmap-open;
-    in property <string> heatmap-summary;
     in property <string> heatmap-context;
     in property <string> heatmap-detail;
     in property <[HeatmapRow]> heatmap-rows;
     in property <[string]> heatmap-columns;
     in property <[string]> heatmap-axis;
-    in property <bool> heatmap-matrix;
-    in-out property <int> heatmap-view-index;
     in-out property <int> heatmap-top-index;
     in property <bool> heatmap-has-bounces;
     in-out property <bool> heatmap-bounce;
@@ -301,6 +363,30 @@ export component MainWindow inherits Window {
     in property <int> heatmap-sel-col: -1;
     in property <bool> heatmap-can-focus;
     in property <string> heatmap-source;
+    in-out property <int> corridor-scope-index;
+    in property <bool> corridor-cursor-available;
+    in-out property <int> corridor-direction;
+    in-out property <string> corridor-query;
+    in property <[string]> corridor-headers;
+    in property <[string]> corridor-tasks;
+    in-out property <int> corridor-task-index;
+    in property <string> corridor-info;
+    in property <string> corridor-overview;
+    in property <string> corridor-filter-status;
+    in property <bool> corridor-timeline-filtered;
+    in property <bool> corridor-has-events;
+    in property <[HeatmapRow]> corridor-matrix-rows;
+    in property <[CorridorNode]> corridor-nodes;
+    in property <[CorridorEdge]> corridor-edges;
+    in-out property <int> corridor-page;
+    in-out property <bool> corridor-circle;
+    callback corridor-option(string, int);
+    callback corridor-query-changed(string);
+    callback corridor-pair(int, int);
+    callback corridor-resize(int, float, bool);
+    in-out property <float> corridor-path-fraction: 0.39;
+    in-out property <float> corridor-topology-fraction: 0.25;
+    in-out property <[float]> corridor-column-shares;
     callback open-heatmap();
     callback heatmap-option(string, int);
     callback heatmap-cell(int, int, bool); // row, column, focus
@@ -388,6 +474,10 @@ export component MainWindow inherits Window {
 
     changed canvas-width => { root.canvas-changed(); }
     changed canvas-height => { root.canvas-changed(); }
+    changed cpu-load-width => { root.canvas-changed(); }
+    changed cpu-load-scroll-top => { root.canvas-changed(); }
+    changed cpu-load-scroll-height => { root.canvas-changed(); }
+
 
     // Right panel (Statistics · Marks · Find) and dialogs (Findings ·
     // Investigation) are two faces of the one analysis view.
@@ -413,6 +503,8 @@ export component MainWindow inherits Window {
     in-out property <bool> set-incidents;
     in-out property <int> set-orientation-index;
     in-out property <int> set-row-height;
+    in-out property <int> set-cpu-load-row-height;
+    in-out property <bool> set-show-cpu-load;
     in-out property <int> set-label-width;
     // Settings → AI. The key is never entered here: only the name of the
     // environment variable that holds it.
@@ -501,9 +593,13 @@ export component MainWindow inherits Window {
             MenuItem { title: "Horizontal Layout"; activated => { root.orientation-changed(false); } }
             MenuItem { title: "Vertical Layout"; activated => { root.orientation-changed(true); } }
             MenuSeparator { }
-            MenuItem { title: "Task View"; activated => { if (root.core-view) { root.core-view = false; root.view-changed(false); } } }
-            MenuItem { title: "Core View"; activated => { if (!root.core-view) { root.core-view = true; root.view-changed(true); } } }
+            MenuItem { title: "Task View"; activated => { if (root.core-view) { root.view-changed(false); } } }
+            MenuItem { title: "Core View"; activated => { if (!root.core-view) { root.view-changed(true); } } }
             MenuSeparator { }
+            MenuItem {
+                title: root.show-cpu-load ? "Hide CPU Load" : "Show CPU Load";
+                activated => { root.toggle-cpu-load(); }
+            }
             MenuItem { title: "Statistics"; activated => { root.dock-tab-selected(1); } }
             MenuItem { title: "Marks"; activated => { root.dock-tab-selected(3); } }
             MenuItem { title: "Find"; activated => { root.focus-find(); } }
@@ -685,7 +781,7 @@ export component MainWindow inherits Window {
                         tip: "Task view — one row per task";
                         checked: !root.core-view;
                         clicked => {
-                            if (root.core-view) { root.core-view = false; root.view-changed(false); }
+                            if (root.core-view) { root.view-changed(false); }
                             keys.focus();
                         }
                     }
@@ -695,9 +791,17 @@ export component MainWindow inherits Window {
                         tip: "Core view — one row per core";
                         checked: root.core-view;
                         clicked => {
-                            if (!root.core-view) { root.core-view = true; root.view-changed(true); }
+                            if (!root.core-view) { root.view-changed(true); }
                             keys.focus();
                         }
+                    }
+                    ToolSep { }
+                    IconBtn {
+                        icon: @image-url("icons/cpu-load.svg");
+                        label: "Load";
+                        tip: "CPU load over time";
+                        checked: root.show-cpu-load;
+                        clicked => { root.toggle-cpu-load(); keys.focus(); }
                     }
                     ToolSep { }
                     IconBtn {
@@ -872,6 +976,10 @@ export component MainWindow inherits Window {
                             marks: root.marks;
                             row-height: root.row-height;
                             vertical: root.vertical;
+                            // The overlay covers time in vertical layout, so end the plot above it.
+                            bottom-inset: root.vertical ? root.cpu-load-inset : 0px;
+                            cpu-load-hover: root.cpu-load-hover;
+                            pinch-zoom(fraction, factor) => { root.pinch-zoom(fraction, factor); }
                             wheel(x, y, dx, dy, ctrl, shift) => { root.wheel(x, y, dx, dy, ctrl, shift); }
                             press(x, y, button, ctrl) => { root.press(x, y, button, ctrl); keys.focus(); }
                             context-menu(x, y, shift) => {
@@ -902,37 +1010,7 @@ export component MainWindow inherits Window {
                             tag-settings-clicked(row) => { root.tag-settings-clicked(row); }
                         }
 
-                        // Navigator: the whole trace as a strip; the box is the visible window.
-                        Rectangle {
-                            height: 14px;
-                            background: TimelineTheme.panel;
-                            Rectangle {
-                                x: root.mini-lo * parent.width;
-                                width: max(3px, (root.mini-hi - root.mini-lo) * parent.width);
-                                y: 2px;
-                                height: parent.height - 4px;
-                                background: TimelineTheme.accent.with-alpha(0.35);
-                                border-width: 1px;
-                                border-color: TimelineTheme.accent;
-                            }
-                            for c in root.mini-cursors: Rectangle {
-                                x: c * parent.width;
-                                width: 1px;
-                                background: TimelineTheme.muted;
-                            }
-                            TouchArea {
-                                pointer-event(e) => {
-                                    if (e.kind == PointerEventKind.down) {
-                                        root.minimap-jump(self.mouse-x / self.width);
-                                    }
-                                }
-                                moved => {
-                                    if (self.pressed) {
-                                        root.minimap-jump(self.mouse-x / self.width);
-                                    }
-                                }
-                            }
-                        }
+                        Rectangle { height: 14px; }
 
                         // Metric plot: scatter over time, histogram, CDF.
                         Rectangle { height: root.plot-open ? 1px : 0px; background: TimelineTheme.line; }
@@ -1070,6 +1148,89 @@ export component MainWindow inherits Window {
                                 }
                             }
                         }
+                    }
+
+                    // CPU Load overlays the bottom of the timeline, as in V1.
+                    // Navigator: the whole trace as a strip; the box is the visible window.
+                    Rectangle {
+                        y: cpu-load.visible ? cpu-load.y - 6px - self.height : timeline.height;
+                        width: parent.width;
+                        height: 14px;
+                        background: TimelineTheme.panel;
+                        Rectangle {
+                            x: root.mini-lo * parent.width;
+                            width: max(3px, (root.mini-hi - root.mini-lo) * parent.width);
+                            y: 2px;
+                            height: parent.height - 4px;
+                            background: TimelineTheme.accent.with-alpha(0.35);
+                            border-width: 1px;
+                            border-color: TimelineTheme.accent;
+                        }
+                        for c in root.mini-cursors: Rectangle {
+                            x: c * parent.width;
+                            width: 1px;
+                            background: TimelineTheme.muted;
+                        }
+                        TouchArea {
+                            pointer-event(e) => {
+                                if (e.kind == PointerEventKind.down) {
+                                    root.minimap-jump(self.mouse-x / self.width);
+                                }
+                            }
+                            moved => {
+                                if (self.pressed) {
+                                    root.minimap-jump(self.mouse-x / self.width);
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        y: cpu-load.y - self.height;
+                        width: parent.width;
+                        height: 6px;
+                        visible: cpu-load.visible;
+                        background: splitter.has-hover || splitter.pressed
+                            ? TimelineTheme.highlight : TimelineTheme.line;
+                        splitter := TouchArea {
+                            property <length> grab-y;
+                            property <length> initial-height;
+                            mouse-cursor: ns-resize;
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                                    self.grab-y = self.absolute-position.y + self.mouse-y;
+                                    self.initial-height = cpu-load.height;
+                                }
+                            }
+                            moved => {
+                                if (self.pressed) {
+                                    root.cpu-load-resize(max(40px, self.initial-height
+                                        + self.grab-y - self.absolute-position.y - self.mouse-y));
+                                }
+                            }
+                            double-clicked => { root.cpu-load-resize(0px); }
+                        }
+                    }
+                    cpu-load := CpuLoadPane {
+                        visible: root.show-cpu-load && root.trace-name != "";
+                        y: timeline.height + 14px - self.height;
+                        width: parent.width;
+                        height: self.visible ? min(480px, max(40px, timeline.height - 106px),
+                            root.cpu-load-manual-height > 0px
+                                ? root.cpu-load-manual-height : max(40px, root.cpu-load-content-height + cpu-load.header-height + 6px)) : 0px;
+                        label-width: root.canvas-left - self.absolute-position.x;
+                        plot-width: max(0px, root.canvas-width);
+                        rows: root.cpu-load-rows;
+                        content-height: root.cpu-load-content-height;
+                        core-view: root.core-view;
+                        has-multiple-cores: root.cpu-load-multiple-cores;
+                        hover-fraction: root.cpu-load-hover-fraction;
+                        all-expanded: root.cpu-load-all-expanded;
+                        toggle-row(core) => { root.cpu-load-toggle-row(core); keys.focus(); }
+                        toggle-all => { root.cpu-load-toggle-all(); keys.focus(); }
+                        pinch-zoom(fraction, factor) => { root.pinch-zoom(fraction, factor); }
+                        time-wheel(fraction, delta, zoom) => { root.cpu-load-time-wheel(fraction, delta, zoom); }
+                        hover-time(fraction, y) => { root.cpu-load-hover-time(fraction, y); }
                     }
 
                     // Welcome page (no trace open).
@@ -2254,6 +2415,292 @@ export component MainWindow inherits Window {
 
     // A floating panel, not a modal: the timeline stays usable while
     // clicking through migrations.
+    // Heat levels 0–5 (V1 corridor heatmap palette).
+    pure function heat-color(level: int) -> color {
+        if (TimelineTheme.dark) {
+            return level <= 0 ? #1f2937 : level == 1 ? #0c4a6e : level == 2 ? #075985
+                : level == 3 ? #0369a1 : level == 4 ? #0284c7 : #38bdf8;
+        }
+        return level <= 0 ? #f8fafc : level == 1 ? #e0f2fe : level == 2 ? #bae6fd
+            : level == 3 ? #7dd3fc : level == 4 ? #38bdf8 : #0284c7;
+    }
+
+    if root.heatmap-open: corridor-dialog := DialogFrame {
+        property <length> topology-width: max(155px, (root.width - 56px) * root.corridor-topology-fraction);
+        property <length> path-width: max(0px, root.width - 77px - self.topology-width) * root.corridor-path-fraction;
+        width: root.width - 32px;
+        height: min(720px, root.height - 70px);
+        x: 16px;
+        y: 36px;
+        title: "Migration & Corridor Inspector";
+        close => { root.heatmap-open = false; keys.focus(); }
+        VerticalLayout {
+            padding: 12px;
+            spacing: 6px;
+
+            HorizontalLayout {
+                spacing: 6px;
+                ComboBox {
+                    horizontal-stretch: 0;
+                    width: 130px;
+                    model: root.corridor-cursor-available
+                        ? ["Follow zoom", "Full Trace", "Viewport", "Cursor C1–Cn"]
+                        : ["Follow zoom", "Full Trace", "Viewport"];
+                    current-index <=> root.corridor-scope-index;
+                    selected => { root.corridor-option("scope", self.current-index); }
+                }
+                ComboBox {
+                    horizontal-stretch: 0;
+                    width: 100px;
+                    model: ["Top 5", "Top 10", "Top 25", "All paths"];
+                    current-index <=> root.heatmap-top-index;
+                    selected => { root.heatmap-option("top", self.current-index); }
+                }
+                ComboBox {
+                    horizontal-stretch: 0;
+                    width: 104px;
+                    model: ["All directions", "Egress only", "Ingress only"];
+                    current-index <=> root.corridor-direction;
+                    selected => { root.corridor-option("direction", self.current-index); }
+                }
+                LineEdit {
+                    placeholder-text: "Task name or ID";
+                    text <=> root.corridor-query;
+                    edited(text) => { root.corridor-query-changed(text); }
+                }
+                if root.heatmap-has-bounces: CheckBox {
+                    text: "Lock bounces only";
+                    checked <=> root.heatmap-bounce;
+                    toggled => { root.heatmap-option("bounce", self.checked ? 1 : 0); }
+                }
+            }
+            Text { text: root.heatmap-context; color: TimelineTheme.muted; font-size: 11px; wrap: word-wrap; }
+            Text { text: root.corridor-overview; color: TimelineTheme.text; font-size: 12px; wrap: word-wrap; }
+            Text { text: root.corridor-filter-status; color: TimelineTheme.muted; font-size: 11px; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 5px;
+                Button { text: "Filter Inspector"; enabled: root.heatmap-source != ""; clicked => { root.corridor-option("filter-path", 0); } }
+                Button { text: "Clear Inspector filters"; clicked => { root.corridor-option("clear-inspector", 0); } }
+                Button { text: "Load balance"; clicked => { root.corridor-option("load-balance", 0); } }
+                Button { text: "Filter Timeline"; enabled: root.corridor-has-events; clicked => { root.corridor-option("filter-timeline", 0); } }
+                if root.corridor-timeline-filtered: Button { text: "Return timeline to all tasks"; clicked => { root.corridor-option("clear-timeline", 0); } }
+            }
+
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 8px;
+                workspace-left := VerticalLayout {
+                    horizontal-stretch: 3;
+                    min-width: 255px;
+                    spacing: 4px;
+                    HorizontalLayout {
+                        spacing: 2px;
+                        Rectangle {
+                            width: corridor-dialog.path-width;
+                            path-headers := HorizontalLayout {
+                                for header[i] in root.corridor-headers: Rectangle {
+                                    width: parent.width * root.corridor-column-shares[i];
+                                    height: 25px;
+                                    background: sort-touch.has-hover ? TimelineTheme.highlight : TimelineTheme.panel;
+                                    accessible-role: button;
+                                    accessible-label: header;
+                                    accessible-action-default => { root.corridor-option("sort", i); }
+                                    Text { text: header; color: TimelineTheme.text; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; overflow: elide; }
+                                    sort-touch := TouchArea { clicked => { root.corridor-option("sort", i); } }
+                                    if i < 7: CorridorGrip {
+                                        x: parent.width - self.width;
+                                        width: 3px;
+                                        resize(delta, done) => { root.corridor-resize(i, delta / max(1px, path-headers.width), done); }
+                                    }
+                                }
+                            }
+                        }
+                        CorridorGrip {
+                            width: 5px;
+                            resize(delta, done) => { root.corridor-resize(8, delta / max(1px, workspace-left.width), done); }
+                        }
+                        Text {
+                            text: "Migration heatmap";
+                            color: TimelineTheme.text;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                            horizontal-alignment: center;
+                        }
+                    }
+                    if root.heatmap-rows.length == 0: Text {
+                        vertical-stretch: 1;
+                        text: "No migrations in this scope.";
+                        color: TimelineTheme.muted;
+                    }
+                    if root.heatmap-rows.length > 0: ListView {
+                        vertical-stretch: 1;
+                        for row[i] in root.heatmap-rows: VerticalLayout {
+                            HorizontalLayout {
+                                height: 25px;
+                                spacing: 2px;
+                                Rectangle {
+                                    width: corridor-dialog.path-width;
+                                    background: i == root.heatmap-sel-row ? TimelineTheme.highlight : TimelineTheme.panel;
+                                    HorizontalLayout {
+                                        for metric[j] in row.metrics: Text {
+                                            width: parent.width * root.corridor-column-shares[j];
+                                            text: metric;
+                                            color: TimelineTheme.text;
+                                            font-size: 10px;
+                                            overflow: elide;
+                                            horizontal-alignment: center;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                    TouchArea { mouse-cursor: pointer; clicked => { root.heatmap-cell(i, -1, false); } }
+                                }
+                                HorizontalLayout {
+                                    spacing: 1px;
+                                    for lv[j] in row.levels: Rectangle {
+                                        horizontal-stretch: 1;
+                                        background: root.heat-color(lv);
+                                        border-width: i == root.heatmap-sel-row && j == root.heatmap-sel-col ? 2px : 0px;
+                                        border-color: TimelineTheme.accent;
+                                        clip: true;
+                                        if row.hatched[j]: Path {
+                                            width: parent.width;
+                                            height: parent.height;
+                                            viewbox-width: 8;
+                                            viewbox-height: 16;
+                                            commands: "M 0 6 L 6 0 M 0 13 L 8 5 M 4 16 L 8 12";
+                                            fill: transparent;
+                                            stroke: TimelineTheme.text.with-alpha(0.7);
+                                            stroke-width: 1px;
+                                        }
+                                        TouchArea {
+                                            mouse-cursor: pointer;
+                                            clicked => { root.heatmap-cell(i, j, false); }
+                                            double-clicked => { root.heatmap-cell(i, j, true); }
+                                        }
+                                    }
+                                }
+                            }
+                            if row.task-detail != "": Text { text: row.task-detail; wrap: word-wrap; color: TimelineTheme.muted; font-size: 10px; }
+                        }
+                    }
+                    HorizontalLayout {
+                        Rectangle { width: corridor-dialog.path-width + 7px; }
+                        for a[k] in root.heatmap-axis: Text {
+                            horizontal-stretch: 1;
+                            text: a;
+                            horizontal-alignment: k == 0 ? TextHorizontalAlignment.left : k == 2 ? TextHorizontalAlignment.right : TextHorizontalAlignment.center;
+                            color: TimelineTheme.muted;
+                            font-size: 10px;
+                        }
+                    }
+                    Text {
+                        text: "Color: migration count · Hatching: handoff suspects ≥ 15%";
+                        color: TimelineTheme.muted;
+                        font-size: 10px;
+                        wrap: word-wrap;
+                    }
+                }
+                CorridorGrip {
+                    width: 5px;
+                    resize(delta, done) => { root.corridor-resize(9, -delta / max(1px, root.width), done); }
+                }
+                VerticalLayout {
+                    width: corridor-dialog.topology-width;
+                    spacing: 4px;
+                    HorizontalLayout {
+                        Button { text: "Topology"; clicked => { root.corridor-page = 0; } }
+                        Button { text: "Path info"; clicked => { root.corridor-page = 1; } }
+                    }
+                    if root.corridor-page == 0: VerticalLayout {
+                        ComboBox {
+                            model: ["Circle", "Matrix"];
+                            current-index: root.corridor-circle ? 0 : 1;
+                            selected => { root.corridor-circle = self.current-index == 0; }
+                        }
+                        if root.corridor-circle: Rectangle {
+                            vertical-stretch: 1;
+                            min-height: 125px;
+                            Rectangle {
+                                width: min(parent.width, parent.height);
+                                height: self.width;
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                            for edge in root.corridor-edges: Path {
+                                width: parent.width;
+                                height: parent.height;
+                                viewbox-width: 100;
+                                viewbox-height: 100;
+                                commands: edge.commands;
+                                fill: transparent;
+                                stroke: TimelineTheme.accent.with-alpha(edge.row == root.heatmap-sel-row ? 1 : 0.48);
+                                stroke-width: (0.4 + edge.weight * 2) * 1px;
+                            }
+                            for edge in root.corridor-edges: Rectangle {
+                                x: edge.x * parent.width - 4px;
+                                y: edge.y * parent.height - 4px;
+                                width: 8px; height: 8px;
+                                border-radius: 4px;
+                                background: TimelineTheme.accent;
+                                TouchArea { clicked => { root.heatmap-cell(edge.row, -1, false); } }
+                            }
+                            for node in root.corridor-nodes: Text {
+                                x: node.x * parent.width - self.width / 2;
+                                y: node.y * parent.height - self.height / 2;
+                                text: node.label;
+                                color: TimelineTheme.text;
+                                font-size: 10px;
+                            }
+                            }
+                        }
+                        if !root.corridor-circle: ScrollView {
+                            VerticalLayout {
+                                spacing: 1px;
+                                HorizontalLayout {
+                                    Rectangle { width: 32px; }
+                                    for c in root.heatmap-columns: Text { width: 26px; text: c; color: TimelineTheme.text; font-size: 9px; }
+                                }
+                                for row[i] in root.corridor-matrix-rows: HorizontalLayout {
+                                    Text { width: 32px; text: row.label; color: TimelineTheme.text; font-size: 9px; }
+                                    for n[j] in row.counts: Rectangle {
+                                        width: 26px;
+                                        height: 20px;
+                                        background: root.heat-color(row.levels[j]);
+                                        Text { text: n > 0 ? "" + n : "·"; horizontal-alignment: center; vertical-alignment: center; font-size: 9px; color: TimelineTheme.text; }
+                                        if n > 0: TouchArea { clicked => { root.corridor-pair(i, j); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if root.corridor-page == 1: VerticalLayout {
+                        ScrollView {
+                            vertical-stretch: 1;
+                            VerticalLayout {
+                                spacing: 8px;
+                                Text { text: root.corridor-info; wrap: word-wrap; color: TimelineTheme.text; font-size: 11px; }
+                                Text { text: root.heatmap-detail; wrap: word-wrap; color: TimelineTheme.muted; font-size: 10px; }
+                            }
+                        }
+                        if root.corridor-tasks.length > 1: ComboBox {
+                            model: root.corridor-tasks;
+                            current-index <=> root.corridor-task-index;
+                            selected => { root.corridor-option("task", self.current-index); }
+                        }
+                        if root.corridor-task-index > 0: Button { text: "Inspect task"; clicked => { root.corridor-option("inspect-task", 0); } }
+                    }
+                }
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 5px;
+                Button { text: "Focus this window"; enabled: root.heatmap-can-focus; clicked => { root.heatmap-focus(); } }
+                Button { text: "Show events"; enabled: root.corridor-has-events; clicked => { root.heatmap-source-migrations(); } }
+                if root.ai-enabled: Button { text: "Investigate with AI"; enabled: root.heatmap-rows.length > 0; clicked => { root.heatmap-ask-ai(); } }
+                Button { text: "Close"; clicked => { root.heatmap-open = false; keys.focus(); } }
+            }
+        }
+    }
+
     if root.migrations-open: DialogFrame {
         width: min(640px, root.width - 32px);
         height: min(400px, root.height * 0.5);
@@ -2298,203 +2745,6 @@ export component MainWindow inherits Window {
                 Button {
                     text: "Close";
                     clicked => { root.migrations-open = false; keys.focus(); }
-                }
-            }
-        }
-    }
-
-    // Heat levels 0–5 (V1 corridor heatmap palette).
-    pure function heat-color(level: int) -> color {
-        if (TimelineTheme.dark) {
-            return level <= 0 ? #1f2937 : level == 1 ? #0c4a6e : level == 2 ? #075985
-                : level == 3 ? #0369a1 : level == 4 ? #0284c7 : #38bdf8;
-        }
-        return level <= 0 ? #f8fafc : level == 1 ? #e0f2fe : level == 2 ? #bae6fd
-            : level == 3 ? #7dd3fc : level == 4 ? #38bdf8 : #0284c7;
-    }
-
-    // Floating, not modal: "Focus this window" drills into the timeline
-    // behind it.
-    if root.heatmap-open: DialogFrame {
-        width: min(920px, root.width - 32px);
-        height: min(600px, root.height - 80px);
-        x: (root.width - self.width) / 2;
-        y: 40px;
-        title: "Core Migration Heatmap";
-        close => { root.heatmap-open = false; keys.focus(); }
-        VerticalLayout {
-            padding: 12px;
-            spacing: 6px;
-            Text {
-                text: root.heatmap-summary;
-                color: TimelineTheme.text;
-                font-size: 13px * TimelineTheme.text-scale;
-                font-weight: 600;
-                wrap: word-wrap;
-            }
-            Text {
-                text: root.heatmap-context;
-                color: TimelineTheme.muted;
-                font-size: 11px * TimelineTheme.text-scale;
-                wrap: word-wrap;
-            }
-            HorizontalLayout {
-                spacing: 8px;
-                Text { text: "View:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
-                ComboBox {
-                    horizontal-stretch: 0;
-                    width: 200px;
-                    model: ["Core paths × time", "Source × destination"];
-                    current-index <=> root.heatmap-view-index;
-                    selected => { root.heatmap-option("view", self.current-index); }
-                }
-                if !root.heatmap-matrix: Text { text: "Show:"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
-                if !root.heatmap-matrix: ComboBox {
-                    horizontal-stretch: 0;
-                    width: 130px;
-                    model: ["Top 5", "Top 10", "Top 25", "All paths"];
-                    current-index <=> root.heatmap-top-index;
-                    selected => { root.heatmap-option("top", self.current-index); }
-                }
-                if root.heatmap-has-bounces: CheckBox {
-                    text: "Lock bounces only";
-                    checked <=> root.heatmap-bounce;
-                    toggled => { root.heatmap-option("bounce", self.checked ? 1 : 0); }
-                }
-                Rectangle { horizontal-stretch: 1; }
-                Text { text: "Fewer"; vertical-alignment: center; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
-                for lv in [1, 2, 3, 4, 5]: Rectangle {
-                    width: 14px;
-                    height: 14px;
-                    y: (parent.height - self.height) / 2;
-                    background: root.heat-color(lv);
-                    border-width: 1px;
-                    border-color: TimelineTheme.line;
-                }
-                Text { text: "More"; vertical-alignment: center; color: TimelineTheme.muted; font-size: 10px * TimelineTheme.text-scale; }
-            }
-            if root.heatmap-matrix: HorizontalLayout {
-                height: 18px;
-                Text {
-                    width: 96px;
-                    text: "From ↓ / to →";
-                    vertical-alignment: center;
-                    color: TimelineTheme.muted;
-                    font-size: 10px * TimelineTheme.text-scale;
-                }
-                HorizontalLayout {
-                    spacing: 1px;
-                    for c in root.heatmap-columns: Text {
-                        horizontal-stretch: 1;
-                        text: c;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                        overflow: elide;
-                        color: TimelineTheme.muted;
-                        font-size: 10px * TimelineTheme.text-scale;
-                    }
-                }
-                Text {
-                    width: 56px;
-                    text: "Total";
-                    horizontal-alignment: right;
-                    vertical-alignment: center;
-                    color: TimelineTheme.muted;
-                    font-size: 10px * TimelineTheme.text-scale;
-                }
-            }
-            if root.heatmap-rows.length == 0: Text {
-                vertical-stretch: 1;
-                text: "No core migrations to show.";
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                color: TimelineTheme.muted;
-                font-size: 12px * TimelineTheme.text-scale;
-            }
-            if root.heatmap-rows.length > 0: ListView {
-                vertical-stretch: 0;
-                preferred-height: root.heatmap-rows.length * (root.heatmap-matrix ? 20px : 22px) + 4px;
-                for row[i] in root.heatmap-rows: HorizontalLayout {
-                    height: root.heatmap-matrix ? 20px : 22px;
-                    padding-bottom: 1px;
-                    Text {
-                        width: 96px;
-                        text: row.label;
-                        vertical-alignment: center;
-                        overflow: elide;
-                        color: i == root.heatmap-sel-row ? TimelineTheme.accent : TimelineTheme.text;
-                        font-size: 11px * TimelineTheme.text-scale;
-                    }
-                    HorizontalLayout {
-                        spacing: 1px;
-                        for lv[j] in row.levels: Rectangle {
-                            horizontal-stretch: 1;
-                            background: root.heat-color(lv);
-                            border-width: i == root.heatmap-sel-row && j == root.heatmap-sel-col ? 2px : 0px;
-                            border-color: TimelineTheme.accent;
-                            if root.heatmap-matrix && parent.width >= 22px && row.counts[j] > 0: Text {
-                                text: row.counts[j];
-                                color: lv >= 4 ? #ffffff : TimelineTheme.text;
-                                font-size: 10px * TimelineTheme.text-scale;
-                            }
-                            TouchArea {
-                                mouse-cursor: pointer;
-                                clicked => { root.heatmap-cell(i, j, false); }
-                                double-clicked => { root.heatmap-cell(i, j, true); }
-                            }
-                        }
-                    }
-                    Text {
-                        width: 56px;
-                        text: row.total;
-                        horizontal-alignment: right;
-                        vertical-alignment: center;
-                        color: TimelineTheme.text;
-                        font-size: 11px * TimelineTheme.text-scale;
-                    }
-                }
-            }
-            if !root.heatmap-matrix && root.heatmap-rows.length > 0: HorizontalLayout {
-                height: 16px;
-                Rectangle { width: 96px; }
-                for a[k] in root.heatmap-axis: Text {
-                    horizontal-stretch: 1;
-                    text: a;
-                    horizontal-alignment: k == 0 ? TextHorizontalAlignment.left
-                        : k == root.heatmap-axis.length - 1 ? TextHorizontalAlignment.right : TextHorizontalAlignment.center;
-                    color: TimelineTheme.muted;
-                    font-size: 10px * TimelineTheme.text-scale;
-                }
-                Rectangle { width: 56px; }
-            }
-            if root.heatmap-rows.length > 0: Rectangle { vertical-stretch: 1; }
-            Text {
-                text: root.heatmap-detail;
-                color: TimelineTheme.text;
-                font-size: 12px * TimelineTheme.text-scale;
-                wrap: word-wrap;
-            }
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: end;
-                Button {
-                    text: "Focus this window";
-                    enabled: root.heatmap-can-focus;
-                    clicked => { root.heatmap-focus(); }
-                }
-                Button {
-                    text: root.heatmap-source != "" ? "Migrations of " + root.heatmap-source + "…" : "Migrations of core…";
-                    enabled: root.heatmap-source != "";
-                    clicked => { root.heatmap-source-migrations(); }
-                }
-                if root.ai-enabled: Button {
-                    text: "Ask AI";
-                    enabled: root.heatmap-rows.length > 0;
-                    clicked => { root.heatmap-ask-ai(); }
-                }
-                Button {
-                    text: "Close";
-                    clicked => { root.heatmap-open = false; keys.focus(); }
                 }
             }
         }
@@ -2566,6 +2816,11 @@ export component MainWindow inherits Window {
                                 toggled => { root.setting-changed("sti", self.checked ? 1 : 0); }
                             }
                             CheckBox {
+                                text: "CPU load";
+                                checked <=> root.set-show-cpu-load;
+                                toggled => { root.setting-changed("cpu-load", self.checked ? 1 : 0); }
+                            }
+                            CheckBox {
                                 text: "Incident markers";
                                 checked <=> root.set-incidents;
                                 toggled => { root.setting-changed("incidents", self.checked ? 1 : 0); }
@@ -2592,6 +2847,15 @@ export component MainWindow inherits Window {
                                     maximum: 60;
                                     value <=> root.set-row-height;
                                     edited(v) => { root.setting-changed("row-height", v); }
+                                }
+                            }
+                            Row {
+                                Text { text: "CPU load row height (px):"; vertical-alignment: center; color: TimelineTheme.text; font-size: 12px * TimelineTheme.text-scale; }
+                                SpinBox {
+                                    minimum: 12;
+                                    maximum: 60;
+                                    value <=> root.set-cpu-load-row-height;
+                                    edited(v) => { root.setting-changed("cpu-load-row-height", v); }
                                 }
                             }
                             Row {

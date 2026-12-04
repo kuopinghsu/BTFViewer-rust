@@ -670,8 +670,8 @@ pub fn heatmap_ask(s: &State) -> Option<AiAsk> {
     let trace = &s.doc.as_ref()?.trace;
     Some(AiAsk {
         action: Action::Migrations,
-        subject: "Core Migration Heatmap".into(),
-        evidence: v.evidence(trace, &s.analysis_context(true)),
+        subject: "Migration & Corridor Inspector".into(),
+        evidence: v.evidence(trace, &s.doc.as_ref()?.name),
         refs: vec![Ref::metric("task_migrations", "Core Migration Heatmap")],
     })
 }

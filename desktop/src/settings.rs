@@ -24,6 +24,7 @@ pub const MAX_RECENT: usize = 10;
 pub struct Settings {
     pub dark: bool,
     pub show_sti: bool,
+    pub show_cpu_load: bool,
     /// Timeline incident markers (V1 `show_incident_overlay`).
     pub incident_overlay: bool,
     /// V1 `horizontal`: time runs left → right (else top → bottom).
@@ -44,9 +45,13 @@ pub struct Settings {
     pub stats_order: Vec<String>,
     /// The right dock's width in logical px.
     pub dock_width: f64,
+    pub corridor_path_fraction: f64,
+    pub corridor_topology_fraction: f64,
+    pub corridor_columns: [f64; 8],
     /// Timeline row height, label column width and label font, logical px
     /// (V1 Settings → Layout / Appearance).
     pub row_height: f64,
+    pub cpu_load_row_height: f64,
     pub label_width: f64,
     pub label_font: f64,
     /// UI text size as a factor of the built-in sizes (V1 "UI / menus").
@@ -87,10 +92,12 @@ impl Settings {
         let d = Settings::default();
         self.dark = d.dark;
         self.show_sti = d.show_sti;
+        self.show_cpu_load = d.show_cpu_load;
         self.incident_overlay = d.incident_overlay;
         self.horizontal = d.horizontal;
         self.stats_visible = d.stats_visible;
         self.row_height = d.row_height;
+        self.cpu_load_row_height = d.cpu_load_row_height;
         self.label_width = d.label_width;
         self.label_font = d.label_font;
         self.text_scale = d.text_scale;
@@ -137,6 +144,7 @@ impl Default for Settings {
         Settings {
             dark: true,
             show_sti: true,
+            show_cpu_load: true,
             incident_overlay: false,
             horizontal: true,
             stats_visible: false,
@@ -147,7 +155,11 @@ impl Default for Settings {
             stats_pins: Vec::new(),
             stats_order: Vec::new(),
             dock_width: DEFAULT_DOCK_WIDTH,
+            corridor_path_fraction: 0.39,
+            corridor_topology_fraction: 0.25,
+            corridor_columns: [0.19, 0.14, 0.11, 0.11, 0.11, 0.14, 0.09, 0.11],
             row_height: 20.0,
+            cpu_load_row_height: 30.0,
             label_width: 180.0,
             label_font: 12.0,
             text_scale: 1.0,
@@ -237,6 +249,7 @@ impl Settings {
         };
         s.dark = flag("dark", s.dark);
         s.show_sti = flag("showSti", s.show_sti);
+        s.show_cpu_load = flag("showCpuLoad", s.show_cpu_load);
         s.stats_visible = flag("statsVisible", s.stats_visible);
         s.incident_overlay = flag("incidentOverlay", s.incident_overlay);
         s.horizontal = flag("horizontal", s.horizontal);
@@ -283,7 +296,29 @@ impl Settings {
                 .map_or(d, |x| x.clamp(lo, hi))
         };
         s.dock_width = num("dockWidth", s.dock_width, DOCK_WIDTH_RANGE);
+        s.corridor_path_fraction = num(
+            "corridorPathFraction",
+            s.corridor_path_fraction,
+            (0.30, 0.75),
+        );
+        s.corridor_topology_fraction = num(
+            "corridorTopologyFraction",
+            s.corridor_topology_fraction,
+            (0.16, 0.45),
+        );
+        if let Some(columns) = v.get("corridorColumns") {
+            let columns: Option<Vec<_>> =
+                columns.as_array().iter().map(JsonValue::as_f64).collect();
+            if let Some(columns) = columns.filter(|c| {
+                c.len() == 8
+                    && c.iter().all(|&f| (0.035..0.8).contains(&f))
+                    && (c.iter().sum::<f64>() - 1.0).abs() < 0.001
+            }) {
+                s.corridor_columns.copy_from_slice(&columns);
+            }
+        }
         s.row_height = num("rowHeight", s.row_height, ROW_HEIGHT_RANGE);
+        s.cpu_load_row_height = num("cpuLoadRowHeight", s.cpu_load_row_height, ROW_HEIGHT_RANGE);
         s.label_width = num("labelWidth", s.label_width, LABEL_WIDTH_RANGE);
         s.label_font = num("labelFont", s.label_font, LABEL_FONT_RANGE);
         s.text_scale = num("textScale", s.text_scale, TEXT_SCALE_RANGE);
@@ -315,6 +350,7 @@ impl Settings {
             ("version".into(), JsonValue::Int(SETTINGS_VERSION)),
             ("dark".into(), JsonValue::Bool(self.dark)),
             ("showSti".into(), JsonValue::Bool(self.show_sti)),
+            ("showCpuLoad".into(), JsonValue::Bool(self.show_cpu_load)),
             ("statsVisible".into(), JsonValue::Bool(self.stats_visible)),
             (
                 "incidentOverlay".into(),
@@ -335,7 +371,29 @@ impl Settings {
                 JsonValue::Array(self.recent_commands.iter().map(|p| s(p)).collect()),
             ),
             ("dockWidth".into(), JsonValue::Float(self.dock_width)),
+            (
+                "corridorPathFraction".into(),
+                JsonValue::Float(self.corridor_path_fraction),
+            ),
+            (
+                "corridorTopologyFraction".into(),
+                JsonValue::Float(self.corridor_topology_fraction),
+            ),
+            (
+                "corridorColumns".into(),
+                JsonValue::Array(
+                    self.corridor_columns
+                        .iter()
+                        .copied()
+                        .map(JsonValue::Float)
+                        .collect(),
+                ),
+            ),
             ("rowHeight".into(), JsonValue::Float(self.row_height)),
+            (
+                "cpuLoadRowHeight".into(),
+                JsonValue::Float(self.cpu_load_row_height),
+            ),
             ("labelWidth".into(), JsonValue::Float(self.label_width)),
             ("labelFont".into(), JsonValue::Float(self.label_font)),
             ("textScale".into(), JsonValue::Float(self.text_scale)),

@@ -8,6 +8,7 @@ mod ai;
 mod app;
 mod bench;
 mod commands;
+mod cpu_load;
 mod palette;
 mod plot;
 mod resources;

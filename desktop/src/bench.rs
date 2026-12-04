@@ -157,13 +157,11 @@ pub fn run(sizes: &[usize], budget_ms: f64) -> bool {
             .map(|r| r.lod.stored_groups())
             .sum();
         let span = index.time_max as f64;
-        // Every frame includes the pinned CPU-load strip, as in the GUI.
         let fit = Viewport {
             t0: 0.0,
             t1: span,
             scroll_px: 0.0,
             row_px: 20,
-            top_px: 40,
         };
         let mut rng = Rng(0xfeed + n as u64);
         let mut scenarios: Vec<(&str, ViewMode, Vec<Viewport>)> = Vec::new();

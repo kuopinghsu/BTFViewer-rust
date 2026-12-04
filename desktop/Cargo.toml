@@ -26,6 +26,11 @@ rfd = "0.17.2"
 # Find's Regex mode (the core crates stay dependency-free).
 regex = "1"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSImage"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSData"] }
+
 [build-dependencies]
 slint-build = "1.18.1"
 

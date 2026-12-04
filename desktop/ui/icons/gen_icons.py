@@ -22,6 +22,7 @@ TOOLBAR = {  # 16-viewBox filled paths (`_svg_icon`)
     "zoom-1to1": "_IC_1TO1",
     "task": "_IC_TASK",
     "core": "_IC_CORE",
+    "cpu-load": "_IC_CPU_LOAD",
     "find": "_IC_FIND",
     "theme-light": "_IC_THEME_LIGHT",
     "theme-dark": "_IC_THEME_DARK",

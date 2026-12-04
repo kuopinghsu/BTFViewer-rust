@@ -41,8 +41,6 @@ use crate::timeline::{nice_ticks, Overlays, RowRef, Rows, Theme, ViewMode, Viewp
 
 slint::include_modules!();
 
-/// Height of the pinned CPU-load strip in logical pixels.
-const STRIP_LOGICAL_PX: f32 = 40.0;
 /// Vertical layout column width (V1: `max(row height + gap, 26)`).
 const COLUMN_LOGICAL_PX: f32 = 26.0;
 
@@ -82,7 +80,9 @@ pub fn run(source: Source) -> Result<(), slint::PlatformError> {
     state.borrow_mut().background_stats = std::env::var_os("BTFVIEWER_SNAPSHOT").is_none();
     let startup_note = init_settings(&ui, &state);
     wire_callbacks(&ui, &state);
-    wire_file_drop(&ui, &state);
+    wire_native_window(&ui, &state);
+    #[cfg(target_os = "macos")]
+    slint::Timer::single_shot(Duration::ZERO, set_dock_icon);
     match source {
         Source::Paths(paths) => {
             for path in paths {
@@ -103,6 +103,25 @@ pub fn run(source: Source) -> Result<(), slint::PlatformError> {
     }
     request_redraw(&ui, &state);
     ui.run()
+}
+
+// Winit uses the Slint window icon on Windows and X11. AppKit needs the
+// application icon set separately when launching the standalone binary.
+#[cfg(target_os = "macos")]
+fn set_dock_icon() {
+    use objc2::{AnyThread, MainThreadMarker};
+    use objc2_app_kit::{NSApplication, NSImage};
+    use objc2_foundation::NSData;
+
+    let Some(main_thread) = MainThreadMarker::new() else {
+        return;
+    };
+    let data = NSData::with_bytes(include_bytes!("../ui/icon.png"));
+    if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
+        let app = NSApplication::sharedApplication(main_thread);
+        // SAFETY: AppKit receives a valid, non-null image on the main thread.
+        unsafe { app.setApplicationIconImage(Some(&image)) };
+    }
 }
 
 thread_local! {
@@ -175,8 +194,8 @@ fn apply_display_settings(ui: &MainWindow, s: &mut State, c: &Settings) {
     } else {
         LineStyle::Linear
     };
-    s.renderer.invalidate();
     ui.set_incident_overlay(c.incident_overlay);
+    ui.set_show_cpu_load(c.show_cpu_load);
     ui.set_vertical(!c.horizontal);
     let theme = ui.global::<TimelineTheme>();
     theme.set_dark(c.dark);
@@ -333,9 +352,11 @@ fn refresh_settings_dialog(ui: &MainWindow, s: &State) {
         ui.set_set_label_font(c.label_font.round() as i32);
         ui.set_set_stats(s.stats_panel.visible);
         ui.set_set_sti(c.show_sti);
+        ui.set_set_show_cpu_load(c.show_cpu_load);
         ui.set_set_incidents(c.incident_overlay);
         ui.set_set_orientation_index(if c.horizontal { 0 } else { 1 });
         ui.set_set_row_height(c.row_height.round() as i32);
+        ui.set_set_cpu_load_row_height(c.cpu_load_row_height.round() as i32);
         ui.set_set_label_width(c.label_width.round() as i32);
         ui.set_set_wave_style_index(if c.wave_step { 0 } else { 1 });
         refresh_ai_settings(ui, c, true);
@@ -532,6 +553,75 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
 
     let weak = ui.as_weak();
     let st = state.clone();
+    ui.on_toggle_cpu_load(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let show = !ui.get_show_cpu_load();
+        ui.set_show_cpu_load(show);
+        ui.set_cpu_load_hover(-1.0);
+        update_settings(Some(&ui), |c| c.show_cpu_load = show);
+        request_redraw(&ui, &st);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_cpu_load_toggle_row(move |core| {
+        let Some(ui) = weak.upgrade() else { return };
+        if let Some(collapsed) = st.borrow_mut().cpu_load.collapsed.get_mut(core as usize) {
+            *collapsed = !*collapsed;
+        }
+        request_redraw(&ui, &st);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_cpu_load_toggle_all(move || {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = st.borrow_mut();
+        let collapse = s.cpu_load.collapsed.iter().all(|&collapsed| !collapsed);
+        s.cpu_load.collapsed.fill(collapse);
+        drop(s);
+        request_redraw(&ui, &st);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_cpu_load_resize(move |height| {
+        let Some(ui) = weak.upgrade() else { return };
+        st.borrow_mut().cpu_load_height = height;
+        ui.set_cpu_load_manual_height(height);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_cpu_load_time_wheel(move |fraction, delta, zoom| {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = st.borrow_mut();
+        sync_geometry(&ui, &mut s);
+        if zoom {
+            let at = fraction as f64 * s.px.0 as f64;
+            let factor = 1.0015f64.powf(-(delta * s.scale) as f64);
+            s.zoom(at, factor);
+        } else {
+            let width = s.px.0;
+            let pixels = delta as f64 * width as f64 / ui.get_cpu_load_width().max(1.0) as f64;
+            s.pan_time(pixels);
+        }
+        drop(s);
+        request_redraw(&ui, &st);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_cpu_load_hover_time(move |fraction, y| {
+        if let Some(ui) = weak.upgrade() {
+            ui.set_cpu_load_hover(fraction);
+            ui.set_cpu_load_hover_y(y);
+            request_redraw(&ui, &st);
+        }
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
     ui.on_open_file(move || {
         let Some(ui) = weak.upgrade() else { return };
         let mut dialog = rfd::FileDialog::new()
@@ -615,10 +705,24 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
     let st = state.clone();
     ui.on_view_changed(move |core| {
         let Some(ui) = weak.upgrade() else { return };
+        st.borrow_mut()
+            .switch_view(if core { ViewMode::Core } else { ViewMode::Task });
+        ui.set_core_view(core);
+        request_redraw(&ui, &st);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_pinch_zoom(move |fraction, factor| {
+        let Some(ui) = weak.upgrade() else { return };
+        if !fraction.is_finite() || !factor.is_finite() || factor <= 0.0 || factor == 1.0 {
+            return;
+        }
         {
             let mut s = st.borrow_mut();
-            s.mode = if core { ViewMode::Core } else { ViewMode::Task };
-            s.vp.scroll_px = 0.0;
+            sync_geometry(&ui, &mut s);
+            let at = fraction.clamp(0.0, 1.0) as f64 * s.px.0 as f64;
+            s.zoom(at, factor as f64);
         }
         request_redraw(&ui, &st);
     });
@@ -656,6 +760,15 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
                 st.borrow_mut().show_sti = on;
                 update_settings(Some(&ui), |c| c.show_sti = on);
             }
+            "cpu-load" => {
+                if ui.get_show_cpu_load() != on {
+                    ui.invoke_toggle_cpu_load();
+                }
+            }
+            "cpu-load-row-height" => {
+                let px = (v as f64).clamp(ROW_HEIGHT_RANGE.0, ROW_HEIGHT_RANGE.1);
+                update_settings(Some(&ui), |c| c.cpu_load_row_height = px);
+            }
             "incidents" => {
                 if st.borrow().incident_overlay != on {
                     ui.invoke_toggle_incident_overlay();
@@ -681,7 +794,6 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
                     } else {
                         LineStyle::Linear
                     };
-                    s.renderer.invalidate();
                 }
                 update_settings(Some(&ui), |c| c.wave_step = step);
             }
@@ -906,10 +1018,60 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
     });
 
     let weak = ui.as_weak();
+    ui.on_corridor_resize(move |divider, delta, done| {
+        let Some(ui) = weak.upgrade() else { return };
+        if done {
+            update_settings(None, |c| {
+                c.corridor_path_fraction = ui.get_corridor_path_fraction() as f64;
+                c.corridor_topology_fraction = ui.get_corridor_topology_fraction() as f64;
+                let shares = ui.get_corridor_column_shares();
+                for (i, value) in c.corridor_columns.iter_mut().enumerate() {
+                    if let Some(share) = slint::Model::row_data(&shares, i) {
+                        *value = share as f64;
+                    }
+                }
+            });
+            return;
+        }
+        match divider {
+            8 => ui.set_corridor_path_fraction(
+                (ui.get_corridor_path_fraction() + delta).clamp(0.30, 0.75),
+            ),
+            9 => ui.set_corridor_topology_fraction(
+                (ui.get_corridor_topology_fraction() + delta).clamp(0.16, 0.45),
+            ),
+            0..=6 => {
+                use slint::Model;
+                let columns = ui.get_corridor_column_shares();
+                let i = divider as usize;
+                if let (Some(left), Some(right)) = (columns.row_data(i), columns.row_data(i + 1)) {
+                    let move_by = delta.clamp(0.035 - left, right - 0.035);
+                    columns.set_row_data(i, left + move_by);
+                    columns.set_row_data(i + 1, right - move_by);
+                }
+            }
+            _ => {}
+        }
+    });
+
+    let weak = ui.as_weak();
     let st = state.clone();
     ui.on_open_heatmap(move || {
         let Some(ui) = weak.upgrade() else { return };
         if st.borrow_mut().open_heatmap() {
+            SETTINGS.with(|settings| {
+                let c = &settings.borrow().0;
+                ui.set_corridor_path_fraction(c.corridor_path_fraction as f32);
+                ui.set_corridor_topology_fraction(c.corridor_topology_fraction as f32);
+                ui.set_corridor_column_shares(ModelRc::new(VecModel::from(
+                    c.corridor_columns.map(|f| f as f32).to_vec(),
+                )));
+            });
+            if let Some(v) = &mut st.borrow_mut().heatmap {
+                v.matrix = false;
+                ui.set_corridor_circle(v.circle);
+            }
+            ui.set_corridor_page(0);
             show_heatmap(&ui, &st.borrow());
         }
     });
@@ -923,16 +1085,12 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
             let trace = doc.trace.clone();
             let Some(v) = s.heatmap.as_mut() else { return };
             match key.as_str() {
-                "view" => {
-                    v.matrix = value == 1;
-                    v.selected = None;
-                }
                 "top" => {
-                    v.top = crate::view_models::heatmap::TOP_CHOICES
+                    let top = crate::view_models::heatmap::TOP_CHOICES
                         .get(value.max(0) as usize)
                         .copied()
                         .unwrap_or(0);
-                    v.selected = None;
+                    v.select_top(top, trace.meta.time_scale());
                 }
                 "bounce" => {
                     v.bounce_only = value != 0;
@@ -943,18 +1101,142 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
         }
         show_heatmap(&ui, &st.borrow());
     });
+
     let weak = ui.as_weak();
     let st = state.clone();
     ui.on_heatmap_cell(move |row, col, focus| {
         let Some(ui) = weak.upgrade() else { return };
-        if let Some(v) = st.borrow_mut().heatmap.as_mut() {
-            v.selected = Some((row.max(0) as usize, col.max(0) as usize));
+        let mut s = st.borrow_mut();
+        let trace = s.doc.as_ref().map(|doc| doc.trace.clone());
+        if let Some(v) = s.heatmap.as_mut() {
+            v.selected = Some((
+                row.max(0) as usize,
+                if col < 0 { v.map.bins } else { col as usize },
+            ));
+            v.selected_task = None;
+            if let Some((from, to, _)) = v.selection() {
+                let pair = (from, to);
+                if col < 0 && !v.expanded.remove(&pair) {
+                    v.expanded.insert(pair.clone());
+                }
+                if v.direction != 0 && v.direction_pair.as_ref() != Some(&pair) {
+                    v.direction_pair = Some(pair);
+                    if let Some(trace) = &trace {
+                        v.refresh(trace);
+                    }
+                }
+            }
         }
-        show_heatmap(&ui, &st.borrow());
+        ui.set_corridor_page(1);
+        show_heatmap(&ui, &s);
+        drop(s);
         if focus {
             ui.invoke_heatmap_focus();
         }
     });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_corridor_pair(move |row, col| {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = st.borrow_mut();
+        let Some(v) = s.heatmap.as_mut() else { return };
+        let Some(pair) = v
+            .cores
+            .get(row as usize)
+            .zip(v.cores.get(col as usize))
+            .map(|(from, to)| (from.clone(), to.clone()))
+        else {
+            return;
+        };
+        v.selected = v.cell_for(&pair, None);
+        v.selected_task = None;
+        ui.set_corridor_page(1);
+        show_heatmap(&ui, &s);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_corridor_query_changed(move |query| {
+        let Some(ui) = weak.upgrade() else { return };
+        let mut s = st.borrow_mut();
+        let Some(trace) = s.doc.as_ref().map(|doc| doc.trace.clone()) else {
+            return;
+        };
+        let Some(v) = s.heatmap.as_mut() else { return };
+        v.query = query.to_string();
+        v.selected_task = None;
+        v.refresh(&trace);
+        show_heatmap(&ui, &s);
+    });
+
+    let weak = ui.as_weak();
+    let st = state.clone();
+    ui.on_corridor_option(move |action, value| {
+        let Some(ui) = weak.upgrade() else { return };
+        {
+            let mut s = st.borrow_mut();
+            let Some(trace) = s.doc.as_ref().map(|doc| doc.trace.clone()) else {
+                return;
+            };
+            let Some(v) = s.heatmap.as_mut() else { return };
+            match action.as_str() {
+                "scope" => {
+                    v.scope_mode = value.clamp(0, 3) as usize;
+                    s.refresh_inspector_scope();
+                }
+                "sort" => v.select_sort(value.clamp(0, 7) as usize, trace.meta.time_scale()),
+                "direction" => {
+                    v.direction = value.clamp(0, 2) as usize;
+                    if let Some((from, to, _)) = v.selection() {
+                        v.direction_pair = Some((from, to));
+                    }
+                    v.refresh(&trace);
+                }
+                "filter-path" => {
+                    v.path_filter = v.selection().map(|(from, to, _)| (from, to));
+                    v.refresh(&trace);
+                }
+                "clear-inspector" => {
+                    v.query.clear();
+                    v.direction = 0;
+                    v.direction_pair = None;
+                    v.path_filter = None;
+                    v.selected_task = None;
+                    v.bounce_only = false;
+                    v.refresh(&trace);
+                }
+                "filter-timeline" => s.filter_timeline_to_corridor(),
+                "clear-timeline" => s.corridor_timeline_filter.clear(),
+                "task" => {
+                    v.selected_task = value.checked_sub(1).and_then(|i| {
+                        v.task_rows(&trace)
+                            .get(i as usize)
+                            .map(|(task, _)| task.clone())
+                    });
+                }
+                "inspect-task" => {
+                    let Some(task) = v.selected_task.clone() else {
+                        return;
+                    };
+                    s.open_migrations(&btf_analysis::sections::Target::Task(task));
+                    show_migrations(&ui, &s);
+                }
+                "load-balance" => {
+                    s.show_dock(crate::state::Dock::Statistics);
+                    s.inspect_section("core_utilization");
+                }
+                _ => return,
+            }
+            show_heatmap(&ui, &s);
+            if action.as_str() == "load-balance" {
+                ui.set_heatmap_open(false);
+            }
+        }
+        refresh_dock(&ui, &st.borrow());
+        request_redraw(&ui, &st);
+    });
+
     let weak = ui.as_weak();
     let st = state.clone();
     ui.on_heatmap_focus(move || {
@@ -965,21 +1247,14 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
             request_redraw(&ui, &st);
         }
     });
+
     let weak = ui.as_weak();
     let st = state.clone();
     ui.on_heatmap_source_migrations(move || {
         let Some(ui) = weak.upgrade() else { return };
-        let source = {
-            let s = st.borrow();
-            s.heatmap
-                .as_ref()
-                .and_then(|v| v.selection())
-                .map(|(from, _, _)| from)
-        };
-        let Some(core) = source else { return };
-        st.borrow_mut()
-            .open_migrations(&btf_analysis::sections::Target::Core(core));
-        show_migrations(&ui, &st.borrow());
+        if st.borrow_mut().open_corridor_events() {
+            show_migrations(&ui, &st.borrow());
+        }
     });
     let weak = ui.as_weak();
     let st = state.clone();
@@ -1035,8 +1310,7 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
             } else if shift || dx.abs() > dy.abs() {
                 // Shift + wheel (or a horizontal swipe): pan the time axis.
                 let d = if shift && dx == 0.0 { dy } else { dx };
-                let w = s.px.0;
-                s.vp.pan_px(d, w);
+                s.pan_time(d);
             } else {
                 // Plain wheel: scroll rows (V1 gesture).
                 s.vp.scroll_px -= dy;
@@ -1206,8 +1480,8 @@ fn wire_callbacks(ui: &MainWindow, state: &Rc<RefCell<State>>) {
         sync_geometry(&ui, &mut st.borrow_mut());
         {
             let mut s = st.borrow_mut();
-            let (k, w) = (s.scale as f64, s.px.0);
-            s.vp.pan_px(dx as f64 * k, w);
+            let delta = dx as f64 * s.scale as f64;
+            s.pan_time(delta);
         }
         request_redraw(&ui, &st);
     });
@@ -2432,7 +2706,6 @@ fn after_tab_change(ui: &MainWindow, st: &Rc<RefCell<State>>) {
         s.show_sti = SETTINGS.with(|c| c.borrow().0.show_sti);
         s.row_logical_px = SETTINGS.with(|c| c.borrow().0.row_height) as f32;
         s.vertical = ui.get_vertical();
-        s.renderer.invalidate();
         s.restart_stats_job();
         ui.set_trace_name(
             s.doc
@@ -2440,6 +2713,8 @@ fn after_tab_change(ui: &MainWindow, st: &Rc<RefCell<State>>) {
                 .map_or_else(SharedString::new, |d| d.name.as_str().into()),
         );
         ui.set_core_view(s.mode == ViewMode::Core);
+        ui.set_cpu_load_manual_height(s.cpu_load_height);
+        ui.set_cpu_load_hover(-1.0);
         ui.set_find_text(s.find.query.as_str().into());
     }
     sync_geometry(ui, &mut st.borrow_mut());
@@ -2946,7 +3221,16 @@ fn show_migrations(ui: &MainWindow, s: &State) {
     });
     ui.set_migrations_title(format!("Migrations — {}", v.subject).into());
     ui.set_migrations_summary(v.summary.clone().into());
-    let mut context = s.analysis_context(false);
+    let mut context = v.corridor_scope.as_ref().map_or_else(
+        || s.analysis_context(false),
+        |(scope, range)| {
+            let Some((lo, hi)) = range else {
+                return scope.clone();
+            };
+            let scale = s.doc.as_ref().map_or("ns", |d| d.time_scale.as_str());
+            format!("{scope} · Window {}", format_time(hi - lo, scale))
+        },
+    );
     if v.hidden > 0 {
         context.push_str(&format!(
             " · first {} listed, {} more not shown",
@@ -2974,27 +3258,57 @@ fn show_heatmap(ui: &MainWindow, s: &State) {
             v.into_iter().map(SharedString::from).collect::<Vec<_>>(),
         ))
     };
+    let scale = trace.meta.time_scale();
+    let task_rows = v.task_rows(trace);
+    let task_index = v
+        .selected_task
+        .as_ref()
+        .and_then(|selected| task_rows.iter().position(|(task, _)| task == selected))
+        .map_or(0, |i| i as i32 + 1);
+    let bools = |v: Vec<bool>| ModelRc::new(VecModel::from(v));
     ui.set_heatmap_rows(ModelRc::new(VecModel::from(
         v.rows()
             .into_iter()
-            .map(|r| HeatmapRow {
-                label: r.label.into(),
-                total: r.total as i32,
-                levels: ints(r.cells.iter().map(|c| c.1 as i32).collect()),
-                counts: ints(r.cells.iter().map(|c| c.0 as i32).collect()),
+            .enumerate()
+            .map(|(i, r)| {
+                let task_detail = v.task_detail(&v.map.rows[i], trace);
+                HeatmapRow {
+                    label: r.label.into(),
+                    total: r.total as i32,
+                    levels: ints(r.cells.iter().map(|c| c.1 as i32).collect()),
+                    counts: ints(r.cells.iter().map(|c| c.0 as i32).collect()),
+                    hatched: bools(r.hatched),
+                    metrics: strings(v.metrics_row(&v.map.rows[i], scale)),
+                    task_detail: task_detail.into(),
+                }
+            })
+            .collect::<Vec<_>>(),
+    )));
+    let maximum = v.grid.iter().flatten().copied().max().unwrap_or(0);
+    ui.set_corridor_matrix_rows(ModelRc::new(VecModel::from(
+        v.cores
+            .iter()
+            .zip(&v.grid)
+            .map(|(core, counts)| HeatmapRow {
+                label: core_short_name(core).into(),
+                counts: ints(counts.iter().map(|&n| n as i32).collect()),
+                levels: ints(
+                    counts
+                        .iter()
+                        .map(|&n| crate::view_models::heatmap::level(n, maximum) as i32)
+                        .collect(),
+                ),
+                ..Default::default()
             })
             .collect::<Vec<_>>(),
     )));
     ui.set_heatmap_columns(strings(v.columns()));
-    let scale = trace.meta.time_scale();
     let (lo, hi) = (v.map.t_min - trace.time_min, v.map.t_max - trace.time_min);
     ui.set_heatmap_axis(strings(vec![
         format!("+{}", format_time(lo, scale)),
         format!("+{}", format_time(lo + (hi - lo) / 2, scale)),
         format!("+{}", format_time(hi, scale)),
     ]));
-    ui.set_heatmap_matrix(v.matrix);
-    ui.set_heatmap_view_index(v.matrix as i32);
     ui.set_heatmap_top_index(
         TOP_CHOICES
             .iter()
@@ -3006,22 +3320,137 @@ fn show_heatmap(ui: &MainWindow, s: &State) {
     let (row, col) = v.selected.map_or((-1, -1), |(r, c)| (r as i32, c as i32));
     ui.set_heatmap_sel_row(row);
     ui.set_heatmap_sel_col(col);
-    ui.set_heatmap_can_focus(v.focus_window(trace).is_some());
+    let has_events = !v.selected_events(trace).is_empty();
+    ui.set_heatmap_can_focus(has_events);
+    ui.set_corridor_has_events(has_events);
     ui.set_heatmap_source(
         v.selection()
-            .map(|(from, _, _)| core_short_name(&from))
-            .unwrap_or_default()
-            .into(),
+            .map_or_else(SharedString::new, |(from, _, _)| from.into()),
     );
-    ui.set_heatmap_summary(v.summary().into());
-    let mut context = s.analysis_context(false);
-    context.push_str(if v.matrix {
-        " · rows are source cores, columns destination cores"
-    } else {
-        " · each row is a core path, each column one of 32 time windows"
-    });
-    ui.set_heatmap_context(context.into());
+    ui.set_heatmap_context(
+        format!(
+            "Scope {} · +{} to +{} · trace unit {}",
+            v.scope_label,
+            format_time(lo, scale),
+            format_time(hi, scale),
+            scale
+        )
+        .into(),
+    );
     ui.set_heatmap_detail(v.detail(trace).into());
+    ui.set_corridor_scope_index(v.scope_mode as i32);
+    ui.set_corridor_cursor_available(s.cursor_range().is_some());
+    ui.set_corridor_query(v.query.as_str().into());
+    ui.set_corridor_direction(v.direction as i32);
+    let headers = crate::view_models::heatmap::HEADERS
+        .into_iter()
+        .enumerate()
+        .map(|(i, header)| {
+            if i == v.sort {
+                format!("{header} {}", if v.descending { "↓" } else { "↑" })
+            } else {
+                header.into()
+            }
+        })
+        .collect();
+    ui.set_corridor_headers(strings(headers));
+    ui.set_corridor_task_index(task_index);
+    ui.set_corridor_tasks(strings(
+        std::iter::once("All tasks on selection".into())
+            .chain(task_rows.iter().map(|(task, count)| {
+                format!(
+                    "{} ({count})",
+                    crate::view_models::migrations::task_name(trace, task)
+                )
+            }))
+            .collect(),
+    ));
+    ui.set_corridor_info(v.path_info(trace).into());
+    ui.set_corridor_overview(v.overview(trace).into());
+    ui.set_corridor_timeline_filtered(!s.corridor_timeline_filter.is_empty());
+    let path_filter = v
+        .path_filter
+        .as_ref()
+        .map_or("all paths".into(), |(f, t)| format!("{f} → {t}"));
+    let direction = if v.direction == 0 {
+        String::new()
+    } else {
+        v.direction_pair.as_ref().map_or(
+            " · select a path to apply direction".into(),
+            |(from, to)| {
+                if v.direction == 1 {
+                    format!(" · egress {from}")
+                } else {
+                    format!(" · ingress {to}")
+                }
+            },
+        )
+    };
+    let query = if v.query.trim().is_empty() {
+        String::new()
+    } else {
+        format!(" · task {}", v.query)
+    };
+    ui.set_corridor_filter_status(
+        format!(
+            "Inspector {path_filter}{direction}{query}{} · Timeline {}",
+            if v.bounce_only {
+                " · lock bounces"
+            } else {
+                ""
+            },
+            if s.corridor_timeline_filter.is_empty() {
+                "all tasks".into()
+            } else {
+                format!("{} filtered tasks", s.corridor_timeline_filter.len())
+            }
+        )
+        .into(),
+    );
+
+    let points: Vec<_> = (0..v.cores.len())
+        .map(|i| {
+            let angle = std::f64::consts::TAU * i as f64 / v.cores.len() as f64
+                - std::f64::consts::FRAC_PI_2;
+            (50.0 + 40.0 * angle.cos(), 50.0 + 40.0 * angle.sin())
+        })
+        .collect();
+    ui.set_corridor_nodes(ModelRc::new(VecModel::from(
+        v.cores
+            .iter()
+            .zip(&points)
+            .map(|(core, &(x, y))| CorridorNode {
+                label: core_short_name(core).into(),
+                x: (x / 100.0) as f32,
+                y: (y / 100.0) as f32,
+            })
+            .collect::<Vec<_>>(),
+    )));
+    ui.set_corridor_edges(ModelRc::new(VecModel::from(
+        v.map
+            .rows
+            .iter()
+            .take(v.shown_paths())
+            .enumerate()
+            .filter_map(|(i, row)| {
+                let from = v.cores.iter().position(|core| **core == *row.from)?;
+                let to = v.cores.iter().position(|core| **core == *row.to)?;
+                let ((x0, y0), (x1, y1)) = (points[from], points[to]);
+                let (cx, cy) = (50.0 + (y1 - y0) * 0.18, 50.0 - (x1 - x0) * 0.18);
+                let (x, y) = (
+                    0.25 * x0 + 0.5 * cx + 0.25 * x1,
+                    0.25 * y0 + 0.5 * cy + 0.25 * y1,
+                );
+                Some(CorridorEdge {
+                    commands: format!("M {x0:.3} {y0:.3} Q {cx:.3} {cy:.3} {x1:.3} {y1:.3}").into(),
+                    x: (x / 100.0) as f32,
+                    y: (y / 100.0) as f32,
+                    weight: row.total as f32 / maximum.max(1) as f32,
+                    row: i as i32,
+                })
+            })
+            .collect::<Vec<_>>(),
+    )));
     ui.set_heatmap_open(true);
 }
 
@@ -3720,15 +4149,28 @@ fn drop_kind(path: &std::path::Path) -> DropKind {
     }
 }
 
-/// Files dropped on the window open like File ▸ Open (V1 `dropEvent`): a
-/// `.btfw` as a workspace, anything else as a trace. Only the first file
-/// of a multi-file drop is opened.
-fn wire_file_drop(ui: &MainWindow, state: &Rc<RefCell<State>>) {
+/// Handles native window events. A multi-file drop opens the first file,
+/// interpreting `.btfw` as a workspace and other files as traces.
+fn wire_native_window(ui: &MainWindow, state: &Rc<RefCell<State>>) {
     use slint::winit_030::{winit::event::WindowEvent, EventResult, WinitWindowAccessor};
     let weak = ui.as_weak();
     let st = state.clone();
     let mut taken = false;
-    ui.window().on_winit_window_event(move |_, event| {
+    #[cfg(target_os = "windows")]
+    let mut taskbar_icon = ui.get_app_icon().to_rgba8().and_then(|pixels| {
+        slint::winit_030::winit::window::Icon::from_rgba(
+            pixels.as_bytes().to_vec(),
+            pixels.width(),
+            pixels.height(),
+        )
+        .ok()
+    });
+    ui.window().on_winit_window_event(move |_window, event| {
+        #[cfg(target_os = "windows")]
+        if taskbar_icon.is_some() {
+            use slint::winit_030::winit::platform::windows::WindowExtWindows;
+            _window.with_winit_window(|window| window.set_taskbar_icon(taskbar_icon.take()));
+        }
         match event {
             WindowEvent::HoveredFile(_) => {
                 if let Some(ui) = weak.upgrade() {
@@ -3985,6 +4427,8 @@ thread_local! {
     #[allow(clippy::type_complexity)]
     static STATS_READY: RefCell<Option<(u64, (Vec<btf_analysis::sections::StatsSection>, Vec<String>))>> =
         const { RefCell::new(None) };
+    /// A queued frame belongs to the window even if the active trace tab changes.
+    static REDRAW_PENDING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Polls the running load's progress.
     static LOAD_TIMER: slint::Timer = slint::Timer::default();
     /// Hands a scoped-analysis parse to `analysis-scope-ready`.
@@ -4002,13 +4446,13 @@ thread_local! {
 
 /// Coalesces redraw requests into one render per event-loop turn.
 fn request_redraw(ui: &MainWindow, state: &Rc<RefCell<State>>) {
-    if std::mem::replace(&mut state.borrow_mut().redraw_pending, true) {
+    if REDRAW_PENDING.with(|pending| pending.replace(true)) {
         return;
     }
     let weak = ui.as_weak();
     let st = state.clone();
     slint::Timer::single_shot(Duration::ZERO, move || {
-        st.borrow_mut().redraw_pending = false;
+        REDRAW_PENDING.with(|pending| pending.set(false));
         if let Some(ui) = weak.upgrade() {
             redraw(&ui, &mut st.borrow_mut());
         }
@@ -4031,7 +4475,6 @@ fn canvas_point(s: &State, x: f32, y: f32) -> (f64, f64) {
 fn set_vertical(ui: &MainWindow, s: &mut State, vertical: bool) {
     s.vertical = vertical;
     ui.set_vertical(vertical);
-    s.renderer.invalidate();
     if SETTINGS.with(|c| c.borrow().0.horizontal) == vertical {
         update_settings(Some(ui), |c| c.horizontal = !vertical);
     }
@@ -4044,19 +4487,24 @@ fn sync_geometry(ui: &MainWindow, s: &mut State) {
     let scale = ui.window().scale_factor();
     let w = (ui.get_canvas_width() * scale).round().max(1.0) as u32;
     let h = (ui.get_canvas_height() * scale).round().max(1.0) as u32;
-    s.px = if s.vertical { (h, w) } else { (w, h) };
+    let size = if s.vertical { (h, w) } else { (w, h) };
+    let time_axis_changed = s.px.0 != size.0 || s.scale != scale;
+    s.px = size;
     s.scale = scale;
+    s.cpu_load_inset = if s.vertical {
+        0
+    } else {
+        (ui.get_cpu_load_inset() * scale).round() as u32
+    };
     let row = if s.vertical {
         COLUMN_LOGICAL_PX.max(s.row_logical_px)
     } else {
         s.row_logical_px
     };
     s.vp.row_px = (row * scale).round() as u32;
-    s.vp.top_px = if s.doc.is_some() {
-        (STRIP_LOGICAL_PX * scale).round() as u32
-    } else {
-        0
-    };
+    if time_axis_changed {
+        s.clamp_time_window();
+    }
 }
 
 /// The frame with x and y swapped, for the vertical layout.
@@ -4086,6 +4534,12 @@ fn redraw(ui: &MainWindow, s: &mut State) {
         });
     }
     sync_geometry(ui, s);
+    if ui.get_heatmap_open() {
+        let cursor_available = s.cursor_range().is_some();
+        if s.refresh_inspector_scope() || ui.get_corridor_cursor_available() != cursor_available {
+            show_heatmap(ui, s);
+        }
+    }
     let (w, h, scale) = (s.px.0, s.px.1, s.scale);
     ui.set_row_height(s.row_logical_px);
     s.clamp_scroll();
@@ -4104,6 +4558,8 @@ fn redraw(ui: &MainWindow, s: &mut State) {
         }
         ui.set_timeline_image(Image::from_rgba8(buffer));
         ui.set_row_labels(ModelRc::default());
+        ui.set_cpu_load_rows(ModelRc::default());
+        ui.set_cpu_load_content_height(0.0);
         ui.set_ticks(ModelRc::default());
         ui.set_marks(ModelRc::default());
         ui.set_status_text(SharedString::new());
@@ -4143,22 +4599,15 @@ fn redraw(ui: &MainWindow, s: &mut State) {
         .filter(|(_, a)| !a.is_empty())
         .map(|(r, a)| (r.label.as_str(), a.as_str()))
         .collect();
-    let labels: Vec<RowLabel> =
-        std::iter::once(strip_label(index.core_rows.len(), s.row_logical_px))
-            .chain(visible_labels(
-                &rows,
-                &vp,
-                h,
-                scale,
-                hover_row,
-                (s.mode == ViewMode::Core).then_some((
-                    index.as_ref(),
-                    &theme,
-                    s.core_util.as_slice(),
-                )),
-                &aliases,
-            ))
-            .collect();
+    let labels = visible_labels(
+        &rows,
+        &vp,
+        h,
+        scale,
+        hover_row,
+        (s.mode == ViewMode::Core).then_some((index.as_ref(), &theme, s.core_util.as_slice())),
+        &aliases,
+    );
     ui.set_row_labels(ModelRc::new(VecModel::from(labels)));
 
     // Ruler ticks, relative to the trace start.
@@ -4271,6 +4720,7 @@ fn redraw(ui: &MainWindow, s: &mut State) {
         )
         .into(),
     );
+    redraw_cpu_load(ui, s, &index, &overlays);
 }
 
 /// Toolbar readout: the live Ctrl+drag measurement, else the cursor
@@ -4332,21 +4782,115 @@ fn short_label(text: &str) -> String {
     }
 }
 
-fn strip_label(cores: usize, row: f32) -> RowLabel {
-    let row = row.min(STRIP_LOGICAL_PX);
-    RowLabel {
-        y: (STRIP_LOGICAL_PX - row) / 2.0,
-        height: row,
-        text: format!(
-            "CPU load ({cores} {})",
-            if cores == 1 { "core" } else { "cores" }
-        )
-        .into(),
-        ..RowLabel::default()
+fn redraw_cpu_load(ui: &MainWindow, s: &mut State, index: &TimelineIndex, overlays: &Overlays) {
+    use crate::cpu_load::{average, bin_at, core_color, draw_row, TOTAL_COLOR};
+
+    if !ui.get_show_cpu_load() {
+        return;
     }
+    let selected = overlays.focus_color;
+    s.cpu_load.prepare(index, selected);
+    let cores = index.core_rows.len();
+    let per_core = s.mode == ViewMode::Core || selected.is_some();
+    ui.set_cpu_load_multiple_cores(cores > 1);
+    ui.set_cpu_load_all_expanded(s.cpu_load.collapsed.iter().all(|&collapsed| !collapsed));
+    let width = if s.vertical {
+        (ui.get_cpu_load_width() * s.scale).round().max(1.0) as u32
+    } else {
+        s.px.0
+    };
+    let expanded_height = SETTINGS.with(|c| c.borrow().0.cpu_load_row_height as f32);
+    let row_count = if per_core { cores } else { 1 };
+    let row_height = |i: usize| {
+        if per_core && s.cpu_load.collapsed[i] {
+            20.0
+        } else {
+            expanded_height
+        }
+    };
+    let content_height = (0..row_count).map(|i| row_height(i) + 2.0).sum::<f32>();
+    ui.set_cpu_load_content_height(content_height);
+    let visible_height = ui.get_cpu_load_scroll_height();
+    let top = ui
+        .get_cpu_load_scroll_top()
+        .clamp(0.0, (content_height - visible_height).max(0.0));
+    let bottom = top + visible_height;
+    let fraction = ui.get_cpu_load_hover();
+    let hover = if fraction >= 0.0 {
+        fraction
+    } else {
+        s.hover.map_or(-1.0, |(x, _)| (x / s.px.0 as f64) as f32)
+    };
+    ui.set_cpu_load_hover_fraction(hover);
+    let hover_time = s.vp.time_at(hover as f64 * width as f64, width);
+    let hover_bin = (0.0..1.0)
+        .contains(&hover)
+        .then(|| bin_at(index, hover_time));
+    let hover_y = ui.get_cpu_load_hover_y();
+    let mut y = 0.0;
+    let mut rows = Vec::new();
+    for i in 0..row_count {
+        let core = per_core.then_some(i);
+        let collapsed = per_core && s.cpu_load.collapsed[i];
+        let height = row_height(i);
+        if y + height >= top && y <= bottom {
+            let (label, color) = core.map_or(("", TOTAL_COLOR), |i| {
+                let name = index.core_rows[i].label.as_str();
+                (name, core_color(name))
+            });
+            let bins = s.cpu_load.bins(core);
+            let visible = average(index, bins, s.vp.t0, s.vp.t1) * 100.0;
+            let mut percent = format!("{visible:.0}%");
+            if let Some((lo, hi)) = overlays.selection {
+                let cursor = average(index, bins, lo, hi) * 100.0;
+                percent.push_str(&format!(" · C:{cursor:.0}%"));
+            }
+            let mut hover_label = String::new();
+            if let Some(bin) = hover_bin.filter(|_| !collapsed) {
+                hover_label = format!("{:.0}%", bins[bin] * 100.0);
+                if fraction >= 0.0 && (y..y + height).contains(&hover_y) {
+                    if let Some(doc) = &s.doc {
+                        let time =
+                            format_precise(hover_time - index.time_min as f64, &doc.time_scale);
+                        hover_label.push_str(&format!(" · +{time}"));
+                    }
+                }
+            }
+            let mut image = Image::default();
+            if !collapsed {
+                let row_px = (height * s.scale).round().max(1.0) as u32;
+                let mut buffer = SharedPixelBuffer::<Rgba8Pixel>::new(width, row_px);
+                draw_row(
+                    index,
+                    bins,
+                    color,
+                    &s.vp,
+                    overlays,
+                    &s.theme,
+                    width,
+                    row_px,
+                    buffer.make_mut_bytes(),
+                );
+                image = Image::from_rgba8(buffer);
+            }
+            rows.push(CpuLoadRow {
+                core: core.map_or(-1, |i| i as i32),
+                y,
+                height,
+                label: label.into(),
+                percent: percent.into(),
+                hover_label: hover_label.into(),
+                swatch: slint::Color::from_rgb_u8(color[0], color[1], color[2]),
+                collapsed,
+                image,
+            });
+        }
+        y += height + 2.0;
+    }
+    ui.set_cpu_load_rows(ModelRc::new(VecModel::from(rows)));
 }
 
-/// Labels for the rows that are at least half visible below the strip.
+/// Labels for the rows that are at least half visible.
 /// Tag channels get V1's ▶/▼ expand indicator; expanded ones also show
 /// their format and scale (clickable) and the axis bounds.
 fn visible_labels(
@@ -4379,7 +4923,7 @@ fn visible_labels(
             break;
         }
         let row_h = vp.row_height(i, rows) as f64;
-        if y + row_h - row_px / 2.0 < vp.top_px as f64 {
+        if y + row_h - row_px / 2.0 < 0.0 {
             continue;
         }
         let mut label = RowLabel {
@@ -4489,6 +5033,180 @@ fn format_rel(t: f64, step: f64, time_scale: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::format_rel;
+
+    #[test]
+    fn cpu_pane_overlays_timeline_and_follows_view_mode_and_task_lock() {
+        use super::*;
+        use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+        use slint::platform::{Platform, WindowAdapter};
+        use slint::{Model, PhysicalSize, Rgb8Pixel};
+
+        struct TestPlatform(Rc<MinimalSoftwareWindow>);
+
+        impl Platform for TestPlatform {
+            fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+                Ok(self.0.clone())
+            }
+        }
+
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        slint::platform::set_platform(Box::new(TestPlatform(window.clone()))).unwrap();
+        let ui = MainWindow::new().unwrap();
+        ui.show().unwrap();
+        window.set_size(PhysicalSize::new(1200, 700));
+
+        let path = PathBuf::from(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../tests/traces/smp_basic.btf"
+        ));
+        let (name, index, (bounds, nav, trace), _) =
+            load_worker(&LoadFrom::Path(path), &LoadProgress::default())
+                .ok()
+                .unwrap();
+        let state = Rc::new(RefCell::new(State::new()));
+        state.borrow_mut().open(Document {
+            name: name.clone(),
+            time_scale: trace.meta.time_scale().to_string(),
+            index: Arc::new(index),
+            bounds: Arc::new(bounds),
+            nav: Arc::new(nav),
+            trace,
+            path: None,
+        });
+        ui.set_trace_name(name.into());
+        let height = ui.get_canvas_height();
+        wire_callbacks(&ui, &state);
+        let frame = || {
+            // Layout and CPU scroll geometry can schedule a follow-up frame.
+            for _ in 0..3 {
+                slint::platform::update_timers_and_animations();
+            }
+        };
+        request_redraw(&ui, &state);
+        frame();
+        let rows = ui.get_cpu_load_rows();
+        assert_eq!(rows.row_count(), 1);
+        let aggregate = rows.row_data(0).unwrap();
+        assert!(aggregate.label.is_empty());
+        assert!(aggregate.percent.ends_with('%'));
+        assert_eq!(ui.get_canvas_height(), height);
+        assert!(ui.get_cpu_load_inset() > 40.0);
+
+        ui.invoke_view_changed(true);
+        frame();
+        assert!(ui.get_core_view());
+        let rows = ui.get_cpu_load_rows();
+        assert_eq!(rows.row_count(), 2);
+        assert_eq!(rows.row_data(0).unwrap().label.as_str(), "Core_0");
+        assert_eq!(rows.row_data(1).unwrap().label.as_str(), "Core_1");
+        let mut pixels = vec![Rgb8Pixel::default(); 1200 * 700];
+        assert!(window.draw_if_needed(|renderer| {
+            renderer.render(&mut pixels, 1200);
+        }));
+        for [r, g, b] in [[255, 153, 51], [51, 187, 255]] {
+            assert!(pixels[520 * 1200..]
+                .iter()
+                .any(|p| (p.r, p.g, p.b) == (r, g, b)));
+        }
+        let expanded = ui.get_cpu_load_inset();
+        ui.invoke_cpu_load_toggle_row(0);
+        frame();
+        assert!(ui.get_cpu_load_rows().row_data(0).unwrap().collapsed);
+        assert_eq!(ui.get_cpu_load_inset(), expanded - 10.0);
+
+        let original = state.borrow().vp;
+        let fraction = 0.25_f32;
+        let anchor = original.t0 + (original.t1 - original.t0) * fraction as f64;
+        ui.invoke_pinch_zoom(fraction, 0.5);
+        frame();
+        let zoomed = state.borrow().vp;
+        assert_eq!(zoomed.t1 - zoomed.t0, (original.t1 - original.t0) * 0.5);
+        assert!((zoomed.t0 + (zoomed.t1 - zoomed.t0) * fraction as f64 - anchor).abs() < 1e-6);
+        ui.invoke_pinch_zoom(fraction, 2.0);
+        frame();
+        assert_eq!(state.borrow().vp, original);
+
+        state.borrow_mut().lock = Some(crate::state::Lock {
+            color: 0,
+            start: original.t0 as i64,
+            end: original.t0 as i64 + 1,
+        });
+        ui.invoke_view_changed(false);
+        frame();
+        assert!(!ui.get_core_view());
+        assert_eq!(ui.get_cpu_load_rows().row_count(), 1);
+        assert!(state.borrow().lock.is_none());
+
+        state.borrow_mut().lock = Some(crate::state::Lock {
+            color: 0,
+            start: original.t0 as i64,
+            end: original.t0 as i64 + 1,
+        });
+        request_redraw(&ui, &state);
+        frame();
+        assert_eq!(ui.get_cpu_load_rows().row_count(), 2);
+        // Even with a scrollbar, the last time column is present in both views.
+        ui.invoke_cpu_load_toggle_row(0);
+        ui.invoke_cpu_load_resize(40.0);
+        let width = ui.get_canvas_width() as u32;
+        assert_eq!(ui.get_cpu_load_width(), width as f32);
+        state.borrow_mut().cursors = vec![original.time_at((width - 1) as f64, width)];
+        request_redraw(&ui, &state);
+        frame();
+        assert!(ui.get_cpu_load_scroll_height() < ui.get_cpu_load_content_height());
+        assert!(window.draw_if_needed(|renderer| {
+            renderer.render(&mut pixels, 1200);
+        }));
+        let edge = ui.get_canvas_left() as usize + width as usize - 1;
+        let [r, g, b] = Theme::DARK.cursor;
+        let cursor = Rgb8Pixel { r, g, b };
+        assert!((0..520).any(|y| pixels[y * 1200 + edge] == cursor));
+        let chart_y = (520..700)
+            .find(|&y| {
+                let [r, g, b] = Theme::DARK.strip;
+                let neighbor = pixels[y * 1200 + edge - 2];
+                let [core_r, core_g, core_b] = crate::cpu_load::core_color("Core_0");
+                pixels[y * 1200 + edge] == cursor
+                    && (neighbor == Rgb8Pixel { r, g, b }
+                        || neighbor
+                            == Rgb8Pixel {
+                                r: core_r,
+                                g: core_g,
+                                b: core_b,
+                            })
+            })
+            .expect("the CPU plot draws the cursor at the timeline's last pixel");
+        ui.window()
+            .dispatch_event(slint::platform::WindowEvent::PointerScrolled {
+                position: slint::LogicalPosition::new(edge as f32 - 10.0, chart_y as f32),
+                delta_x: 0.0,
+                delta_y: -14.0,
+            });
+        frame();
+        assert!(ui.get_cpu_load_scroll_top() > 0.0);
+        assert_eq!(state.borrow().vp, original);
+
+        ui.set_show_cpu_load(false);
+        assert_eq!(ui.get_cpu_load_inset(), 0.0);
+        assert_eq!(ui.get_canvas_height(), height);
+
+        ui.set_vertical(true);
+        state.borrow_mut().vertical = true;
+        frame();
+        let vertical_height = ui.get_canvas_height();
+        ui.set_show_cpu_load(true);
+        frame();
+        assert_eq!(
+            ui.get_canvas_height() + ui.get_cpu_load_inset(),
+            vertical_height,
+            "CPU Load must leave the entire fitted time axis visible"
+        );
+        ui.invoke_zoom(1000.0);
+        frame();
+        let state = state.borrow();
+        let fit = Viewport::fit(&state.doc.as_ref().unwrap().index);
+        assert_eq!((state.vp.t0, state.vp.t1), (fit.t0, fit.t1));
+    }
 
     #[test]
     fn long_stats_cards_say_how_many_rows_are_listed() {

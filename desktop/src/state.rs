@@ -694,6 +694,7 @@ pub struct State {
     /// A task (color id) picked from a table: its slices stay at full color
     /// and the rest dim, like V1's task lock (Esc clears).
     pub task_focus: Option<u32>,
+    pub corridor_timeline_filter: std::collections::BTreeSet<u32>,
     /// The timeline row a table click scrolled to (kept highlighted).
     pub focus_row: Option<usize>,
     next_mark_id: u32,
@@ -728,6 +729,10 @@ pub struct State {
     pub wave_style: LineStyle,
     /// Core View: per core, whether its task sub-rows are shown.
     pub core_expanded: Vec<bool>,
+    pub cpu_load: crate::cpu_load::CpuLoad,
+    pub cpu_load_height: f32,
+    /// Portion of the row axis covered by the CPU pane in horizontal layout.
+    pub cpu_load_inset: u32,
     /// Per core (`core_rows` order): whole-trace utilisation %, IDLE and
     /// TICK excluded (V1 `_core_util_pct_for`), shown on the core label.
     pub core_util: Vec<f64>,
@@ -744,7 +749,6 @@ pub struct State {
     swallow_release: bool,
     pub stats: FrameStats,
     pub frame_ms: f64,
-    pub redraw_pending: bool,
 }
 
 impl State {
@@ -756,7 +760,6 @@ impl State {
                 t1: 1.0,
                 scroll_px: 0.0,
                 row_px: 20,
-                top_px: 0,
             },
             mode: ViewMode::Task,
             theme: Theme::DARK,
@@ -778,6 +781,7 @@ impl State {
             heatmap: None,
             assistant: crate::ai::Assistant::default(),
             task_focus: None,
+            corridor_timeline_filter: Default::default(),
             focus_row: None,
             next_mark_id: 1,
             undo: Vec::new(),
@@ -794,6 +798,9 @@ impl State {
             tag_alias: Vec::new(),
             wave_style: LineStyle::Linear,
             core_expanded: Vec::new(),
+            cpu_load: crate::cpu_load::CpuLoad::default(),
+            cpu_load_height: 0.0,
+            cpu_load_inset: 0,
             core_util: Vec::new(),
             gesture: Gesture::Idle,
             lock: None,
@@ -803,7 +810,6 @@ impl State {
             swallow_release: false,
             stats: FrameStats::default(),
             frame_ms: 0.0,
-            redraw_pending: false,
         }
     }
 
@@ -832,6 +838,8 @@ impl State {
         self.tag_prefs = vec![TagPrefs::default(); sti_rows];
         self.tag_alias = vec![String::new(); sti_rows];
         self.core_expanded = default_core_expanded(&doc.index);
+        self.cpu_load = crate::cpu_load::CpuLoad::default();
+        self.cpu_load_height = 0.0;
         let util = btf_analysis::scheduling::core_utilization(&doc.trace);
         self.core_util = doc
             .index
@@ -855,6 +863,7 @@ impl State {
         self.stats_panel.visible = false;
         self.stats_panel.clear();
         self.task_focus = None;
+        self.corridor_timeline_filter.clear();
         self.focus_row = None;
         self.next_mark_id = 1;
         self.undo.clear();
@@ -863,7 +872,6 @@ impl State {
         self.lock_core = None;
         self.zoom_history.clear();
         self.gesture = Gesture::Idle;
-        self.renderer.invalidate();
         self.fit();
         self.vp.scroll_px = 0.0;
     }
@@ -959,10 +967,28 @@ impl State {
         let rows =
             self.mode
                 .rows_expanded(&doc.index, self.show_sti, &self.charts, &self.core_expanded);
-        self.vp.clamp_scroll(&rows, self.px.1);
+        self.vp.clamp_scroll(&rows, self.visible_row_px());
+    }
+
+    fn visible_row_px(&self) -> u32 {
+        self.px.1.saturating_sub(self.cpu_load_inset).max(1)
     }
 
     // ---------------------------------------------------------------- view
+
+    /// An explicit view switch starts with that view's full set of rows.
+    pub fn switch_view(&mut self, mode: ViewMode) {
+        if self.mode == mode {
+            return;
+        }
+        self.mode = mode;
+        self.vp.scroll_px = 0.0;
+        self.lock = None;
+        self.lock_core = None;
+        self.task_focus = None;
+        self.focus_row = None;
+        self.cancel();
+    }
 
     pub fn fit(&mut self) {
         if let Some(doc) = &self.doc {
@@ -972,52 +998,78 @@ impl State {
         }
     }
 
-    /// V1 `zoom_1to1`: 2 ns per logical pixel (`_TIMESCALE_PER_PX_DEFAULT`,
-    /// in trace units), never below the 8-unit zoom floor. From a fitted
-    /// view it lands on the trace start (V1: the middle of a whole-trace
-    /// view rarely hits a slice); otherwise it keeps the view center.
+    /// The existing 1:1 scale is two nanoseconds per logical pixel.
+    fn one_to_one_span(&self, time_scale: &str) -> f64 {
+        let logical_width = self.px.0.max(1) as f64 / self.scale.max(0.01) as f64;
+        logical_width * 2.0 / btf_core::format::time::ns_multiplier(time_scale) as f64
+    }
+
+    /// Opens 1:1 at the trace start from Fit, otherwise around the current center.
     pub fn zoom_1to1(&mut self) {
         let Some(doc) = &self.doc else { return };
-        let units_per_px = 2.0 / btf_core::format::time::ns_multiplier(&doc.time_scale) as f64;
-        let logical_w = self.px.0 as f64 / (self.scale as f64).max(0.01);
-        let span = (units_per_px * logical_w).max(8.0);
-        let fitted = Viewport::fit(&doc.index);
-        let was_fit =
-            (self.vp.t0 - fitted.t0).abs() < 1e-9 && (self.vp.t1 - fitted.t1).abs() < 1e-9;
-        let t0 = if was_fit {
-            fitted.t0
+        let fit = Viewport::fit(&doc.index);
+        let span = self.one_to_one_span(&doc.time_scale);
+        if self.vp.t0 == fit.t0 && self.vp.t1 == fit.t1 {
+            self.set_time_window(fit.t0, 0.0, span);
         } else {
-            (self.vp.t0 + self.vp.t1) / 2.0 - span / 2.0
-        };
-        self.vp.t0 = t0;
-        self.vp.t1 = t0 + span;
+            self.set_time_window(self.vp.t0.midpoint(self.vp.t1), 0.5, span);
+        }
     }
 
-    /// Zooms by `factor` around physical `x`.
+    /// Zooms around physical `x`. The anchor stays under the pointer
+    /// until the requested range reaches a trace edge.
     pub fn zoom(&mut self, x: f64, factor: f64) {
-        let Some(doc) = &self.doc else { return };
-        let max_span = (doc.index.time_max - doc.index.time_min).max(1) as f64;
-        let w = self.px.0;
-        self.vp.zoom_at(x, w, factor, max_span);
+        if !x.is_finite() || !factor.is_finite() || factor <= 0.0 {
+            return;
+        }
+        let width = self.px.0.max(1);
+        let x = x.clamp(0.0, width as f64);
+        let span = (self.vp.t1 - self.vp.t0) * factor;
+        self.set_time_window(self.vp.time_at(x, width), x / width as f64, span);
     }
 
-    /// Shows `[t0, t1]`, widened around its center to the 8-unit minimum
-    /// span [`Viewport::zoom_at`] also keeps.
+    /// Pans along the time axis in physical pixels.
+    pub fn pan_time(&mut self, dx: f64) {
+        let start = self.vp.t0 - dx * self.vp.units_per_px(self.px.0);
+        self.set_time_window(start, 0.0, self.vp.t1 - self.vp.t0);
+    }
+
+    /// Fits a requested range, widening it around its center at the 1:1 limit.
     pub(crate) fn show_range(&mut self, t0: f64, t1: f64) {
-        let (lo, hi) = (t0.min(t1), t0.max(t1));
-        let span = (hi - lo).max(8.0);
-        let mid = (lo + hi) / 2.0;
-        self.vp.t0 = mid - span / 2.0;
-        self.vp.t1 = mid + span / 2.0;
+        self.set_time_window(t0.midpoint(t1), 0.5, (t1 - t0).abs());
     }
 
-    /// Centers time `t` keeping the zoom, then keeps the window inside the
-    /// trace (V1's `_navigate_time_to_ns` inside Qt's clamped scroll area).
+    /// Reapplies the 1:1 limit when the logical viewport size changes.
+    pub fn clamp_time_window(&mut self) {
+        self.show_range(self.vp.t0, self.vp.t1);
+    }
+
+    /// Centers time `t` while respecting the trace edges and zoom limits.
     pub(crate) fn center_on(&mut self, t: f64) {
-        let span = self.vp.t1 - self.vp.t0;
-        self.vp.t0 = t - span / 2.0;
-        self.vp.t1 = self.vp.t0 + span;
-        self.keep_in_trace();
+        self.set_time_window(t, 0.5, self.vp.t1 - self.vp.t0);
+    }
+
+    fn set_time_window(&mut self, anchor: f64, fraction: f64, span: f64) {
+        let Some(doc) = &self.doc else { return };
+        if !anchor.is_finite() || span.is_nan() {
+            return;
+        }
+        let fit = Viewport::fit(&doc.index);
+        let full_span = fit.t1 - fit.t0;
+        // Keep adjacent endpoints representable even for large absolute timestamps.
+        let precision = (fit.t0.next_up() - fit.t0).max(fit.t1 - fit.t1.next_down());
+        let min_span = self
+            .one_to_one_span(&doc.time_scale)
+            .max(precision)
+            .min(full_span);
+        let span = span.clamp(min_span, full_span);
+        let last_start = (fit.t1 - span).max(fit.t0);
+        self.vp.t0 = (anchor - fraction * span).clamp(fit.t0, last_start);
+        self.vp.t1 = if self.vp.t0 == last_start {
+            fit.t1
+        } else {
+            (self.vp.t0 + span).min(fit.t1)
+        };
     }
 
     /// Centers the view on `frac` (0–1) of the whole trace: the minimap's
@@ -1042,21 +1094,6 @@ impl State {
         ))
     }
 
-    fn keep_in_trace(&mut self) {
-        let Some(doc) = &self.doc else { return };
-        let (lo, hi) = (doc.index.time_min as f64, doc.index.time_max as f64);
-        let span = self.vp.t1 - self.vp.t0;
-        if span > hi - lo {
-            return; // zoomed out past the trace: nothing to clamp to
-        }
-        if self.vp.t0 < lo {
-            self.vp.t0 = lo;
-        } else if self.vp.t1 > hi {
-            self.vp.t0 = hi - span;
-        }
-        self.vp.t1 = self.vp.t0 + span;
-    }
-
     // ------------------------------------------------------------ hit tests
 
     /// `(start, end, color)` of the span under physical `(x, y)`.
@@ -1076,6 +1113,11 @@ impl State {
             .span_at(t)
             .or_else(|| row.spans.span_at(t - slack))
             .or_else(|| row.spans.span_at(t + slack))
+            .filter(|(_, _, color)| {
+                !matches!(rows[r], RowRef::Spans(_))
+                    || self.corridor_timeline_filter.is_empty()
+                    || self.corridor_timeline_filter.contains(color)
+            })
     }
 
     /// The STI event, migration marker, or tag sample (with its value)
@@ -1263,7 +1305,7 @@ impl State {
                 }
             }
             Gesture::Pan { last_x, last_y } => {
-                self.vp.pan_px(x - last_x, w);
+                self.pan_time(x - last_x);
                 self.vp.scroll_px -= y - last_y;
                 self.clamp_scroll();
                 self.gesture = Gesture::Pan {
@@ -1405,8 +1447,7 @@ impl State {
         };
         let slice = Lock { color, start, end };
         if let Some(v) = self.zoom_history.pop_if(|v| v.slice == slice) {
-            self.vp.t0 = v.t0;
-            self.vp.t1 = v.t1;
+            self.show_range(v.t0, v.t1);
             self.vp.scroll_px = v.scroll_px;
             self.clamp_scroll();
             return;
@@ -1471,8 +1512,7 @@ impl State {
             "r" if ctrl => {
                 // Ctrl+R: fit cursors (C1–Cn).
                 if self.cursors.len() >= 2 {
-                    self.vp.t0 = self.cursors[0];
-                    self.vp.t1 = *self.cursors.last().unwrap();
+                    self.show_range(self.cursors[0], *self.cursors.last().unwrap());
                 }
             }
             "+" | "=" => self.zoom(w / 2.0, 0.5),
@@ -1514,8 +1554,7 @@ impl State {
                 } else {
                     // V1: 20% of the viewport per press.
                     let step = (w * 0.2).max(1.0);
-                    self.vp
-                        .pan_px(if forward { -step } else { step }, self.px.0);
+                    self.pan_time(if forward { -step } else { step });
                 }
             }
             _ if is(row_back) || is(row_fwd) => {
@@ -2171,17 +2210,72 @@ impl State {
         Some(id)
     }
 
-    /// Opens the Core Migration Heatmap over the analysis scope.
     pub fn open_heatmap(&mut self) -> bool {
         let Some(doc) = &self.doc else { return false };
-        let scope = match self.analysis_scope() {
-            Some(btf_core::trace::Scope::Range { lo, hi }) => Some((lo, hi)),
-            _ => None,
-        };
-        self.heatmap = Some(crate::view_models::heatmap::HeatmapView::new(
-            &doc.trace, scope,
-        ));
+        if self.heatmap.is_none() {
+            self.heatmap = Some(crate::view_models::heatmap::HeatmapView::new(
+                &doc.trace, None,
+            ));
+        }
+        self.refresh_inspector_scope();
         true
+    }
+
+    pub fn refresh_inspector_scope(&mut self) -> bool {
+        let (Some(doc), Some(v)) = (&self.doc, &self.heatmap) else {
+            return false;
+        };
+        let viewport = (self.vp.t0.floor() as i64, self.vp.t1.ceil() as i64);
+        let span = (doc.index.time_max - doc.index.time_min).max(1) as f64;
+        let cursor = self.cursor_range();
+        let zoomed = ((self.vp.t1 - self.vp.t0) / span) < 0.92;
+        let mode = if v.scope_mode == 3 && cursor.is_none() {
+            0
+        } else {
+            v.scope_mode
+        };
+        let (scope, label) = match mode {
+            3 => (cursor, format!("Cursor C1–C{}", self.cursors.len())),
+            2 => (Some(viewport), "Viewport".into()),
+            0 if zoomed => (Some(viewport), "Viewport".into()),
+            _ => (None, "Full Trace".into()),
+        };
+        let v = self.heatmap.as_mut().unwrap();
+        let changed = v.scope_mode != mode || v.scope != scope || v.scope_label != label;
+        v.scope_mode = mode;
+        v.scope_label = label;
+        if v.scope != scope {
+            v.scope = scope;
+            v.refresh(&doc.trace);
+        }
+        changed
+    }
+
+    pub fn filter_timeline_to_corridor(&mut self) {
+        let (Some(doc), Some(v)) = (&self.doc, &self.heatmap) else {
+            return;
+        };
+        let keys: std::collections::BTreeSet<_> = v
+            .selected_events(&doc.trace)
+            .into_iter()
+            .map(|m| m.merge_key.as_ref())
+            .collect();
+        if keys.is_empty() {
+            return;
+        }
+        self.corridor_timeline_filter = doc
+            .index
+            .task_rows
+            .iter()
+            .filter_map(|row| {
+                keys.contains(row.key.as_str())
+                    .then_some(row.color)
+                    .flatten()
+            })
+            .collect();
+        self.lock = None;
+        self.lock_core = None;
+        self.task_focus = None;
     }
 
     /// Heatmap → "Focus this window": C1–C2 on the selected cell's window,
@@ -2192,22 +2286,41 @@ impl State {
         let Some((lo, hi)) = v.focus_window(&doc.trace) else {
             return false;
         };
-        let tasks = btf_analysis::migration::heatmap_cell_tasks(
-            &doc.trace,
-            &v.map,
-            &v.selection().map(|s| s.0).unwrap_or_default(),
-            &v.selection().map(|s| s.1).unwrap_or_default(),
-            v.selection().and_then(|s| s.2),
-            v.bounce_only,
-        );
+        let tasks: std::collections::BTreeSet<_> = v
+            .selected_events(&doc.trace)
+            .into_iter()
+            .map(|m| m.merge_key.to_string())
+            .collect();
         let hi = hi.max(lo + 1);
         self.push_undo();
         self.cursors = vec![lo as f64, hi as f64];
         let pad = (hi - lo) as f64 * 0.05;
         self.show_range(lo as f64 - pad, hi as f64 + pad);
-        if let [(mk, _)] = tasks.as_slice() {
-            self.focus_target(&Target::Task(mk.to_string()));
+        if tasks.len() == 1 {
+            self.focus_target(&Target::Task(tasks.into_iter().next().unwrap()));
         }
+        true
+    }
+
+    pub fn open_corridor_events(&mut self) -> bool {
+        let (Some(doc), Some(v)) = (&self.doc, &self.heatmap) else {
+            return false;
+        };
+        let Some((from, to, _)) = v.selection() else {
+            return false;
+        };
+        let events = v.selected_events(&doc.trace);
+        if events.is_empty() {
+            return false;
+        }
+        self.migrations = Some(crate::view_models::migrations::corridor_events(
+            &doc.trace,
+            from,
+            to,
+            events,
+            v.focus_window(&doc.trace),
+            v.scope_label.clone(),
+        ));
         true
     }
 
@@ -2477,9 +2590,7 @@ impl State {
         if let Some(target) = target {
             self.focus_target(&target);
         }
-        let span = self.vp.t1 - self.vp.t0;
-        self.vp.t0 = t as f64 - span / 2.0;
-        self.vp.t1 = t as f64 + span / 2.0;
+        self.center_on(t as f64);
         Some((key, title, t, v))
     }
 
@@ -2530,10 +2641,10 @@ impl State {
         if let Some(row) = row {
             let rows = self.rows();
             let y = self.vp.row_y(row, &rows);
-            let (top, h) = (self.vp.top_px as f64, self.px.1 as f64);
+            let h = self.visible_row_px() as f64;
             let row_h = self.vp.row_height(row, &rows) as f64;
-            if y < top || y + row_h > h {
-                self.vp.scroll_px += y + row_h / 2.0 - (top + h) / 2.0;
+            if y < 0.0 || y + row_h > h {
+                self.vp.scroll_px += y + row_h / 2.0 - h / 2.0;
                 self.clamp_scroll();
             }
         }
@@ -2637,8 +2748,7 @@ impl State {
                         .or_else(|| current.and_then(running))
                         .or_else(|| {
                             let rows = self.rows();
-                            let mid = self.vp.top_px as f64
-                                + (self.px.1.saturating_sub(self.vp.top_px)) as f64 / 2.0;
+                            let mid = self.visible_row_px() as f64 / 2.0;
                             self.vp
                                 .row_at(mid, &rows)
                                 .and_then(|r| self.core_of_row(r))
@@ -2670,9 +2780,9 @@ impl State {
         let rows = self.rows();
         let y = self.vp.row_y(row, &rows);
         let row_h = self.vp.row_height(row, &rows) as f64;
-        let (top, h) = (self.vp.top_px as f64, self.px.1 as f64);
-        if y + row_h <= top || y >= h {
-            self.vp.scroll_px += y + row_h / 2.0 - (top + h) / 2.0;
+        let h = self.visible_row_px() as f64;
+        if y + row_h <= 0.0 || y >= h {
+            self.vp.scroll_px += y + row_h / 2.0 - h / 2.0;
             self.clamp_scroll();
         }
     }
@@ -2939,6 +3049,7 @@ impl State {
                 .or(self.focus_row),
             grid,
             focus_color: self.lock.map(|l| l.color).or(self.task_focus),
+            task_filter: self.corridor_timeline_filter.clone(),
             locked: self.lock.and_then(|l| {
                 let row = rows.iter().position(|r| match r {
                     RowRef::Spans(row) => {
@@ -3115,9 +3226,7 @@ impl State {
         if let Some(c) = self.plot.as_ref().and_then(|p| p.color) {
             self.task_focus = Some(c);
         }
-        let span = self.vp.t1 - self.vp.t0;
-        self.vp.t0 = t as f64 - span / 2.0;
-        self.vp.t1 = t as f64 + span / 2.0;
+        self.center_on(t as f64);
     }
 
     pub fn toggle_incident_overlay(&mut self) {
@@ -3366,7 +3475,8 @@ pub(crate) mod tests {
         s.px = (1000, 400);
         s.open(Document {
             name: "t".into(),
-            time_scale: "ns".into(),
+            // Keep the fixture's short task spans zoomable at this viewport size.
+            time_scale: "us".into(),
             index: Arc::new(index),
             bounds: Arc::new(bounds),
             nav: Arc::new(nav),
@@ -3543,19 +3653,25 @@ pub(crate) mod tests {
     #[test]
     fn double_click_zooms_to_a_slice_and_again_restores() {
         let mut s = state();
+        s.fit();
         // Slint order: press, release, press, double-click, release.
-        click(&mut s, 650.0, 30.0, false);
-        s.press(650.0, 30.0, Button::Left, false);
-        s.double_click(650.0, 30.0);
-        s.release(650.0, 30.0, Button::Left, false);
-        assert_eq!((s.vp.t0, s.vp.t1), (590.0, 710.0), "10% margin");
+        let x = s.vp.x_of(650.0, 1000);
+        click(&mut s, x, 30.0, false);
+        s.press(x, 30.0, Button::Left, false);
+        s.double_click(x, 30.0);
+        s.release(x, 30.0, Button::Left, false);
+        assert_eq!(
+            (s.vp.t0, s.vp.t1),
+            (580.0, 700.0),
+            "padded span stays in the trace"
+        );
         assert!(s.lock.is_some(), "the second click was swallowed");
         let x = s.vp.x_of(650.0, 1000);
         click(&mut s, x, 30.0, false);
         s.press(x, 30.0, Button::Left, false);
         s.double_click(x, 30.0);
         s.release(x, 30.0, Button::Left, false);
-        assert_eq!((s.vp.t0, s.vp.t1), (0.0, 1000.0));
+        assert_eq!((s.vp.t0, s.vp.t1), (100.0, 700.0));
     }
 
     #[test]
@@ -3572,19 +3688,20 @@ pub(crate) mod tests {
     #[test]
     fn drags_pan_measure_and_zoom_to_a_band() {
         let mut s = state();
+        s.show_range(200.0, 450.0);
         // Left drag past the threshold pans (no cursor on release).
         s.press(500.0, 5.0, Button::Left, false);
         s.pointer_move(503.0, 5.0, false);
-        assert_eq!(s.vp.t0, 0.0, "under the drag threshold");
+        assert_eq!(s.vp.t0, 200.0, "under the drag threshold");
         s.pointer_move(520.0, 5.0, false);
         s.release(520.0, 5.0, Button::Left, false);
-        assert_eq!((s.vp.t0, s.vp.t1), (-20.0, 980.0));
+        assert_eq!((s.vp.t0, s.vp.t1), (195.0, 445.0));
         assert!(s.cursors.is_empty());
         // Ctrl + drag measures only while held.
         s.press(100.0, 5.0, Button::Left, true);
         s.pointer_move(300.0, 5.0, false);
         let rows = s.rows();
-        assert_eq!(s.overlays(&rows, Vec::new()).measure, Some((80.0, 280.0)));
+        assert_eq!(s.overlays(&rows, Vec::new()).measure, Some((220.0, 270.0)));
         s.release(300.0, 5.0, Button::Left, false);
         let rows = s.rows();
         assert_eq!(s.overlays(&rows, Vec::new()).measure, None);
@@ -3595,7 +3712,7 @@ pub(crate) mod tests {
         let rows = s.rows();
         assert!(s.overlays(&rows, Vec::new()).zoom_band.is_some());
         s.release(300.0, 5.0, Button::Middle, false);
-        assert_eq!((s.vp.t0, s.vp.t1), (80.0, 280.0));
+        assert_eq!((s.vp.t0, s.vp.t1), (220.0, 270.0));
     }
 
     #[test]
@@ -4050,18 +4167,37 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn zoom_1to1_is_2ns_per_logical_pixel_from_the_start_when_fitted() {
+    fn zoom_stops_at_one_to_one_and_fit_with_an_anchored_pointer() {
         let mut s = state();
-        s.scale = 2.0; // 1000 physical px = 500 logical px
+        s.doc.as_mut().unwrap().time_scale = "ns".into();
+        s.px.0 = 400;
+        s.scale = 2.0; // 200 logical pixels, so 1:1 spans 400 ns.
         s.fit();
-        let start = s.vp.t0;
+
+        let width = s.px.0;
+        let x = width as f64 / 4.0;
+        let anchor = s.vp.time_at(x, width);
+        s.zoom(x, 0.01);
+        assert_eq!((s.vp.t0, s.vp.t1), (150.0, 550.0));
+        assert_eq!(s.vp.time_at(x, width), anchor);
+        s.zoom(x, 0.01);
+        assert_eq!((s.vp.t0, s.vp.t1), (150.0, 550.0));
+
+        s.pan_time(10_000.0);
+        assert_eq!((s.vp.t0, s.vp.t1), (100.0, 500.0));
+        s.pan_time(-10_000.0);
+        assert_eq!((s.vp.t0, s.vp.t1), (300.0, 700.0));
+        s.zoom(x, 100.0);
+        assert_eq!((s.vp.t0, s.vp.t1), (100.0, 700.0));
         s.zoom_1to1();
-        assert_eq!((s.vp.t0, s.vp.t1 - s.vp.t0), (start, 1000.0));
-        // Not fitted: keeps the center.
-        s.vp.t0 = 200.0;
-        s.vp.t1 = 400.0;
+        assert_eq!((s.vp.t0, s.vp.t1), (100.0, 500.0));
+
+        // A wider viewport can fit the whole trace before reaching 1:1.
+        s.px.0 = 1000;
+        s.clamp_time_window();
+        s.zoom(x, 0.01);
         s.zoom_1to1();
-        assert_eq!((s.vp.t0, s.vp.t1), (-200.0, 800.0));
+        assert_eq!((s.vp.t0, s.vp.t1), (100.0, 700.0));
     }
 
     #[test]
@@ -4092,7 +4228,7 @@ pub(crate) mod tests {
         s.vp.t0 = 0.0;
         s.vp.t1 = 1000.0;
         assert_eq!(s.plot_jump(0.5), Some((100, 300)));
-        assert_eq!((s.vp.t0, s.vp.t1, s.task_focus), (-400.0, 600.0, Some(0)));
+        assert_eq!((s.vp.t0, s.vp.t1, s.task_focus), (100.0, 700.0, Some(0)));
         // Away from the only dot: a plain jump, no annotation.
         assert_eq!(
             s.plot_click(0.5, 0.9, 200.0, 100.0),
@@ -4536,10 +4672,12 @@ pub(crate) mod tests {
             .expect("a section with a p95 column");
         s.select_section(sec);
         let cell = s.stats_panel.sections[sec].rows[s.stats_panel.order()[0]].cells[col].sort;
+        s.show_range(250.0, 350.0);
         let (key, title, t, v) = s.stats_cell_clicked(0, col).expect("jump");
         assert_eq!((title.as_str(), Some(v as f64)), ("p95", cell));
         let mid = (s.vp.t0 + s.vp.t1) / 2.0;
-        assert!((mid - t as f64).abs() < 1.0, "{mid} vs {t}");
+        let expected = (t as f64).clamp(s.time_min() + 50.0, s.time_max() - 50.0);
+        assert_eq!(mid, expected);
         if key.metric.targets_task() {
             assert!(s.task_focus.is_some());
         }
@@ -4605,6 +4743,7 @@ pub(crate) mod tests {
         s.set_find("^[ab] ", FindMode::Regex); // searched over "key raw display"
         assert_eq!(s.find.hits, [100, 600]);
         // First F3 seeds from the view center (500): the next hit is 600.
+        s.show_range(450.0, 550.0);
         s.key(&key(Key::F3), false, false);
         assert_eq!(s.find.current, Some(1));
         assert_eq!((s.vp.t0 + s.vp.t1) / 2.0, 600.0);
@@ -4617,13 +4756,12 @@ pub(crate) mod tests {
     #[test]
     fn keys_step_time_and_jump_between_slice_starts() {
         let mut s = state();
-        s.vp.t0 = 0.0;
-        s.vp.t1 = 200.0;
+        s.show_range(100.0, 300.0);
         assert_eq!(
             s.key(&key(Key::RightArrow), false, false),
             KeyResult::Redraw
         );
-        assert_eq!((s.vp.t0, s.vp.t1), (40.0, 240.0), "20% of the view");
+        assert_eq!((s.vp.t0, s.vp.t1), (140.0, 340.0), "20% of the view");
         s.key(&key(Key::RightArrow), true, false);
         assert_eq!(
             (s.vp.t0, s.vp.t1),

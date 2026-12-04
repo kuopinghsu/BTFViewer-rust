@@ -2183,17 +2183,53 @@ fn run_snapshot(args: &[String]) -> i32 {
     }
     let expanded = crate::timeline::default_core_expanded(&index);
     let rows = mode.rows_expanded(&index, true, &[], &expanded);
-    vp.top_px = 40;
-    vp.row_px = (((height as usize).saturating_sub(40) / rows.total_units().max(1) as usize)
-        as u32)
-        .clamp(4, 24);
     let (w, h) = (width as u32, height as u32);
+    let per_core = mode == ViewMode::Core;
+    let load_rows = if per_core { index.core_rows.len() } else { 1 };
+    let shown = load_rows.min(h as usize / 2);
+    let load_row_height = (h / 2 / shown.max(1) as u32).min(32);
+    let timeline_height = h - load_row_height * shown as u32;
+    vp.row_px = (timeline_height / rows.total_units().max(1)).clamp(4, 24);
+
     let mut buf = vec![0u8; w as usize * h as usize * 4];
+    let (timeline, load) = buf.split_at_mut(w as usize * timeline_height as usize * 4);
     let overlays = Overlays {
         grid: Overlays::grid_from(index.time_min as f64, &vp, w, 90.0),
         ..Overlays::default()
     };
-    Renderer::new().render(&index, &rows, &vp, &overlays, &theme, w, h, &mut buf);
+    Renderer::new().render(
+        &index,
+        &rows,
+        &vp,
+        &overlays,
+        &theme,
+        w,
+        timeline_height,
+        timeline,
+    );
+    if shown > 0 {
+        use crate::cpu_load::{core_color, draw_row, CpuLoad, TOTAL_COLOR};
+        let mut cpu = CpuLoad::default();
+        cpu.prepare(&index, None);
+        for (i, band) in load
+            .chunks_exact_mut((w * load_row_height * 4) as usize)
+            .enumerate()
+        {
+            let core = per_core.then_some(i);
+            let color = core.map_or(TOTAL_COLOR, |i| core_color(&index.core_rows[i].label));
+            draw_row(
+                &index,
+                cpu.bins(core),
+                color,
+                &vp,
+                &overlays,
+                &theme,
+                w,
+                load_row_height,
+                band,
+            );
+        }
+    }
     let out = absolute(&output);
     if let Err(err) = std::fs::write(&out, btf_report::png::encode_rgba(w, h, &buf)) {
         eprintln!("error: {err}");

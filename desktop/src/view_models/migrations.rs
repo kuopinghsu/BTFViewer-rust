@@ -25,6 +25,7 @@ pub struct MigrationView {
     pub at: Vec<(i64, i64, String)>,
     /// Matching migrations not listed (past [`MAX_ROWS`]).
     pub hidden: usize,
+    pub corridor_scope: Option<(String, Option<(i64, i64)>)>,
 }
 
 pub fn task_name(trace: &Trace, mk: &str) -> String {
@@ -104,6 +105,56 @@ pub fn migrations(
             .map(|m| (m.ns, m.gap_ns, m.merge_key.to_string()))
             .collect(),
         hidden: n - listed.len(),
+        corridor_scope: None,
+    }
+}
+
+pub fn corridor_events(
+    trace: &Trace,
+    from: String,
+    to: String,
+    events: Vec<&btf_core::parser::migrations::Migration>,
+    window: Option<(i64, i64)>,
+    scope: String,
+) -> MigrationView {
+    let scale = trace.meta.time_scale();
+    let n = events.len();
+    let listed = &events[..n.min(MAX_ROWS)];
+    let lock_bounce: Vec<_> = listed
+        .iter()
+        .map(|m| trace.lock_bounce_migration_ns.contains(&m.ns))
+        .collect();
+    let rows = listed
+        .iter()
+        .zip(&lock_bounce)
+        .map(|(m, bounce)| {
+            vec![
+                format_time(m.ns - trace.time_min, scale),
+                task_name(trace, &m.merge_key),
+                m.from_core.to_string(),
+                m.to_core.to_string(),
+                format_time(m.gap_ns, scale),
+                if *bounce {
+                    "Handoff suspect".into()
+                } else {
+                    String::new()
+                },
+            ]
+        })
+        .collect();
+    MigrationView {
+        target: Target::Core(from.clone()),
+        subject: format!("{from} → {to}"),
+        summary: plural(n, "migration", "migrations"),
+        headers: vec!["Time", "Task", "From", "To", "Gap", "Note"],
+        rows,
+        lock_bounce,
+        at: listed
+            .iter()
+            .map(|m| (m.ns, m.gap_ns, m.merge_key.to_string()))
+            .collect(),
+        hidden: n - listed.len(),
+        corridor_scope: Some((scope, window)),
     }
 }
 

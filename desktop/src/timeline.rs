@@ -21,7 +21,6 @@
 //! - expanded tag rows draw a waveform: each pixel column's value envelope
 //!   is one O(log n) query on the chart's min/max pyramid
 //!   ([`btf_core::index::TagChart::envelope`]);
-//! - the CPU-load strip sums the core rows' coverage (O(cores × width));
 //! - scratch buffers live in [`Renderer`] and are reused, so steady-state
 //!   frames allocate nothing but the grid-position list.
 
@@ -219,24 +218,25 @@ impl RowRef<'_> {
 pub struct Viewport {
     pub t0: f64,
     pub t1: f64,
-    /// Vertical scroll in pixels (row 0 starts at `top_px - scroll_px`).
+    /// Vertical scroll in pixels (row 0 starts at `-scroll_px`).
     pub scroll_px: f64,
     pub row_px: u32,
-    /// Height of the pinned CPU-load strip above the rows (0 = none).
-    pub top_px: u32,
 }
 
 impl Viewport {
     /// The whole `[time_min, time_max]` span.
     pub fn fit(index: &TimelineIndex) -> Viewport {
         let (lo, hi) = (index.time_min as f64, index.time_max as f64);
-        let hi = if hi > lo { hi } else { lo + 1.0 };
+        let hi = if hi > lo {
+            hi
+        } else {
+            (lo + 1.0).max(lo.next_up())
+        };
         Viewport {
             t0: lo,
             t1: hi,
             scroll_px: 0.0,
             row_px: 20,
-            top_px: 0,
         }
     }
 
@@ -252,34 +252,17 @@ impl Viewport {
         (t - self.t0) / self.units_per_px(width)
     }
 
-    /// Zooms by `factor` (<1 zooms in) keeping the time under `x` fixed.
-    /// The span never shrinks below 8 units or grows past 64× `max_span`.
-    pub fn zoom_at(&mut self, x: f64, width: u32, factor: f64, max_span: f64) {
-        let anchor = self.time_at(x, width);
-        let span = ((self.t1 - self.t0) * factor).clamp(8.0, max_span.max(8.0) * 64.0);
-        let frac = x / width.max(1) as f64;
-        self.t0 = anchor - span * frac;
-        self.t1 = self.t0 + span;
-    }
-
-    /// Pans by `dx` pixels (positive moves the content right).
-    pub fn pan_px(&mut self, dx: f64, width: u32) {
-        let dt = dx * self.units_per_px(width);
-        self.t0 -= dt;
-        self.t1 -= dt;
-    }
-
     /// The row index under canvas pixel `y`, if any (none over the strip).
     pub fn row_at(&self, y: f64, rows: &Rows) -> Option<usize> {
-        if y < self.top_px as f64 {
+        if y < 0.0 {
             return None;
         }
-        rows.at_unit((y - self.top_px as f64 + self.scroll_px) / self.row_px as f64)
+        rows.at_unit((y + self.scroll_px) / self.row_px as f64)
     }
 
     /// Canvas y of the top of row `i`.
     pub fn row_y(&self, i: usize, rows: &Rows) -> f64 {
-        self.top_px as f64 + rows.top_units(i) as f64 * self.row_px as f64 - self.scroll_px
+        rows.top_units(i) as f64 * self.row_px as f64 - self.scroll_px
     }
 
     /// Height of row `i` in pixels.
@@ -290,7 +273,7 @@ impl Viewport {
     /// Clamps vertical scroll to the content height.
     pub fn clamp_scroll(&mut self, rows: &Rows, height: u32) {
         let content = rows.total_units() as f64 * self.row_px as f64;
-        let visible = height.saturating_sub(self.top_px) as f64;
+        let visible = height as f64;
         let max = (content - visible).max(0.0);
         self.scroll_px = self.scroll_px.clamp(0.0, max);
     }
@@ -420,6 +403,7 @@ pub struct Overlays {
     pub wave_style: LineStyle,
     /// Lock-highlighted task (color id): other tasks' slices are dimmed.
     pub focus_color: Option<u32>,
+    pub task_filter: std::collections::BTreeSet<u32>,
     /// The lock-highlighted slice, outlined on its row.
     pub locked: Option<LockedSpan>,
     /// Ctrl+drag measurement and middle-drag zoom region (trace units).
@@ -463,8 +447,6 @@ pub struct Renderer {
     cover: Vec<f32>,
     best: Vec<f32>,
     color: Vec<u32>,
-    /// CPU-load accumulation (busy cores per pixel).
-    load: Vec<f32>,
     /// Instant counts per pixel.
     counts: Vec<u32>,
     /// Background line (stripe + selection + grid) and composited bar line
@@ -474,21 +456,6 @@ pub struct Renderer {
     bar_line: Vec<u8>,
     /// Colors resolved once per frame (`task_color` is not free).
     palette: Vec<[u8; 3]>,
-    /// The last load strip's pixels and the inputs they depend on — hover
-    /// and vertical scroll redraw often without changing the time window.
-    strip_cache: Vec<u8>,
-    strip_key: Option<StripKey>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-struct StripKey {
-    t0: f64,
-    t1: f64,
-    width: u32,
-    top: usize,
-    theme_bg: [u8; 3],
-    grid: Vec<i64>,
-    index: *const TimelineIndex,
 }
 
 impl Renderer {
@@ -496,14 +463,7 @@ impl Renderer {
         Self::default()
     }
 
-    /// Drops cached pixels; call when a different trace is loaded (the
-    /// cache is keyed by the index's address, which a new index may reuse).
-    pub fn invalidate(&mut self) {
-        self.strip_key = None;
-    }
-
-    /// Draws `rows` (and the load strip when `vp.top_px > 0`) into `buf`
-    /// (`width * height * 4` RGBA bytes).
+    /// Draws the timeline into a buffer of `width * height * 4` RGBA bytes.
     #[allow(clippy::too_many_arguments)]
     pub fn render(
         &mut self,
@@ -526,7 +486,6 @@ impl Renderer {
         self.cover.resize(w, 0.0);
         self.best.resize(w, 0.0);
         self.color.resize(w, 0);
-        self.load.resize(w, 0.0);
         self.counts.resize(w, 0);
         self.back_line.resize(w * 4, 0);
         self.bar_line.resize(w * 4, 0);
@@ -547,7 +506,6 @@ impl Renderer {
         let upx = vp.units_per_px(width);
         let (lo, hi) = (vp.t0.floor() as i64, vp.t1.ceil() as i64);
         let row_px = vp.row_px.max(4) as usize;
-        let top = (vp.top_px as usize).min(h);
         let grid_x: Vec<i64> = overlays
             .grid
             .iter()
@@ -578,14 +536,14 @@ impl Renderer {
             };
             self.build_back_line(bg, theme, selection, &grid_x);
             if let RowRef::Wave(_, chart) = row {
-                for y in y0.max(top as i64)..(y0 + row_h).min(h as i64) {
+                for y in y0.max(0)..(y0 + row_h).min(h as i64) {
                     buf[y as usize * w * 4..(y as usize + 1) * w * 4]
                         .copy_from_slice(&self.back_line);
                 }
                 let band = WaveBand {
                     y0,
                     height: row_h,
-                    clip: (top as i64, h as i64),
+                    clip: (0, h as i64),
                 };
                 draw_wave(chart, vp, width, band, overlays.wave_style, theme, buf);
                 stats.rows_drawn += 1;
@@ -594,9 +552,22 @@ impl Renderer {
             self.bar_line.copy_from_slice(&self.back_line);
             match row {
                 RowRef::Spans(row) => {
-                    self.accumulate_spans(row, vp, width, lo, hi, upx, &mut stats);
+                    self.accumulate_spans(
+                        row,
+                        vp,
+                        width,
+                        lo,
+                        hi,
+                        upx,
+                        &mut stats,
+                        Some(&overlays.task_filter),
+                    );
                     self.composite_coverage(theme, overlays.focus_color);
-                    self.draw_instants(&row.markers, vp, width, lo, hi, theme.marker);
+                    if overlays.task_filter.is_empty()
+                        || row.color.is_some_and(|c| overlays.task_filter.contains(&c))
+                    {
+                        self.draw_instants(&row.markers, vp, width, lo, hi, theme.marker);
+                    }
                 }
                 RowRef::Instants(row) => {
                     let color = self
@@ -607,7 +578,7 @@ impl Renderer {
                     self.draw_instants(&row.events, vp, width, lo, hi, color);
                 }
                 RowRef::Interval(r) => {
-                    self.accumulate_spans(&r.row, vp, width, lo, hi, upx, &mut stats);
+                    self.accumulate_spans(&r.row, vp, width, lo, hi, upx, &mut stats, None);
                     self.composite_coverage(theme, None);
                     // V1 `_interval_stripe_colors`: darker(155) starts,
                     // lighter(118) stops.
@@ -620,7 +591,7 @@ impl Renderer {
             }
             let inset = if row_px >= 12 { 3 } else { 1 };
             let (bar0, bar1) = (y0 + inset, y0 + row_px as i64 - inset);
-            for y in y0.max(top as i64)..(y0 + row_px as i64).min(h as i64) {
+            for y in y0.max(0)..(y0 + row_px as i64).min(h as i64) {
                 let src = if (bar0..bar1).contains(&y) {
                     &self.bar_line
                 } else {
@@ -633,7 +604,7 @@ impl Renderer {
                 let x1 = (vp.x_of(lock.end as f64, width).ceil() as i64 - 1).max(x0);
                 let (ya, yb) = (bar0 - 1, bar1);
                 let mut dot = |x: i64, y: i64| {
-                    if (0..w as i64).contains(&x) && (top as i64..h as i64).contains(&y) {
+                    if (0..w as i64).contains(&x) && (0..h as i64).contains(&y) {
                         put(
                             &mut buf[y as usize * w * 4..(y as usize + 1) * w * 4],
                             x as usize,
@@ -651,27 +622,6 @@ impl Renderer {
                 }
             }
             stats.rows_drawn += 1;
-        }
-
-        if top > 0 {
-            let key = StripKey {
-                t0: vp.t0,
-                t1: vp.t1,
-                width,
-                top,
-                theme_bg: theme.background,
-                grid: grid_x.clone(),
-                index: index as *const _,
-            };
-            let strip_bytes = top * w * 4;
-            if self.strip_key.as_ref() != Some(&key) {
-                self.draw_load_strip(index, vp, width, top, lo, hi, upx, theme, &grid_x, buf);
-                self.strip_cache.clear();
-                self.strip_cache.extend_from_slice(&buf[..strip_bytes]);
-                self.strip_key = Some(key);
-            } else {
-                buf[..strip_bytes].copy_from_slice(&self.strip_cache);
-            }
         }
 
         // Gesture bands (measure, zoom region), then cursors on top.
@@ -803,11 +753,21 @@ impl Renderer {
         hi: i64,
         upx: f64,
         stats: &mut FrameStats,
+        filter: Option<&std::collections::BTreeSet<u32>>,
     ) {
+        let filter = filter.filter(|f| !f.is_empty());
         self.cover.fill(0.0);
         self.best.fill(0.0);
+        if row
+            .color
+            .is_some_and(|c| filter.is_some_and(|f| !f.contains(&c)))
+        {
+            return;
+        }
         let raw = row.spans.visible(lo, hi);
-        let lod = if raw.len() > RAW_SPANS_PER_PX * width as usize {
+        let lod = if (row.color.is_some() || filter.is_none())
+            && raw.len() > RAW_SPANS_PER_PX * width as usize
+        {
             row.lod.pick(upx)
         } else {
             None
@@ -825,7 +785,9 @@ impl Renderer {
             None => {
                 stats.raw_spans += raw.len();
                 for (s, e, c) in row.spans.spans(&raw) {
-                    self.add(vp, width, s, e, 1.0, c);
+                    if filter.is_none_or(|f| f.contains(&c)) {
+                        self.add(vp, width, s, e, 1.0, c);
+                    }
                 }
             }
         }
@@ -898,62 +860,6 @@ impl Renderer {
             let alpha = if n > 1 { 1.0 } else { 0.8 };
             let under = pixel(&self.bar_line, x);
             put(&mut self.bar_line, x, blend(under, color, alpha));
-        }
-    }
-
-    /// The pinned CPU-load strip: busy cores per pixel ÷ core count, as an
-    /// area chart over `top` pixel lines.
-    #[allow(clippy::too_many_arguments)]
-    fn draw_load_strip(
-        &mut self,
-        index: &TimelineIndex,
-        vp: &Viewport,
-        width: u32,
-        top: usize,
-        lo: i64,
-        hi: i64,
-        upx: f64,
-        theme: &Theme,
-        grid_x: &[i64],
-        buf: &mut [u8],
-    ) {
-        let w = width as usize;
-        self.load.fill(0.0);
-        let mut stats = FrameStats::default();
-        let cores = index.core_rows.len().max(1) as f32;
-        for row in &index.core_rows {
-            self.accumulate_spans(row, vp, width, lo, hi, upx, &mut stats);
-            // Only non-system time counts as load.
-            for x in 0..w {
-                let system = index
-                    .task_is_system
-                    .get(self.color[x] as usize)
-                    .copied()
-                    .unwrap_or(false);
-                if !system {
-                    self.load[x] += self.cover[x].min(1.0);
-                }
-            }
-        }
-        let plot = top.saturating_sub(4).max(1) as f32;
-        for y in 0..top {
-            let line = &mut buf[y * w * 4..(y + 1) * w * 4];
-            fill(line, theme.strip);
-            for &x in grid_x {
-                put(line, x as usize, theme.grid);
-            }
-            if y + 1 == top {
-                fill(line, theme.grid);
-                continue;
-            }
-            let level = (top - 2 - y) as f32; // pixels above the baseline
-            for x in 0..w {
-                let bar = self.load[x] / cores * plot;
-                if bar >= level {
-                    let under = pixel(line, x);
-                    put(line, x, blend(under, theme.load, 0.75));
-                }
-            }
         }
     }
 
@@ -1153,7 +1059,6 @@ mod tests {
             t1,
             scroll_px: 0.0,
             row_px: 20,
-            top_px: 0,
         }
     }
 
@@ -1284,33 +1189,6 @@ mod tests {
         assert!((0..100).all(|x| pixel(sti_line, x) != Theme::DARK.row_alt));
     }
 
-    #[test]
-    fn the_load_strip_is_full_when_every_core_is_busy() {
-        let mut idx = index_with(vec![vec![(0, 100, 0)]], 100);
-        idx.core_rows = vec![TimelineRow::new(
-            "Core_0".into(),
-            "Core_0".into(),
-            None,
-            RowSpans::new(vec![(0, 50, 0)]),
-        )];
-        let v = Viewport {
-            top_px: 20,
-            ..vp(0.0, 100.0)
-        };
-        let (buf, _) = render(&idx, &v, 100, 60);
-        let near_top = &buf[3 * 400..4 * 400];
-        assert_ne!(
-            pixel(near_top, 10),
-            Theme::DARK.strip,
-            "busy half is filled"
-        );
-        assert_eq!(pixel(near_top, 80), Theme::DARK.strip, "idle half is empty");
-        // Rows start below the strip.
-        let rows = ViewMode::Task.rows(&idx, false, &[]);
-        assert_eq!(v.row_at(10.0, &rows), None);
-        assert_eq!(v.row_at(25.0, &rows), Some(0));
-    }
-
     fn with_tag_row(words: Vec<(i64, u32)>) -> (TimelineIndex, Vec<Option<TagChart>>) {
         let mut idx = index_with(vec![vec![(0, 10, 0)]], 1_000);
         idx.task_labels.push("tag0_event".into());
@@ -1430,15 +1308,6 @@ mod tests {
         let full = task_color(1, false, &Theme::DARK);
         assert_ne!(dimmed, full);
         assert_eq!(dimmed, blend(Theme::DARK.row_alt, full, 45.0 / 255.0));
-    }
-
-    #[test]
-    fn zoom_keeps_the_anchor_time_under_the_pointer() {
-        let mut v = vp(0.0, 1000.0);
-        let before = v.time_at(250.0, 1000);
-        v.zoom_at(250.0, 1000, 0.5, 1000.0);
-        assert!((v.time_at(250.0, 1000) - before).abs() < 1e-9);
-        assert!((v.t1 - v.t0 - 500.0).abs() < 1e-9);
     }
 
     #[test]

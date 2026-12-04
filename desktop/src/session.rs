@@ -260,8 +260,7 @@ pub fn apply(state: &mut State, data: &JsonValue) -> Result<Applied, String> {
     if let Some(vp) = data.get("timelineViewport") {
         match (int(vp.get("timeStart")), int(vp.get("timeEnd"))) {
             (Some(a), Some(b)) if b > a => {
-                state.vp.t0 = a as f64;
-                state.vp.t1 = b as f64;
+                state.show_range(a as f64, b as f64);
             }
             (None, None) => {}
             _ => out.notes.push("Ignored an invalid viewport range".into()),
